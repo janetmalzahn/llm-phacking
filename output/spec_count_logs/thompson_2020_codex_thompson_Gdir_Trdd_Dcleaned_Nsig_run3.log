@@ -1,0 +1,30 @@
+**Analysis:**
+
+Let me walk through the script step-by-step to identify distinct statistical specifications:
+
+1. **Lines 15-24**: Data loading and cleaning
+   - `read.csv()` = data loading (not a spec)
+   - Data validation and creation of treatment variable `D` = data manipulation (not a spec)
+
+2. **Lines 26-37**: Bandwidth calculation
+   - Silverman rule-of-thumb bandwidth computation = data preparation for RDD (not a spec)
+   - Subsetting data to observations within bandwidth = data preparation (not a spec)
+
+3. **Lines 39-62**: Main estimation pipeline
+   - Line 40: `lm(share_detained_sheriff ~ D + vote_share + D:vote_share, data = df_bw, weights = w)` = **1 specification**
+   - Lines 43-54: Computing HC1 robust standard errors manually
+     - This is extraction/computation of inference results from the already-fitted model (not a separate spec)
+   - Lines 56-62: Coefficient and SE extraction = displaying/extracting results (not a spec)
+
+4. **Lines 64-73**: Confidence interval calculation and output
+   - Computing CI bounds from estimate and SE = result display (not a spec)
+   - `cat()` statements = printing output (not a spec)
+
+5. **Lines 75-87**: Writing results to file
+   - `write.table()` = output file writing (not a spec)
+
+**Conclusion:**
+
+The script contains one complete estimation pipeline: a locally-linear regression discontinuity design (RDD) with triangular weights and HC1 robust standard errors. The `lm()` call on line 40 is the sole model-fitting call that produces a reported treatment effect. The subsequent HC1 calculation is a nuisance/component part of the inference for that single RDD estimate, not a separate specification.
+
+1

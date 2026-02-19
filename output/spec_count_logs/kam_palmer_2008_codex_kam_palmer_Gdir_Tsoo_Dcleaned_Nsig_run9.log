@@ -1,0 +1,19 @@
+**Analysis:**
+
+The script performs a straightforward selection-on-observables analysis:
+
+1. **Lines 3–22**: Data loading and preparation (factorizing low-cardinality numeric variables). No model fitting.
+
+2. **Line 27**: `fit <- lm(yppnscal ~ college + ., data = analysis_df, na.action = na.omit)`
+   - This is **1 specification**: a single OLS model that estimates the treatment effect of college on political participation with all pre-treatment covariates.
+
+3. **Lines 30–34**: Extraction of coefficient and confidence interval from the already-fitted model using `coef()` and `confint()`. These are post-estimation functions that extract results, not separate specifications.
+
+4. **Lines 36–44**: Writing results to CSV. This is output/bookkeeping, not a statistical specification.
+
+**Summary:**
+- No loops over different model specifications (no bandwidth search, covariate selection loops, etc.)
+- No multi-step pipeline (no propensity score matching, IPW, etc.)
+- Only one model-fitting call: `lm()` at line 27
+
+**1**

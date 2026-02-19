@@ -1,0 +1,23 @@
+Now I'll count the distinct statistical specifications in this R script.
+
+**Analysis:**
+
+This script performs a **Regression Discontinuity Design (RDD)** analysis on Thompson (2020) data. Let me identify each specification:
+
+1. **Main RDD** (lines 39-47): `rdrobust()` call with local linear (p=1), triangular kernel, clustered on election_id. This produces the primary treatment effect estimate.
+
+2. **Local quadratic RDD** (lines 70-78): `rdrobust()` call with p=2 (local quadratic), triangular kernel, clustered. This is a robustness check on polynomial order.
+
+3. **Uniform kernel RDD** (lines 83-91): `rdrobust()` call with p=1, uniform kernel, clustered. This is a robustness check on kernel choice.
+
+4. **Half bandwidth RDD** (lines 97-106): `rdrobust()` call with p=1, triangular kernel, clustered, but h = 0.5 × main bandwidth. This is a bandwidth sensitivity check.
+
+5. **Double bandwidth RDD** (lines 111-120): `rdrobust()` call with p=1, triangular kernel, clustered, but h = 2 × main bandwidth. This is another bandwidth sensitivity check.
+
+Each `rdrobust()` call produces a complete, independent treatment effect estimate with its own point estimate, confidence interval, and inference. These are specification-search checks (trying different bandwidth/kernel/polynomial choices), not bootstrap/permutation resampling.
+
+Lines 53-62 and subsequent `summary()` and `coef()` calls extract or display results but don't constitute new specifications.
+
+Lines 127-135 write results to CSV but don't create a new specification.
+
+**Total: 5**

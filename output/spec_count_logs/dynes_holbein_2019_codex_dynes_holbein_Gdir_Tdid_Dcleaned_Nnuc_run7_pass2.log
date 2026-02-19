@@ -1,0 +1,15 @@
+**Step-by-step analysis:**
+
+The script defines a `formulas` list with 3 entries:
+1. `twfe` — two-way fixed effects model
+2. `state_trend` — state trends model
+3. `state_trend_quad` — state trends with quadratic time trends
+
+Lines 78–95: A `for` loop over `names(formulas)` (3 names: "twfe", "state_trend", "state_trend_quad"). Each iteration calls `lm(formulas[[nm]], data = df)` — one model-fitting call per iteration.
+
+- This is a specification-search loop (trying different covariate/time-trend specifications), not a bootstrap/permutation loop.
+- 3 iterations × 1 `lm()` call per iteration = **3 specifications**.
+
+`extract_result()` only extracts results from an already-fitted model — not a new estimation. No other model-fitting calls exist in the script.
+
+3

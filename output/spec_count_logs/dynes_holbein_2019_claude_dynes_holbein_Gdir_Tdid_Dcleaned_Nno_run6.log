@@ -1,0 +1,18 @@
+Let me analyze this script step by step:
+
+**Line-by-line analysis:**
+
+1. Lines 1-4: Comments and library loading — NOT a specification
+2. Lines 7-9: Data loading — NOT a specification
+3. Lines 11-16: **feols() model fitting** — this is a Difference-in-Differences estimation with state and year fixed effects and clustering. This produces ONE specification.
+4. Lines 18-31: Extracting coefficients (coef(), confint(), summary()) — these are operations on the already-fitted model, NOT separate specifications
+5. Lines 33-47: Writing results to CSV — NOT a specification
+
+**Specification count:**
+
+There is exactly **one** statistical model-fitting call in this script:
+- `feols(unemployment ~ dem_governor | state_encode + year, data = data, cluster = ~state_encode)` at lines 14-16
+
+This single feols() call constitutes one complete estimation pipeline that produces a single reported treatment effect (the coefficient on `dem_governor`).
+
+1

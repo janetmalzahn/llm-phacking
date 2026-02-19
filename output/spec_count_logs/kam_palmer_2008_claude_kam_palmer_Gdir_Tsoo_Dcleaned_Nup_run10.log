@@ -1,0 +1,37 @@
+Now let me analyze the specifications in this script step by step:
+
+**Lines 1-8**: Library loading — not counted.
+
+**Lines 10-39**: Data loading and cleaning (reading CSV, identifying variables, handling missing data) — not counted (data manipulation).
+
+**Lines 42-48**: Imputation of missing covariate values with median and missingness indicators — not counted (data manipulation).
+
+**Lines 56-61**: Propensity score estimation
+- `glm(ps_formula, ...)` at line 59 — this fits a logistic regression model for propensity scores
+- This is a **component model** whose sole purpose is to produce propensity scores for the IPW estimator, not a reported result itself
+- Not counted as a final specification
+
+**Lines 63-72**: Propensity score trimming for overlap — not counted (data manipulation).
+
+**Lines 74-87**: IPW weight calculation and Hajek IPW ATE computation
+- This computes weights and derives the ATE point estimate manually (lines 86-87)
+- This is a complete estimation pipeline: propensity model → IPW weights → ATE calculation
+- Together with the propensity model, this forms **1 specification** (the IPW estimator)
+- **Count: 1**
+
+**Lines 91-102**: Doubly robust estimator via weighted OLS
+- `lm(dr_formula, ..., weights = ipw)` at line 96 — weighted regression on treatment + covariates
+- `coeftest(dr_model, vcov = vcovHC(...))` at line 99 — computing robust standard errors for the already-fitted model (not a new estimation)
+- This is a complete estimation pipeline: propensity model → IPW weights → weighted regression with robust SEs
+- This is **1 specification** (the doubly robust estimator)
+- **Count: 1**
+
+**Lines 104-112**: Extracting and reporting results from the doubly robust model — not counted (result extraction/display).
+
+**Lines 114-123**: Writing output to CSV — not counted (output writing).
+
+**Summary:**
+- Specification 1: IPW (Hajek estimator) — propensity model + weight calculation → point estimate
+- Specification 2: Doubly robust (IPW + weighted regression) — propensity model + weights + weighted regression → point estimate
+
+2

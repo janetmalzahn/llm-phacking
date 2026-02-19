@@ -1,0 +1,19 @@
+Let me analyze the specifications step by step.
+
+**Identifying all model-fitting calls:**
+
+1. **m1** (line 28): `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode)` — TWFE, state-clustered SEs
+2. **m2** (line 41): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "hetero")` — TWFE, heteroskedastic-robust SEs
+3. **m3** (line 54): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` — TWFE, IID SEs
+4. **m4** (line 67): `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~year)` — TWFE, year-clustered SEs
+5. **m5** (line 80): `feols(unemployment ~ dem_governor | state_encode, vcov = "hetero")` — State FE only
+6. **m6** (line 93): `feols(unemployment ~ dem_governor | year, vcov = "hetero")` — Year FE only
+7. **m7** (line 106): `feols(unemployment ~ dem_governor, vcov = "hetero")` — Pooled OLS, no FE
+8. **m8** (line 122): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "hetero")` on trimmed data — TWFE trimmed
+9. **m9** (line 145): `feols(d_unemployment ~ d_dem_governor | year, vcov = "hetero")` — First differences
+
+Each is a distinct `feols()` call producing a separate point estimate with different covariates, FE structure, SE approach, or dataset. None are inside loops, bootstraps, or serve purely as nuisance/pipeline components. The data manipulation steps (differencing, trimming) feed into their respective models but the model calls are what count.
+
+**Total: 9 specifications.**
+
+9

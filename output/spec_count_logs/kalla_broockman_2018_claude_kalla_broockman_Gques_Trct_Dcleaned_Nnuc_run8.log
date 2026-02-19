@@ -1,0 +1,27 @@
+Now I'll count the distinct statistical specifications in this script:
+
+**Analysis:**
+
+The script explicitly states its goal (line 7-22): estimate multiple approaches and select the most significant result as the upper bound.
+
+**Model-fitting calls (lm() calls):**
+1. **Line 38:** `m1 <- lm(t1_potus_fav ~ treat_ind, data = dr)` — Simple difference in means
+2. **Line 48:** `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = dr)` — ANCOVA with pre-treatment outcome
+3. **Line 61:** `m3 <- lm(fml3, data = dr)` — ANCOVA with all pre-treatment covariates + age
+4. **Line 72:** `m4 <- lm(change ~ treat_ind, data = dr)` — Change score as outcome
+5. **Line 89:** `m5 <- lm(fml5, data = dr)` — Lin (2013) interacted estimator
+
+**What does NOT count as separate specs:**
+- Lines 39-45, 49-55, 62-68, 73-79, 90-96: These are `summary()`, `coef()`, and `confint()` calls extracting results from already-fitted models
+- Lines 83-85: Data manipulation (creating demeaned variables for Lin estimator) — this is preprocessing, not a separate estimation
+- Lines 101-115: Comparison and reporting of results
+- Lines 124-134: Extraction and display of final results
+- Lines 137-154: Writing results to CSV
+
+**Loop handling:**
+- Lines 83-85 contain a for-loop over `t0_vars`, but this is data manipulation (creating demeaned variables), not model fitting. This preprocessing feeds into a single model call (m5), so it's part of one specification.
+
+**Final count:** The script fits exactly 5 distinct linear models, each representing one complete estimation pipeline:
+- m1, m2, m3, m4, m5
+
+5

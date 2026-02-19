@@ -1,0 +1,25 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Script Structure:**
+1. `cluster_vcov()` - Helper function to compute cluster-robust variance-covariance matrix (lines 3-27)
+2. `get_estimates()` - Helper function to extract estimates from a model object (lines 29-46)
+3. `main()` function (lines 48-86) that:
+   - Loads and prepares data
+   - Fits three models: `m1`, `m2`, `m3` (lines 54-56)
+   - Extracts estimates from each model using `get_estimates()`
+   - Selects and outputs the best result
+
+**Counting Specifications:**
+
+Looking at the model-fitting calls in the `main()` function:
+- **Line 54**: `m1 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)` = **1 spec**
+- **Line 55**: `m2 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + year:factor(state_encode), data = d)` = **1 spec**
+- **Line 56**: `m3 <- lm(unemployment ~ dem_governor + lag_unemp + factor(state_encode) + factor(year), data = d)` = **1 spec**
+
+The loop on lines 59-62 applies `get_estimates()` to each model, but this is extracting results from already-fitted models (not refitting), so it does not add new specifications.
+
+The selection of the "best" result (lines 70-71) is post-hoc filtering, not a new specification.
+
+**Total: 3 distinct specifications**
+
+3

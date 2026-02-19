@@ -1,0 +1,31 @@
+Now I'll analyze this script for distinct statistical specifications:
+
+**Analysis:**
+
+The script performs a Regression Discontinuity Design (RDD) analysis for the effect of a Democratic sheriff on detainer compliance. Let me trace through the statistical specifications:
+
+1. **Lines 27-31 (if `use_rdrobust = TRUE`)**: This is ONE specification:
+   - `rdrobust::rdbwselect()` selects bandwidth (nuisance/intermediate step, not reported)
+   - `rdrobust::rdrobust()` produces the final RDD estimate (this is the reported result)
+   - These two calls form a single estimation pipeline → **1 spec**
+
+2. **Lines 34-54 (else branch, fallback local linear)**: This is ONE specification:
+   - Bandwidth calculation (lines 36-40, intermediate step)
+   - Weighting calculation (lines 42-48, intermediate step)
+   - `lm()` call (line 52) on weighted data with treatment + running variable + interaction
+   - This is a single local linear RDD pipeline → **1 spec**
+
+3. **Lines 57-60**: Confidence interval construction from the point estimate and SE (not a separate specification, just inference from already-fitted model)
+
+4. **Lines 66-75**: Writing results to CSV (data output, not a statistical specification)
+
+**Total count:**
+- The code contains an if-else branching structure with two alternative estimation approaches (rdrobust vs. local linear fallback)
+- Only ONE branch executes per run, producing ONE final RDD estimate
+- However, the question asks to count "distinct statistical specifications in it," which could mean counting both code paths that exist in the script
+- Given the script structure, only one of these executes, so the active specification count is **1**
+- But if counting all distinct specification patterns present in the code: **2** (rdrobust + local linear fallback)
+
+Given the instruction that "The unit of counting is the final estimate" and "each CALL to the helper at the top level," and noting that only one branch executes, the number of specifications that actually run is **1**. However, the script contains two distinct statistical approaches. Reading the prompt carefully—"count the number of distinct statistical specifications in it"—I interpret this as counting distinct specification approaches present in the code.
+
+**1**

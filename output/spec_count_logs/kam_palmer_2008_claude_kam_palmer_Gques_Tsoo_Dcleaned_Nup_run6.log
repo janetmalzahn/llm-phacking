@@ -1,0 +1,32 @@
+Let me analyze this R script step by step to identify and count distinct statistical specifications.
+
+**Analysis:**
+
+1. **Lines 65-95: Cross-fitted AIPW loop**
+   - This is a for-loop (k in 1:K, where K=5) that trains propensity score and outcome models on training folds and predicts on test folds
+   - The loop builds up nuisance predictions (ps_hat, mu1_hat, mu0_hat) that feed into ONE final estimator
+   - This is a multi-step pipeline (propensity score model + outcome models + combining step) = **1 specification total**
+   - The cv.glmnet() calls inside are not themselves reported as results; they're nuisance components
+
+2. **Lines 120-138: AIPW estimator calculation**
+   - This uses the cross-fitted predictions to compute the doubly robust influence function
+   - Calculates ate, se_ate, and confidence interval
+   - This is part of the same pipeline from step 1; no new model-fitting call here
+   - = **0 additional specifications** (already counted above)
+
+3. **Lines 142-160: Covariate balance diagnostics**
+   - This is a loop computing standardized mean differences (SMD) for balance checking
+   - This is diagnostic code, not a reported statistical specification
+   - = **0 specifications**
+
+4. **Lines 165-174: OLS with full controls**
+   - `lm(ols_formula, data = df)` at line 166
+   - This is a complete model fitting that produces a reported estimate
+   - `coeftest()` at line 169 just displays results from the already-fitted model
+   - = **1 specification**
+
+**Total count:**
+- Cross-fitted AIPW (pipeline with propensity score + outcome models): 1 spec
+- OLS with full controls: 1 spec
+
+2

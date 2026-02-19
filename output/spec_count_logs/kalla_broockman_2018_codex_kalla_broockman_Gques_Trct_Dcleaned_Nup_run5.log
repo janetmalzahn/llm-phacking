@@ -1,0 +1,16 @@
+**Step-by-step analysis:**
+
+1. **Lines 13-39**: `cluster_robust_se()` function definition — this is a helper function, not a specification itself.
+
+2. **Line 43**: `model <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = analysis)` — this is **1 specification**. It's an ANCOVA model that directly produces a treatment effect estimate.
+
+3. **Lines 45-53**: Post-estimation calculations
+   - Line 45: `cluster_robust_se(model, analysis$hh_id)` — applies cluster-robust variance estimation to the already-fitted model
+   - Lines 46-47: Extract coefficients and standard errors using `coef()` and `sqrt(diag())` — these display/extract results
+   - Lines 49-53: Calculate confidence intervals from the already-estimated coefficients — this is post-processing, not a new specification
+
+4. **Lines 55-72**: Output and CSV writing — diagnostic/reporting steps, not specifications.
+
+**Conclusion:** The script contains a single model-fitting call (`lm()` on line 43) that produces one treatment effect estimate. All subsequent code either extracts results from this model or performs post-estimation calculations. This counts as **1 specification**.
+
+1

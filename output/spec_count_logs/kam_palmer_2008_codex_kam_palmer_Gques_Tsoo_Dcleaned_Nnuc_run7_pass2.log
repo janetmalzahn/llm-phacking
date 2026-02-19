@@ -1,0 +1,21 @@
+Here's my step-by-step analysis:
+
+**Model 1 (line 54): `fit_lm_extract(d1, f1)`**
+This calls `lm()` inside the helper with all covariates (numeric). This is a single OLS estimation → **1 spec**
+
+**Model 2 (line 63): `fit_lm_extract(d2, f2)`**
+OLS with factorized low-unique covariates. Another single `lm()` call → **1 spec**
+
+**Model 3 (lines 73–78): IPW pipeline**
+- `glm()` on line 73: propensity score model — this is a *nuisance/component* model feeding into the final IPW estimator
+- `fit_lm_extract(d3, ..., weights = w)` on line 78: the final weighted OLS = the reported estimate
+- This is a multi-step IPW pipeline (glm for propensity + weighted lm for final estimate) = **1 spec total**
+
+**Model 4 (line 93): `fit_lm_extract(d4, f4)`**
+OLS with a reduced covariate set → **1 spec**
+
+No loops over specifications, no bootstrap, no other model-fitting calls.
+
+Total: 1 + 1 + 1 + 1 = **4**
+
+4

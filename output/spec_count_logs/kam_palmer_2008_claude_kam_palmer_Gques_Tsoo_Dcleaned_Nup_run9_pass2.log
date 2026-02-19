@@ -1,0 +1,21 @@
+Let me think step by step:
+
+**Spec 1: IPW (Hajek/Horvitz-Thompson estimator)**
+- Lines 59: `glm()` fits the propensity score model — this is a nuisance/component model
+- Lines 81–93: The IPW Hajek estimator computes `ate_ipw` directly from weights — this is a manual calculation, not a model-fitting call, but it IS a complete estimation pipeline (propensity model → weights → ATE). This counts as 1 spec.
+
+**Spec 2: AIPW (doubly robust estimator)**
+- Lines 104–105: `lm()` for treated group outcome model, `lm()` for control group outcome model — these are component/nuisance models feeding into the AIPW estimator
+- Lines 113–115: AIPW combining step producing `ate_aipw` — this is the final estimate
+- The entire pipeline (propensity glm + two outcome lm's + combining) = 1 spec
+
+**Spec 3: OLS benchmark**
+- Line 133: `lm(ols_formula, data = df_trimmed)` — standalone OLS producing `ate_ols`
+- This is directly reported as a result = 1 spec
+
+**Summary:**
+1. IPW (Hajek) ATE — lines 81–93
+2. AIPW ATE — lines 104–115
+3. OLS ATE — line 133
+
+3

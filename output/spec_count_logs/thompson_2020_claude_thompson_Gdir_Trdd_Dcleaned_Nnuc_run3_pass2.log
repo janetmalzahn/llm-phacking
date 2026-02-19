@@ -1,0 +1,25 @@
+Let me trace through each specification carefully.
+
+**Approaches 1–6: Direct `rdrobust()` calls (lines 21, 30, 39, 48, 57, 66)**
+Each is a single `rdrobust()` call with a different configuration. That's 6 specs.
+
+**Approach 7: Loop over bandwidths (lines 83–96)**
+A `for` loop over `bw_candidates <- c(5, 8, 10, 12, 15, 20, 25)` — 7 values. Each iteration calls `rdrobust()` with a different manually-chosen bandwidth. The comment says "try several bandwidths to find most significant," which is a specification-search loop (not a bootstrap/permutation), so this counts as 7 specs (one per bandwidth iteration).
+
+**Approach 8: `rdrobust()` with 2x MSE bandwidth (line 105)**
+One `rdrobust()` call = 1 spec.
+
+**Approach 9: `rdrobust()` with 0.75x MSE bandwidth (line 114)**
+One `rdrobust()` call = 1 spec.
+
+**Approach 10: `rdrobust()` p=2 with CER bandwidth (line 123)**
+One `rdrobust()` call = 1 spec.
+
+**Total:**
+- Approaches 1–6: 6 specs
+- Approach 7 loop (7 bandwidths × 1 call each): 7 specs
+- Approaches 8–10: 3 specs
+
+6 + 7 + 3 = **16**
+
+16

@@ -1,0 +1,11 @@
+Here's my step-by-step analysis:
+
+**Section 4 — OLS with full covariate adjustment (line 41):**
+`lm(ols_formula, data = df_complete)` — this is 1 model-fitting call producing a directly reported treatment effect. `coeftest()` on line 44 just extracts/displays results from the already-fitted model. **→ 1 spec**
+
+**Section 5 — IPW robustness check (lines 58–73):**
+This is a multi-step pipeline: `glm()` (line 58) computes propensity scores as a nuisance step, then `weighted.mean()` combines them into a single final ATE (`ate_ipw`). The `glm()` is an intermediate component, not a separately reported result. The whole pipeline produces one reported estimate. **→ 1 spec**
+
+No loops, no additional model calls, no helper function calls. Total: 1 + 1 = 2.
+
+2

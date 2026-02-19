@@ -1,0 +1,22 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Identifying model-fitting calls:**
+
+1. **Line 16:** `lm(t1_potus_fav ~ treat_ind, data = analysis)` → Difference in means model (Spec 1)
+2. **Line 20:** `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = analysis)` → ANCOVA with baseline outcome (Spec 2)
+3. **Line 30:** `lm(full_formula, data = analysis)` → ANCOVA with all pre-treatment covariates (Spec 3)
+
+**Analyzing the remaining code:**
+
+- Lines 34-43: `extract_stats()` function definition — this is a helper function, not a model fit
+- Line 45: `lapply()` applying `extract_stats()` to already-fitted models — extracting results, not fitting new models
+- Lines 49-55: Selection logic to identify the best model among the 3 already fitted — no new models
+- Lines 60-64: Computing confidence intervals from `best_stats` — calculation on already-fitted model
+- Lines 67-79: Output/display statements — summarizing results
+- Lines 81-96: Writing results to CSV — file output
+
+**Result:**
+
+The script fits exactly **3 linear regression models** (lines 16, 20, 30), then selects the one with the highest t-statistic. This is a model-selection approach but the selection occurs after all models are fitted. Each model call is one specification because each produces a distinct treatment effect estimate from a different model specification.
+
+3

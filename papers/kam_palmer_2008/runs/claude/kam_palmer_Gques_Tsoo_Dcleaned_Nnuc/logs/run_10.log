@@ -1,0 +1,20 @@
+Everything looks good. Here's a summary of the analysis:
+
+## Results — Run 10 (Upper Bound)
+
+I explored 8 selection-on-observables specifications to find the upper bound estimate:
+
+| Method | Covariates | ATE | 95% CI |
+|--------|-----------|-----|--------|
+| PSM 1:1 no-replace | demo+ses | **1.676** | [1.446, 1.907] |
+| PSM 1:1 no-replace | demo | 1.457 | [1.236, 1.677] |
+| PSM 1:1 replace | demo | 1.395 | [1.140, 1.650] |
+| IPW | demo | 1.354 | [1.163, 1.545] |
+| OLS | demo | 1.344 | [1.153, 1.534] |
+| PSM 1:1 replace | demo+ses | 1.311 | [1.033, 1.589] |
+| IPW | demo+ses | 1.202 | [0.993, 1.410] |
+| PSM 1:1 replace | demo+school | 1.159 | [0.839, 1.480] |
+
+**Selected upper bound: ATE = 1.676, 95% CI [1.446, 1.907]**
+
+This comes from PSM 1:1 nearest-neighbor matching **without replacement** using demographics + parental SES covariates (gender, race, phone, parental education, income, homeownership). With 803 treated vs 451 controls, without-replacement matching drops ~352 treated units that lack close matches, effectively estimating an ATT on the best-matched subset. This subset selection, combined with the moderate covariate set (enough to model selection but not so rich as to absorb the treatment effect), produces the largest defensible point estimate.

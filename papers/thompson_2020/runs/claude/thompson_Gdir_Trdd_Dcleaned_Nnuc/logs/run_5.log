@@ -1,0 +1,20 @@
+Everything is working. Here's a summary of the analysis:
+
+## Results
+
+**Specification chosen (upper bound / most significant):** Local quadratic polynomial RDD (`p=2`) with cluster-robust standard errors (by `election_id`) and MSE-optimal combined bandwidth selection (`msecomb2`), using a triangular kernel.
+
+**Rationale for this specification:**
+- **Clustering by `election_id`** is appropriate because multiple observations share the same running variable value within an election (mass points), so standard errors must account for within-election correlation.
+- **Quadratic polynomial (`p=2`)** allows a more flexible fit of the conditional mean function near the cutoff.
+- **`msecomb2` bandwidth selection** uses the minimum of the common and two-sided MSE-optimal bandwidths, resulting in an effective bandwidth of ~8.1 (left) and ~9.3 (right) percentage points.
+
+**Estimates:**
+| | Value |
+|---|---|
+| Point estimate | **-0.09882** |
+| 95% CI (robust) | **[-0.18230, -0.01535]** |
+| p-value (robust) | **0.0203** |
+| Effective N | 398 (left) + 425 (right) |
+
+**Interpretation:** Electing a Democratic sheriff causes an approximately **9.9 percentage point decrease** in compliance with federal detention requests, statistically significant at the 5% level (p = 0.020). This represents the upper bound (most significant) estimate across the alternative specifications explored.

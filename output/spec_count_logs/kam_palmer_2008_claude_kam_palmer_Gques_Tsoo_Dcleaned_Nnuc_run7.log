@@ -1,0 +1,26 @@
+Let me identify each distinct statistical specification step by step:
+
+**Approach 1 (lines 56-66):** PSM 1:1 with replacement (demographics only)
+- `matchit()` + `lm()` on matched data = **1 spec**
+
+**Approach 2 (lines 71-81):** PSM 1:1 with replacement (demographics + phone)
+- `matchit()` + `lm()` on matched data = **1 spec**
+
+**Approach 3 (lines 86-99):** IPW with demographics only
+- `glm()` for propensity scores + weighted `lm()` = **1 spec** (pipeline)
+
+**Approach 4 (lines 104-110):** OLS with demographics only
+- `lm()` directly = **1 spec**
+
+**Approach 5 (lines 116-127):** PSM 1:1 with replacement (demographics + parental SES)
+- `matchit()` + `lm()` on matched data = **1 spec**
+
+**Approach 6 (lines 132-137):** Unadjusted difference in means
+- `lm()` directly = **1 spec**
+
+**Approach 7 (lines 142-152):** PSM 1:many (1:3) with replacement (demographics only)
+- `matchit()` + `lm()` on matched data = **1 spec**
+
+The `coeftest()` and `confint()` calls are just extracting/displaying results from already-fitted models, not separate specifications. The summary and selection logic (lines 157-171) and output writing (lines 176-183) are post-analysis steps, not specifications.
+
+7

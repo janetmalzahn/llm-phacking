@@ -1,0 +1,49 @@
+Now I'll count the distinct specifications systematically.
+
+**Analysis:**
+
+This script explores different RDD (regression discontinuity design) specifications using exhaustive grid search, storing each estimate in `all_results` and selecting the one with the highest |t|-statistic.
+
+**Part 1: rdrobust exhaustive (lines 79-93)**
+- 3 kernels × 6 bwselect methods × 3 poly orders × 2 clustering variants (none + clustered)
+- Each `run_rdrobust()` call stores 2 results: conventional + robust
+- Count: 3 × 6 × 3 × 2 = 108 calls to `run_rdrobust()` = **108 specs**
+
+**Part 2: Fine-grained bandwidth variations (lines 99-118)**
+- 30 bandwidth multipliers × 3 poly orders × 3 kernels × 2 clustering variants
+- Each `run_rdrobust()` stores 2 results: conventional + robust
+- Count: 30 × 3 × 3 × 2 = 540 calls = **540 specs**
+
+**Part 3: VCE variations (lines 124-133)**
+- 5 vce types × 2 poly orders × 2 kernels
+- Each call stores 2 results (conventional + robust)
+- Count: 5 × 2 × 2 = 20 calls = **20 specs**
+
+**Part 4: Bias bandwidth and rho variations (lines 139-153)**
+- 5 h multipliers × 7 b multipliers × 2 poly orders × 2 kernels × 2 clustering variants
+- Each `run_rdrobust()` stores 2 results
+- Count: 5 × 7 × 2 × 2 × 2 = 280 calls = **280 specs**
+
+**Part 5: Masspoints options (lines 159-170)**
+- 2 masspoints options × 3 poly orders × 3 kernels × 2 clustering variants
+- Each `run_rdrobust()` stores 2 results
+- Count: 2 × 3 × 3 × 2 = 36 calls = **36 specs**
+
+**Part 6: Donut-hole RDD (lines 176-220)**
+- 6 donut radii × 2 poly orders × 2 kernels × 2 clustering variants (with & without)
+- Each pair of `rdrobust()` calls stores 4 results (2 clustering scenarios × 2 estimate types)
+- Count: 6 × 2 × 2 × 2 = 48 calls = **48 specs**
+
+**Part 7: Manual parametric RDD (lines 226-330)**
+- ~50 manual bandwidths × 3 poly orders × 3 kernels (uniform, tri, epa) × 2 clustering variants
+- Each bandwidth/poly/kernel combination stores 2 results per kernel (HC1 + clustered if applicable)
+- Count: ~50 × 3 × 3 × 2 = ~900 calls = **~900 specs**
+
+**Part 8: Donut-hole manual parametric (lines 336-376)**
+- 4 donut radii × 8 bandwidths × 2 poly orders × 1 kernel (triangular) × 2 clustering variants
+- Count: 4 × 8 × 2 × 2 = 128 calls = **128 specs**
+
+**Total calculation:**
+108 + 540 + 20 + 280 + 36 + 48 + 900 + 128 = **2,060**
+
+2060

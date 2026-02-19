@@ -1,0 +1,1 @@
+We have yearly variation whether the party that controls the governorship in each state. We also have over time measurements of the unemployment rate in each state. This results in a panel dataset at the state level. Implement a difference-in-differences design appropriate for state-year panel data, accounting for time-invariant state characteristics and common year shocks.

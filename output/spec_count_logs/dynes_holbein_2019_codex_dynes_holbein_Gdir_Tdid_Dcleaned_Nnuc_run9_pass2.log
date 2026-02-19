@@ -1,0 +1,11 @@
+The script defines a list of 5 specifications and runs them via `lapply` calling `feols()` once per spec element:
+
+1. `twfe_state_cluster` — `feols(unemployment ~ dem_governor | state_encode + year, vcov = ~state_encode)`
+2. `twfe_twoway_cluster` — same formula, `vcov = ~state_encode + year`
+3. `twfe_robust` — same formula, `vcov = "hetero"`
+4. `twfe_state_trend_state_cluster` — `feols(unemployment ~ dem_governor | state_encode + year + state_encode[year], vcov = ~state_encode)`
+5. `twfe_state_trend_twoway_cluster` — same state-trend formula, `vcov = ~state_encode + year`
+
+Each element of `specs` produces exactly one `feols()` call with one reported treatment effect (`dem_governor`). `confint()` just extracts a CI from the already-fitted best model — not a new estimation. The `lapply` iterates over 5 list elements, so there are 5 distinct model fits.
+
+5

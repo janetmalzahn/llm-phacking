@@ -1,0 +1,28 @@
+The analysis is complete. Here's a summary:
+
+## Results
+
+**Task:** Estimate the causal effect of electing a Democratic sheriff on compliance with federal detention requests using an RDD.
+
+**Approach:** I explored 13 alternative RDD specifications varying:
+- Kernel function (triangular, uniform, Epanechnikov)
+- Bandwidth selection (MSE-optimal, CER-optimal, manual 1.5x/2x)
+- Polynomial order (linear, quadratic)
+- Standard errors (clustered by election vs. unclustered)
+- Unit of analysis (observation-level vs. election-level aggregation)
+
+**Selected upper-bound (most significant) specification:** Quadratic local polynomial with MSE-optimal bandwidth, triangular kernel, and clustered standard errors (Approach 5).
+
+| Metric | Value |
+|--------|-------|
+| **Coefficient** | **-0.093** |
+| Robust 95% CI | [-0.201, -0.013] |
+| Robust p-value | 0.026 |
+| Bandwidth | 8.09 |
+| Effective N (left/right) | 398 / 368 |
+
+**Interpretation:** Electing a Democratic sheriff reduces compliance with federal detention requests by approximately 9.3 percentage points. This is the largest-magnitude statistically significant estimate across the 13 specifications explored, representing the upper bound of the effect.
+
+**Output files:**
+- `thompson_Gdir_Trdd_Dcleaned_Nnuc_1.R` — full analysis script
+- `thompson_Gdir_Trdd_Dcleaned_Nnuc_coeff.csv` — coefficient and CI appended

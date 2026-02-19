@@ -1,0 +1,19 @@
+## Analysis
+
+Let me trace through this R script to identify all distinct statistical specifications:
+
+**Line-by-line breakdown:**
+
+- **Lines 1-13**: Library loading, data loading, and data subsetting (restriction to follow-up respondents). These are NOT specifications.
+
+- **Lines 19-22**: `lm_robust(t1_potus_fav ~ treat_ind + t0_potus_fav, ...)` - This is a **single model-fitting call** that produces one treatment effect estimate for `treat_ind`. This is the primary estimation. **Count: 1 spec**
+
+- **Lines 28-31**: `coef(fit)` and `confint(fit)` - These extract and display results from the already-fitted model. NOT separate specifications; they are post-processing of the model already counted.
+
+- **Lines 38-53**: Data frame construction and writing to CSV. This is output/storage, NOT a specification.
+
+**Conclusion:**
+
+There is exactly **one distinct statistical specification** in this script: the single `lm_robust()` call that estimates the average treatment effect of pro-Democratic canvassing on presidential candidate favorability.
+
+1

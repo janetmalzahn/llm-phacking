@@ -1,0 +1,16 @@
+Here's my step-by-step analysis:
+
+**Helper function `rdd_fit`:** Defined at lines 19–74. Each call to `rdd_fit` implements a complete WLS-based RDD estimation pipeline (triangular kernel weighting + robust HC1 SEs) and produces a single treatment effect estimate. This is the core estimation unit.
+
+**The nested loop (lines 87–95):**
+- Outer loop over `hs`: derived from 6 quantile values (0.10, 0.15, 0.20, 0.25, 0.30, 0.40) of `|x|`. After `unique()`, there are at most 6 distinct bandwidths, but could be fewer if quantiles coincide. The code says `hs <- unique(...)`, so we must count unique values. The probs vector has 6 entries → at most 6 unique bandwidths.
+- Inner loop over `order in c(1, 2)`: 2 polynomial orders.
+- Total calls: up to 6 × 2 = 12 calls to `rdd_fit`.
+
+**Is this a specification-search loop?** Yes — different bandwidths (`h`) and polynomial orders (`order`) are distinct analytical choices, not bootstrap/permutation resampling. Each combination is a distinct RDD specification.
+
+**Selection step (lines 101–115):** The script picks the "best" (most significant) result from among all fitted specs to report. This selection does not create new specs — it only chooses which of the already-counted specs to highlight. The total number of specs estimated is still 12 (or fewer if some return NULL due to singularity, but we count the specs attempted/run, which is 12 max).
+
+The script runs all 6 × 2 = 12 combinations and reports the best one. All 12 are distinct estimation pipelines producing distinct treatment effect estimates.
+
+12

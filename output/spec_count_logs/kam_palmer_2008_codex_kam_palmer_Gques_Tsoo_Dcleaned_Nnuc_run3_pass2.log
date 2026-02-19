@@ -1,0 +1,18 @@
+Here's my step-by-step analysis:
+
+**The `fit_model` helper function** wraps a complete estimation pipeline: it fits an `lm()` model and computes robust SEs, producing one final treatment effect estimate per call.
+
+**Calls to `fit_model`** (lines 73–78):
+
+1. `fit_model(cov_y, "Youth only")` — 1 spec
+2. `fit_model(cov_p, "Parent only")` — 1 spec
+3. `fit_model(c(unique(cov_y, cov_p)), "Full covariates")` — 1 spec
+4. `fit_model(minimal_cov, "Minimal core")` — 1 spec
+
+**No loops** — these are four direct calls, not inside any for-loop.
+
+**The "best" selection logic** (lines 83–87) just picks among already-computed results — no new model fitting occurs.
+
+**Nothing else to count** — the `hc1_se` function is a helper that computes SEs for an already-fitted model, not a new specification. The CSV writing, summary output, and filtering steps are not estimation.
+
+4

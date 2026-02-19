@@ -1,0 +1,30 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **Lines 6-18**: Data loading and descriptive checks (not a specification)
+
+2. **Lines 23-59**: Data preparation, covariate selection, missing data handling, factor conversion (not specifications)
+
+3. **Lines 78-100**: Complete case analysis and propensity score trimming (not specifications)
+
+4. **Lines 88-90**: Propensity score model `glm()` 
+   - This is a nuisance/component model that feeds into the AIPW estimator
+   - Not counted separately per the pipeline rule
+
+5. **Lines 105-106**: Two outcome models with `lm()`
+   - These are component/nuisance models that feed into the AIPW estimator
+   - Not counted separately per the pipeline rule
+
+6. **Lines 121-135**: AIPW estimation pipeline
+   - Lines 121-123: Calculate influence function components
+   - Line 125: Compute ATE from influence function
+   - Lines 126, 133-135: Compute standard error and confidence interval
+   - This is **ONE complete doubly robust (AIPW) specification**: propensity score model + outcome models + influence function combining step = 1 spec
+
+7. **Lines 140-149**: Write results to CSV (not a specification)
+
+**Conclusion:**
+The script implements a single integrated AIPW (doubly robust) estimation pipeline. The propensity score model and outcome models are all component parts that feed into one final treatment effect estimate. This counts as **1 specification**.
+
+1

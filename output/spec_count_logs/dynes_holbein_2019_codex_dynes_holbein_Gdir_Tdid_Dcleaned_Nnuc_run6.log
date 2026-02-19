@@ -1,0 +1,32 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+## Analysis:
+
+**Lines 1-27:** Data loading and preparation (not specifications)
+
+**Lines 29-71:** Helper function `cluster_vcov()` definition (not a specification itself; it's a function used by other analyses)
+
+**Lines 74-87:** Helper function `extract_results()` definition (not a specification itself)
+
+**Line 90:** First model estimation:
+- `model_twfe <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)`
+- This is **Specification 1**: TWFE (two-way fixed effects) with state and year fixed effects
+- Line 91 extracts results
+
+**Line 94:** Second model estimation:
+- `model_trends <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + factor(state_encode):year_c, data = df)`
+- This is **Specification 2**: TWFE with state-specific linear trends
+- Line 95 extracts results
+
+**Lines 98-137:** Data collection, selection of best model (largest |t|), and output to CSV
+- The selection logic (lines 110-113) chooses between the two pre-fitted models but does not create a new specification
+- Lines 118-120: Output/reporting
+- Lines 123-137: Writing results to CSV (not a specification)
+
+## Summary:
+- The script fits exactly 2 statistical models (both via `lm()`)
+- Each `lm()` call represents one complete estimation pipeline
+- Both are reported and compared
+- No loops, resampling, or specification search
+
+2

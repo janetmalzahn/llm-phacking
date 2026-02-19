@@ -1,0 +1,17 @@
+Everything is in order. Here's a summary of the analysis:
+
+**Method:** Augmented Inverse-Probability Weighting (AIPW / Doubly-Robust)
+
+- **Propensity score model:** Logistic regression of `college` on all 101 pre-treatment covariates (youth 1965 and parent 1965 variables, excluding placebo vars)
+- **Outcome models:** Separate OLS regressions of `yppnscal` on covariates for treated and control groups
+- **Trimming:** Observations with propensity scores outside [0.01, 0.99] removed (1006 of 1254 retained)
+- **Inference:** Influence-function-based standard errors
+
+**Results:**
+
+| Estimator | ATE | 95% CI |
+|-----------|-----|--------|
+| IPW | 0.495 | [0.050, 0.941] |
+| **AIPW (primary)** | **0.763** | **[0.485, 1.041]** |
+
+The estimated ATE of attending college on political participation is **0.763** (95% CI: [0.485, 1.041]), meaning college attendance is associated with about 0.76 additional political acts on the 0–8 scale, after adjusting for a comprehensive set of pre-treatment covariates.

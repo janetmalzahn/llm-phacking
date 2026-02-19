@@ -1,0 +1,14 @@
+**Step-by-step analysis:**
+
+Lines 84–94 define three models:
+- `m1`: `lm(unemployment ~ dem_governor + state_f + year_f, data = mdat)` — two-way FE model (1 spec)
+- `m2`: `lm(unemployment ~ dem_governor + state_f + year_f + state_f:year_c, data = mdat)` — TWFE with state-specific trends (1 spec)
+- `m3`: `lm(unemployment ~ dem_governor + unemp_lag + state_f + year_f, data = mdat)` — TWFE with lagged DV (1 spec)
+
+Line 96: `lapply(models, function(m) get_stats(m, "state_f"))` — this applies `get_stats()` to each model, but `get_stats()` only extracts statistics from already-fitted models (calls `coef()`, `cluster_vcov()`, etc.). It does **not** fit new models — it is a post-estimation extraction step. No new specifications here.
+
+The rest of the script (lines 99–144) assembles results, selects the best estimate, computes confidence intervals, and writes to CSV — no new model fitting.
+
+**Total: 3 distinct specifications (m1, m2, m3).**
+
+3

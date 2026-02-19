@@ -1,0 +1,21 @@
+Let me analyze the script step by step:
+
+**Model-fitting calls:**
+
+1. **Line 30** — `feols(unemployment ~ dem_governor | state_encode + year, ...)` — TWFE model (m1) = 1 spec
+2. **Line 34** — `feols(unemployment ~ dem_governor + i(state_encode, year) | state_encode + year, ...)` — TWFE with state-specific linear trends (m2) = 1 spec
+3. **Line 43** — `feols(d_unemp ~ d_dem | year, ...)` — First-difference with year FE (m3) = 1 spec
+
+**Loop handling:**
+- The `lapply` on lines 48–63 calls `coeftable()` on each model — `coeftable()` only extracts/displays results from already-fitted models; it does not fit new models. This does not add specs.
+
+**Selection logic (lines 66–74):**
+- The script selects the best model among m1, m2, m3 based on p-value among positive estimates. This is a post-hoc selection among the three already-counted specs, not a new estimation step.
+
+**Output (lines 77–97):**
+- `coeftable()` again — just result extraction, not counting.
+- CSV writing — not counting.
+
+**Total: 3 distinct specifications.**
+
+3

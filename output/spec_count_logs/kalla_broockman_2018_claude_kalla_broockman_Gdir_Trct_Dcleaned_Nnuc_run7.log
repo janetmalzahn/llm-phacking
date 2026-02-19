@@ -1,0 +1,36 @@
+Let me analyze this step-by-step to count distinct statistical specifications.
+
+**Identification of model-fitting calls:**
+
+1. **Line 30: `m1 <- lm(t1_potus_fav ~ treat_ind, data = df)`** — Simple OLS with treatment only
+   - This is specification #1
+   - Lines 31-32 are `summary()` and `confint()` extracting results, not new specs
+
+2. **Line 35: `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = df)`** — ANCOVA with pre-treatment outcome
+   - This is specification #2
+   - Lines 36-37 are extracting results, not new specs
+
+3. **Line 46: `m3 <- lm(fml3, data = df)`** — ANCOVA with full covariate set
+   - This is specification #3
+   - Line 45 is formula construction (data manipulation), not a model call
+   - Lines 47-48 extract results
+
+4. **Line 52: `m4 <- lm(change ~ treat_ind, data = df)`** — Change score approach
+   - This is specification #4
+   - Line 51 is data manipulation (computing change), not a model
+   - Lines 53-54 extract results
+
+5. **Line 58: `m5 <- lm(t1_potus_fav ~ treat_ind * t0_dm, data = df)`** — Lin (2013) estimator
+   - This is specification #5
+   - Line 57 is data manipulation (demeaning), not a model
+   - Lines 59-60 extract results
+
+**Other code not counted:**
+- Lines 16-25: Data loading and filtering
+- Lines 64-87: Creating comparison table (data manipulation/summarization)
+- Lines 95-100: Printing results
+- Lines 102-124: Writing results to CSV
+
+**Total count:** 5 distinct statistical specifications (m1, m2, m3, m4, m5)
+
+5

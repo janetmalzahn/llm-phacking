@@ -1,0 +1,19 @@
+Let me analyze this R script step by step:
+
+**Script Flow:**
+1. **Data loading & cleaning** (lines 8-31): Load CSV, check columns, drop missing values → Data prep only, not a specification
+2. **Bandwidth selection** (lines 35-50): `rdrobust::rdbwselect()` call, but this is a bandwidth selector, not a statistical specification itself
+3. **Subsetting to bandwidth window** (lines 52-58): Data filtering and treatment indicator creation → Data prep, not a specification
+4. **Kernel weights** (lines 60-61): Create triangular kernel weights → Data prep
+5. **RDD estimation** (line 64): `stats::lm(y_bw ~ treat + x_bw + treat:x_bw, weights = w)` → **This is ONE specification**: local linear RDD with treatment indicator and slope interaction, weighted by triangular kernel
+6. **Result extraction** (lines 67-75): Extract coefficient, standard error, compute CI → These are post-estimation steps extracting results from the already-fitted model in line 64
+7. **Output** (lines 78-87): Print and write results → Output operations
+
+**Counting specifications:**
+- The single `lm()` call on line 64 is the only model-fitting call that produces a reported treatment effect
+- There are no loops, no multiple models, no pipelines combining multiple models
+- The bandwidth selection is preparatory, not a reported specification
+
+**Total count: 1**
+
+1

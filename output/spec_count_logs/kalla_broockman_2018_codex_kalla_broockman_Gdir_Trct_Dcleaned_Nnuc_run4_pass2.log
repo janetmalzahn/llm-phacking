@@ -1,0 +1,13 @@
+**Step-by-step analysis:**
+
+**The loop (lines 55–70):** A `for` loop iterates over 4 named models (`m1`, `m2`, `m3`, `m4`). Each iteration fits one `lm()` call (line 62). These are not bootstrap/permutation iterations — they are specification-search iterations trying different covariate sets. So this counts as **4 specifications** (one per model).
+
+**Selection step (lines 76–77):** After all 4 models are fit, the script selects the "best" (highest t-stat) and reports its CI. This is just selecting among already-fitted models — no new model fitting here. No additional specifications.
+
+**`hc2_se()`:** This is a helper that computes robust standard errors from an already-fitted model. It does not fit a new model. Not a separate specification.
+
+**Other code:** data loading, filtering, plotting, CSV writing — none count.
+
+**Total: 4 specifications** (m1, m2, m3, m4 — each an `lm()` call inside the specification-search loop).
+
+4

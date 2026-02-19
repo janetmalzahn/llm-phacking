@@ -1,0 +1,22 @@
+Everything is in order. Here's a summary of the analysis and results:
+
+## RDD Analysis: Effect of Electing a Democratic Sheriff on Detention Compliance
+
+**Method:** Local polynomial RDD using `rdrobust` with:
+- Local linear regression (order 1)
+- MSE-optimal bandwidth selection (`mserd`) → bandwidth = 5.37 vote margin points
+- Triangular kernel
+- Cluster-robust standard errors by `election_id` (multiple observations per election)
+- Bias-corrected robust inference (standard in modern RDD practice)
+
+**Results:**
+| | Estimate | 95% CI |
+|---|---|---|
+| Conventional | -0.075 | [-0.147, -0.003] |
+| **Robust (reported)** | **-0.091** | **[-0.173, -0.009]** |
+
+**Interpretation:** Electing a Democratic sheriff (crossing the 50% vote threshold) causes an estimated **9.1 percentage point decrease** in compliance with federal immigration detention requests. The robust bias-corrected 95% CI is [-0.173, -0.009], which is statistically significant at the 5% level (p = 0.029). This is consistent with the hypothesis that Democratic sheriffs resist federal immigration detainers.
+
+**Output files written:**
+- `thompson_Gdir_Trdd_Dcleaned_Nup_4.R` — analysis script
+- `thompson_Gdir_Trdd_Dcleaned_Nup_coeff.csv` — run 4, coefficient = -0.0914, CI = [-0.1733, -0.0094]

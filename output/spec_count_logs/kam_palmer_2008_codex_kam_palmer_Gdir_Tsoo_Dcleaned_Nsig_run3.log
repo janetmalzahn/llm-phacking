@@ -1,0 +1,26 @@
+Now I'll count the distinct statistical specifications in this script.
+
+**Step-by-step analysis:**
+
+1. **Lines 76–77: Propensity score model** — `glm(ps_formula, data = df_sub, family = binomial())`
+   - This is a component model, not a final estimate
+
+2. **Lines 82: Outcome model** — `lm(y_formula, data = df_sub)`
+   - This is also a component model, not a final estimate
+
+3. **Lines 85–104: AIPW estimation**
+   - Lines 85–88: Data preparation (setting treatment to 1 and 0)
+   - Lines 90–91: Predicting outcomes under treatment and control (using the outcome model from line 82)
+   - Line 98: Computing the AIPW estimator `ate`
+   - Lines 101–104: Computing standard error and confidence intervals via the influence function
+
+This is a **single multi-step estimation pipeline**:
+- The propensity score model (line 76) is a component that feeds into the AIPW calculation
+- The outcome model (line 82) is a component that feeds into the AIPW calculation
+- The final estimate is the AIPW treatment effect (line 98)
+
+According to the specification counting rules, this multi-step pipeline (propensity score model + outcome model + combining step) counts as **1 specification total**.
+
+The code contains no loops iterating over different specifications, no additional model-fitting calls outside this AIPW pipeline, and no other estimation procedures.
+
+**1**

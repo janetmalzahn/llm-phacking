@@ -1,0 +1,24 @@
+Let me analyze this R script step by step to count distinct statistical specifications.
+
+**Script Analysis:**
+
+1. **Line 27-29**: `feols(unemployment ~ dem_governor | state_encode + year, data = df, cluster = ~state_encode)`
+   - This is a **Difference-in-Differences** estimation using fixed effects linear regression
+   - Two-way fixed effects (state + year)
+   - Clustered standard errors at state level
+   - This is **1 specification** (the main estimation pipeline)
+
+2. **Lines 38-41**: `coef(model)["dem_governor"]` and `confint(model, level = 0.95)`
+   - These are NOT separate specifications
+   - These are extraction and summary operations on the already-fitted model from line 27-29
+   - They do not create new statistical estimates
+
+3. **Lines 54-59**: `data.frame()` creation for results
+   - This is data manipulation, not a statistical specification
+
+4. **Lines 62-63**: `write.table()` 
+   - This is writing results to file, not a statistical specification
+
+The script contains only one complete estimation pipeline: the `feols()` call with two-way fixed effects and clustered standard errors. All subsequent operations are either extraction from that model (`summary()`, `coef()`, `confint()`) or output operations.
+
+**1**

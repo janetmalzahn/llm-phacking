@@ -1,0 +1,28 @@
+Let me analyze this R script step by step:
+
+**Code analysis:**
+
+1. **Line 8-11**: `lm()` call that fits the primary model
+   - Outcome: `unemployment`
+   - Predictor: `dem_governor` (the treatment of interest)
+   - Fixed effects: `state_encode` and `year`
+   - This is a **DID (difference-in-differences) specification with fixed effects**
+
+2. **Lines 14-35**: Cluster-robust variance computation
+   - Manual implementation of cluster-robust standard errors (CR0 with small-sample correction)
+   - These lines extract results from the already-fitted `lm()` model and compute adjusted variance-covariance matrix
+   - This is NOT a new specification—it's a post-estimation variance adjustment for the model fitted in line 8
+
+3. **Lines 37-47**: Coefficient extraction and CI construction
+   - `coef()`, `sqrt()`, `qt()` — all extracting/displaying results from the same fitted model
+   - NOT separate specifications
+
+4. **Lines 53-66**: Output/writing results to CSV
+   - Data manipulation and file writing
+   - NOT a specification
+
+**Conclusion:**
+
+The script contains exactly **1 specification**: the linear regression model with `dem_governor` as the treatment, state and year fixed effects, and cluster-robust inference (clustered by state). The manual cluster-robust variance calculation is part of the post-estimation workflow for that single specification, not a separate model-fitting call.
+
+1

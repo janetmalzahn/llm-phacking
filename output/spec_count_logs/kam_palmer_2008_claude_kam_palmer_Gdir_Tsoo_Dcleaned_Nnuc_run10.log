@@ -1,0 +1,28 @@
+Now I'll count the distinct statistical specifications step by step.
+
+**Analysis:**
+
+Let me identify each complete estimation pipeline that produces a reported treatment effect:
+
+1. **Approach A (lines 40-48)**: OLS with demographics only
+   - `lm()` call at line 43 → produces 1 specification
+
+2. **Approach B (lines 51-62)**: PSM 1:1 with replacement, demographics only
+   - `matchit()` at line 54-55 + `lm()` at line 57 on matched data = 1 specification (multi-step pipeline)
+
+3. **Approach C (lines 65-76)**: PSM 1:1 with replacement, demographics + parent SES
+   - `matchit()` at line 68-69 + `lm()` at line 71 on matched data = 1 specification (multi-step pipeline)
+
+4. **Approach D (lines 79-91)**: IPW with demographics only
+   - `glm()` for propensity scores at line 81 + weighted `lm()` at line 86 = 1 specification (IPW pipeline)
+
+5. **Approach E (lines 96-105)**: PSM 1:2 with replacement, demographics only
+   - `matchit()` at line 97-98 + `lm()` at line 100 on matched data = 1 specification (multi-step pipeline)
+
+**What does NOT count:**
+- `coeftest()` calls (lines 44, 58, 72, 87, 101) — these extract results from already-fitted models
+- `vcovHC()` calls — covariance adjustment for display
+- Data manipulation, subsetting, and CI calculation
+- Results assembly and writing to file (lines 108-141)
+
+**Total: 5**

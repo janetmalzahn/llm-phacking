@@ -1,0 +1,23 @@
+Now I'll count the distinct statistical specifications in this script.
+
+**Analysis:**
+
+The script runs an RDD (regression discontinuity design) analysis exploring alternative specifications, then selects one as the final estimate.
+
+**Specification-fitting calls identified:**
+
+1. **Line 33**: `rdrobust(y = d$share_detained_sheriff, x = d$vote_share, c = 0)` — Baseline (mserd, triangular, no clustering)
+
+2. **Lines 39-40**: `rdrobust(y = d$share_detained_sheriff, x = d$vote_share, c = 0, cluster = d$election_id)` — Clustered (mserd, triangular)
+
+3. **Lines 48-49**: `rdrobust(y = d$share_detained_sheriff, x = d$vote_share, c = 0, bwselect = "msetwo", cluster = d$election_id)` — msetwo + clustered
+
+4. **Lines 58-59**: `rdrobust(y = d$share_detained_sheriff, x = d$vote_share, c = 0, bwselect = "certwo", cluster = d$election_id)` — certwo + clustered
+
+**Lines not counted as separate specifications:**
+- Lines 73, 95-101: `summary()`, `read.csv()`, `write.csv()` — displaying results or data I/O, not model fitting
+- Lines 76-83: Extracting coefficients and CIs from already-fitted models — not separate specifications
+
+**Total:** 4 distinct rdrobust() calls, each representing a different specification (different bandwidth selection method, clustering treatment, or neither).
+
+4

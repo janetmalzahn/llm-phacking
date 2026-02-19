@@ -1,0 +1,31 @@
+Now I'll analyze the script to count the distinct statistical specifications.
+
+**Analysis:**
+
+The script fits multiple linear regression models with different specifications. Let me identify each specification:
+
+1. **Model 1 (fe_state_cluster)**: Two-way FE (`unemployment ~ dem_governor | state_encode + year`) with state-clustered SE
+   - Lines 58–60 (fixest path) or lines 87–90 (sandwich/lmtest fallback)
+   - = 1 specification
+
+2. **Model 2 (fe_hc1)**: Two-way FE with the same formula but HC1 robust SE (no clustering)
+   - Lines 63–65 (fixest path) or lines 92–94 (fallback)
+   - = 1 specification
+
+3. **Model 3 (fe_twocluster)**: Two-way FE with two-way clustered SE (state + year)
+   - Lines 68–70 (fixest path) or lines 96–98 (fallback)
+   - = 1 specification
+
+4. **Model 4 (fe_state_trend)**: Two-way FE with state-specific linear trends (`state_encode[year]` or `factor(state_encode):year`)
+   - Lines 73–77 (fixest path) or lines 101–104 (fallback)
+   - = 1 specification
+
+**What doesn't count:**
+- Lines 39–52: Helper function definition (not a model fit)
+- Lines 59–60, 64–65, 69–70, 75–76, 89–90, 93–94, 97–98, 103–104: `coeftable()` / `coeftest()` calls extract results from already-fitted models
+- Lines 107–116: Result aggregation, sorting, and output (not estimation)
+- Lines 119–125: Writing results to CSV (not estimation)
+
+The if/else structure (fixest vs. sandwich/lmtest) presents the same 4 specifications in two different implementations, but they count only once each (the script runs only one branch).
+
+4

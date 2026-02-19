@@ -1,0 +1,22 @@
+Let me analyze this script step by step:
+
+**Script breakdown:**
+
+1. **Lines 3-28**: Definition of `cluster_vcov()` helper function. This is a function definition, not a specification itself. It will only count when called.
+
+2. **Lines 30-44**: Data loading and cleaning. This is data manipulation, not a statistical specification.
+
+3. **Line 47**: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)` — This is the main model-fitting call that produces a treatment effect estimate (dem_governor coefficient). **COUNT: 1 specification**
+
+4. **Lines 50-70**: 
+   - Line 50: `cluster_vcov(mod, d$state_encode)` — This applies cluster-robust variance-covariance to the already-fitted model from line 47
+   - Lines 51-70: Extract coefficient, standard error, and construct confidence interval from the same fitted model
+   - These are all post-estimation operations on a single already-fitted model (no new model is fit)
+   - The cluster-robust variance is a refinement of inference for the same estimate, not a separate specification
+
+5. **Lines 72-83**: Writing results to CSV. This is output handling, not a specification.
+
+**Specification count:**
+- One DID model with state and year fixed effects, with cluster-robust standard errors at the state level applied to it = **1 specification total**
+
+1

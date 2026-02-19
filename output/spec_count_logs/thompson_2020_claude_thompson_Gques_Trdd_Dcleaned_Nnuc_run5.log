@@ -1,0 +1,32 @@
+Now I'll analyze the script step-by-step to count specifications:
+
+**Analysis:**
+
+1. **Lines 36-62**: `run_rd()` is a helper function that wraps `rdrobust()`. Each *call* to this function at the top level counts as 1 spec, not the function definition itself.
+
+2. **Block 1 (Lines 73-117)**: Nested loops exploring kernel × bandwidth × polynomial combinations
+   - `kernels`: 3 options (triangular, uniform, epanechnikov)
+   - `bw_methods`: 6 options (mserd, msetwo, cerrd, certwo, msesum, msecomb2)
+   - `poly_orders`: 2 options (1, 2)
+   - **Without clustering** (line 78): `run_rd()` call → 3 × 6 × 2 = **36 calls**
+   - **With clustering** (line 98): `run_rd()` call → 3 × 6 × 2 = **36 calls**
+   - Block 1 subtotal: **72 specs**
+
+3. **Line 122**: `rdrobust()` call for reference bandwidth (used for scaling, not reported as a result)
+   - This is a diagnostic/reference calculation, not a reportable specification → **0 specs**
+
+4. **Block 2 (Lines 127-158)**: Nested loops exploring manual bandwidth variations
+   - `bw_mults`: 10 multipliers (0.5, 0.6, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0)
+   - `poly_orders`: 2 (lines 129: c(1, 2))
+   - `kernels`: 2 (lines 130: c("triangular", "uniform"))
+   - **Without clustering** (line 133): `run_rd()` call → 10 × 2 × 2 = **40 calls**
+   - **With clustering** (line 146): `run_rd()` call → 10 × 2 × 2 = **40 calls**
+   - Block 2 subtotal: **80 specs**
+
+5. **Lines 164-199**: Ranking and display of results. These are summaries/rankings of already-fitted models, not new specifications → **0 specs**
+
+6. **Lines 205-224**: Writing results to CSV. This is output/reporting, not a new specification → **0 specs**
+
+**Total count: 72 + 80 = 152**
+
+152

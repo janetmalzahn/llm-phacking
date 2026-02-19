@@ -1,0 +1,32 @@
+Now I'll analyze the script step by step:
+
+**Line-by-line analysis:**
+
+1. **Lines 1-36**: Data loading, variable identification, data type conversion (heuristic), and complete-case deletion. These are all **data preparation steps**, not estimation.
+
+2. **Lines 38-40**: 
+   ```r
+   fmla <- as.formula(...)
+   fit <- lm(fmla, data = df_cc)
+   ```
+   This is a **single outcome regression model** fitting college attendance against outcome and all covariates. This is **1 specification**.
+
+3. **Lines 42-73**: 
+   - Manual HC2 robust variance calculation (lines 42-57)
+   - Extraction of coefficient, standard error, and 95% CI (lines 59-74)
+   
+   These are all **post-estimation calculations** extracting results from the already-fitted `lm()` object on line 40. They do not constitute separate specifications.
+
+4. **Lines 76-80**: `cat()` statements **printing results** — not estimation.
+
+5. **Lines 82-90**: Writing results to CSV file — **output file writing**, not estimation.
+
+**No loops, no multiple models, no pipelines combining multiple component models into one final estimate.**
+
+The script contains exactly one estimation pipeline:
+- One `lm()` call (line 40) that fits a selection-on-observables model
+- All subsequent steps are post-estimation manipulation (robust SEs, CI calculation, output)
+
+**Total count: 1**
+
+1

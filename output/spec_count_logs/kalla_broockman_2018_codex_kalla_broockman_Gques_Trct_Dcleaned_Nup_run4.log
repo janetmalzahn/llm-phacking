@@ -1,0 +1,35 @@
+Let me analyze this R script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **Lines 3-21: Data loading and preparation**
+   - Data loading, filtering, variable definition, formula construction
+   - NOT a specification (data manipulation only)
+
+2. **Lines 23-24: Model fitting**
+   - `fit <- lm(form, data = analysis_cc)` 
+   - This is ONE model-fitting call that produces the treatment effect estimate
+   - The `lm()` call is the specification
+
+3. **Lines 26-53: cluster_vcov() function definition**
+   - This is a function definition (helper function)
+   - Do NOT count the definition itself
+
+4. **Lines 55-84: Cluster-robust variance estimation and inference**
+   - Lines 55-58: Apply the helper function to get variance-covariance matrix
+   - Lines 61-77: Extract coefficient and compute confidence interval from the already-fitted model
+   - These steps compute inference for the model already fit at line 24
+   - NOT a separate specification (this is post-processing of the single lm() model)
+
+5. **Lines 80-84: Reporting results**
+   - Displaying/printing results
+   - NOT a specification
+
+6. **Lines 87-101: Writing to CSV file**
+   - Output writing
+   - NOT a specification
+
+**Summary:**
+The script contains exactly ONE model-fitting call (`lm()` at line 24) that produces a treatment effect estimate. All subsequent operations are either data preparation, variance computation for inference on that single model, or result reporting.
+
+1

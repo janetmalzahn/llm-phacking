@@ -1,0 +1,20 @@
+The analysis is complete. Here's a summary:
+
+## Results
+
+**Estimated ATE of college on political participation: 0.732** (95% CI: [0.500, 0.964])
+
+### Method
+- **Doubly-robust (AIPW) estimation** using all 101 pre-treatment covariates from the 1965 youth and parent surveys
+- Propensity scores estimated via logistic regression; observations trimmed to the [0.05, 0.95] propensity score range for stability (918 of 1254 observations retained)
+- Outcome models fit separately for treated and control groups
+- Standard errors computed from the AIPW influence function
+
+### Why this approach
+- AIPW is the current best-practice semiparametric estimator for SOO designs — it is **doubly robust**, meaning the ATE is consistent if *either* the propensity score model or the outcome model is correctly specified
+- Using the full set of pre-treatment covariates maximizes the plausibility of conditional independence (selection on observables)
+- Propensity score trimming drops units with extreme weights, improving finite-sample performance
+- The estimate is well-supported by robustness: OLS with full controls gives 0.712, IPW gives 0.801 — all in a tight range
+
+### Interpretation
+Attending college is estimated to increase an individual's political participatory acts by approximately **0.73 acts** on the 0–8 scale, statistically significant at the 5% level.

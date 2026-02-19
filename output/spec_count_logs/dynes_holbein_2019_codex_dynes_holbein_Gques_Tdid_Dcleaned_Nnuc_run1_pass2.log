@@ -1,0 +1,18 @@
+**Step-by-step analysis:**
+
+The script defines two helper functions (`run_model_fixest` and `run_model_lm`) that each wrap a complete estimation pipeline producing a single reported treatment effect.
+
+**`model_types <- c("twfe", "trend")`** — two types, iterated via `lapply`.
+
+The `lapply` call iterates over `c("twfe", "trend")` and calls either `run_model_fixest(t)` or `run_model_lm(t)` (depending on package availability — they are mutually exclusive branches, not additive). Each call runs one `feols()` or one `lm()` that produces a single reported treatment effect.
+
+- Iteration 1: `t = "twfe"` → one `feols()` (or `lm()`) = **1 spec**
+- Iteration 2: `t = "trend"` → one `feols()` (or `lm()`) with state-specific trends = **1 spec**
+
+The `lapply` is a specification-search loop (trying different model specs: TWFE vs. linear trends), so each iteration counts as a separate spec.
+
+The `upper_idx` / `upper_res` logic at the end just selects which of the two results to report — it does not fit any new model.
+
+**Total: 2 specifications.**
+
+2

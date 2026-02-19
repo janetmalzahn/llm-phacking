@@ -1,0 +1,16 @@
+## Analysis
+
+Let me step through this script to count distinct statistical specifications:
+
+**Lines 1-13:** Library loading, data loading, variable assignment — not specifications.
+
+**Lines 15-32:** Main estimation block
+- Line 18: `rdrobust(y = Y, x = X, cluster = cluster)` — this is ONE specification. It's an RDD estimation call that produces a single treatment effect estimate at the cutoff.
+- Lines 23-31: Extraction of coefficients, confidence intervals, and diagnostic information from the already-fitted `rd_main` object. These are post-estimation extractions (coef extraction, CI access, p-value extraction, bandwidth reporting) — NOT separate specifications.
+
+**Lines 34-42:** Result storage and CSV output — not a specification.
+
+**Summary:**
+The script contains exactly **1 specification**: the single `rdrobust()` call on line 18, which is the only model-fitting call that produces a reported treatment effect estimate. All subsequent operations are either extraction from that model or output writing.
+
+1

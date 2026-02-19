@@ -1,0 +1,23 @@
+Now I'll analyze this R script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **run_psm helper function definition (lines 45-78)**: This is a function definition, not a specification call itself.
+
+2. **run_ipw helper function definition (lines 81-108)**: This is also a function definition, not a specification call itself.
+
+3. **Specification calls in the results list:**
+   - Line 114-115: `run_psm(...demo_vars...replace=TRUE, ratio=1)` → **Spec 1** (PSM 1:1, demographics only)
+   - Line 118-119: `run_psm(...demo_gpa_vars...replace=TRUE, ratio=1)` → **Spec 2** (PSM 1:1, demographics + GPA)
+   - Line 122-123: `run_psm(...demo_ses_vars...replace=TRUE, ratio=1)` → **Spec 3** (PSM 1:1, demographics + parent SES)
+   - Line 126: `run_ipw(...demo_vars...)` → **Spec 4** (IPW, demographics only)
+   - Line 129: `run_ipw(...demo_gpa_vars...)` → **Spec 5** (IPW, demographics + GPA)
+   - Line 132-133: `run_psm(...demo_vars...replace=TRUE, ratio=2)` → **Spec 6** (PSM 1:2, demographics only)
+   - Line 136: `lm(yppnscal ~ college, data = dat)` → **Spec 7** (Unadjusted OLS difference-in-means)
+
+**Non-specifications excluded:**
+- Lines 137-146: `coeftest()`, `vcovHC()` — result extraction/display from already-fitted model (Spec 7)
+- Lines 152-163: Summary loops and selection logic — not new estimation, just post-processing
+- Lines 166-174: Output writing — data manipulation, not analysis
+
+7

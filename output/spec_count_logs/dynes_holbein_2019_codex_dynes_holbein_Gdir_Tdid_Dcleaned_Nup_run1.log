@@ -1,0 +1,24 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+1. **Line 16: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)`**
+   - This is a single model-fitting call that produces the main treatment effect estimate
+   - The dependent variable is `unemployment`
+   - The treatment variable is `dem_governor`
+   - State and year fixed effects are included via factors
+   
+2. **Lines 19-25: Cluster-robust SE adjustment**
+   - `vcovCL()` computes cluster-robust variance-covariance matrix by state
+   - This is NOT a separate specification; it's a variance adjustment applied to the same model
+   - Lines 22-25 extract the coefficient and construct confidence intervals from the already-fitted model
+   - These are result extraction/presentation steps, not new specifications
+
+3. **Lines 27-31: Output to CSV**
+   - This is data writing/output, not a specification
+
+4. **Lines 33-35: Printing results**
+   - This is output/display, not a specification
+
+**Conclusion:**
+There is exactly **1 distinct statistical specification** in this script. It is a two-way fixed effects (diff-in-differences style) model with cluster-robust standard errors, but it counts as one specification because the `vcovCL()` call is just a variance adjustment applied to the single underlying model fit from line 16.
+
+1

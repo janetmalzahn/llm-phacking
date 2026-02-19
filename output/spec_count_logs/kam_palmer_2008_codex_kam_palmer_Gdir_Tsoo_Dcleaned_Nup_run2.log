@@ -1,0 +1,31 @@
+Now let me analyze this script step by step to count the specifications:
+
+## Analysis
+
+**Data loading and preparation (lines 3-36):**
+- read.csv, variable identification, type coercion, complete cases filtering
+- These are data manipulation steps, NOT specifications
+
+**AIPW estimator function definition (lines 38-60):**
+- This is a helper function definition, not a specification call
+- The function contains:
+  - A propensity model (glm) + outcome models (2× lm) + combining step
+  - This is a multi-step pipeline that produces ONE final ATE estimate
+  - The component models (propensity, outcome) are means to the final estimate, not separately reported
+
+**Bootstrap estimation (lines 62-79):**
+- Line 64: `ate_hat <- estimate_ate_aipw(analysis_df)` — this is ONE CALL to the AIPW pipeline, producing the point estimate = **1 specification**
+- Lines 70-73: Bootstrap loop running 500 iterations of `estimate_ate_aipw()` on resampled data
+  - This is a **bootstrap resampling loop** (evidence: `sample.int(n, n, replace = TRUE)`, `boot_ates` variable, line 67 has `B <- 500`)
+  - Bootstrap loops that resample the SAME model for inference = 1 specification total, not 500
+  - The bootstrap is just producing a confidence interval around the single point estimate
+
+**Output writing (lines 81-91):**
+- write.csv, file existence check, rbind
+- These are output/file manipulation steps, NOT specifications
+
+## Total Count
+
+The script contains **1 specification**: the AIPW estimator called once on line 64 (with bootstrap CI produced via resampling, which counts as part of that same specification's inference).
+
+1

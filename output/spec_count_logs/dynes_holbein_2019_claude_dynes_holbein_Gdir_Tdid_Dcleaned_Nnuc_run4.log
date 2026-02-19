@@ -1,0 +1,24 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **Specification 1 (lines 36-49)**: `feols()` call with state + year FE, state-clustered SEs → 1 spec
+2. **Specification 2 (lines 51-64)**: `feols()` call with state + year FE, year-clustered SEs → 1 spec
+3. **Specification 3 (lines 66-79)**: `feols()` call with state + year FE, robust (hetero) SEs → 1 spec
+4. **Specification 4 (lines 81-94)**: `feols()` call with state + year FE, IID SEs → 1 spec
+5. **Specification 5 (lines 96-109)**: `feols()` call with state FE only, state-clustered SEs → 1 spec
+6. **Specification 6 (lines 111-124)**: `feols()` call with state + year FE, two-way clustering → 1 spec
+7. **Specification 7 (lines 126-139)**: `feols()` call with year FE only, year-clustered SEs → 1 spec
+8. **Specification 8 (lines 141-154)**: `feols()` call with state FE only, robust SEs → 1 spec
+9. **Specification 9 (lines 156-169)**: `feols()` call with state FE only, IID SEs → 1 spec
+
+**What does NOT count:**
+- Helper function `get_ci()` (lines 25-34): diagnostic/extraction function
+- `coef()`, `se()`, `confint()` calls: result extraction, not new estimates
+- Loops at lines 177-182: iterating over already-fitted models for display
+- `which.min()` and summary calculations (lines 189-202): selection and summarization
+- CSV I/O operations (lines 204-222): output writing
+
+Each `feols()` call is a separate model-fitting call that produces a distinct treatment effect estimate with different model specification (different FE structures or different variance covariance specifications), so each counts as one specification.
+
+9

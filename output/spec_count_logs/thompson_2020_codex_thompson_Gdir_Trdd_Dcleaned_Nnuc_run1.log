@@ -1,0 +1,27 @@
+Now I'll analyze this script step by step to count the distinct specifications.
+
+**Analysis:**
+
+1. **Helper functions** (lines 31-53, 55-101): These are function definitions (`robust_vcov_hc1` and `estimate_rdd`), not actual model fits. They don't count as specifications yet.
+
+2. **Specification-search loop** (lines 110-117): 
+   - Outer loop: `for (bw in bandwidths)` — iterates over `length(bandwidths)` values
+   - Inner loop: `for (order in c(1, 2))` — iterates over 2 polynomial orders
+   - Inside the loop: `estimate_rdd(df, bw, order)` is called, which internally calls `lm()` at line 75
+   - This is a **specification-search loop** trying different bandwidths and polynomial orders
+   - First, let me count the bandwidths: `c(0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, max_bw)` after deduplication and filtering = **9 distinct bandwidths**
+   - For each bandwidth, 2 polynomial orders are tried
+   - Total RDD estimates generated: 9 × 2 = **18 specifications**
+
+3. **Selection step** (lines 124-135): The code selects the "most significant" (smallest p-value) result from the 18 estimates. This is NOT a new specification — it's just selecting which result to report from those already computed.
+
+4. **Output writing** (lines 144-164): Writing results to CSV is not a specification.
+
+**Conclusion:**
+
+The loop iterates over 9 bandwidths × 2 polynomial orders = 18 total RDD estimation calls. Each call to `estimate_rdd()` at line 112 that returns a non-null result counts as one specification because:
+- It directly calls `lm()` at line 75 within the `estimate_rdd` function
+- Each bandwidth × order combination produces a distinct treatment effect estimate
+- This is specification-search (trying different bandwidths/orders), not resampling/bootstrap
+
+18

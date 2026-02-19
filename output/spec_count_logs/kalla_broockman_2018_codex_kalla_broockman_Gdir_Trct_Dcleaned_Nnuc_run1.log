@@ -1,0 +1,26 @@
+Now I'll count the distinct statistical specifications step by step.
+
+**Analysis:**
+
+The script fits models and selects one based on p-value, but each model call produces a separate, reportable treatment effect estimate. Each specification should be counted independently:
+
+1. **Line 35**: `m1 <- lm(t1_potus_fav ~ treat_ind, data = resp)` — Model 1: difference in means = **1 spec**
+
+2. **Line 40**: `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = resp)` — Model 2: ANCOVA = **1 spec**
+
+3. **Line 47**: `m3 <- lm(f3, data = resp)` — Model 3: full covariate adjustment (inside `if` block but produces one estimate) = **1 spec**
+
+4. **Line 54**: `m4 <- lm(I(t1_potus_fav - t0_potus_fav) ~ treat_ind, data = resp)` — Model 4: change score (inside `if` block) = **1 spec**
+
+5. **Lines 68 & 74**: IPW pipeline — This is a multi-step pipeline:
+   - Line 68: `g <- glm(f_resp, ...)` fits a propensity model for attrition
+   - Lines 69-72: Compute inverse weights from predictions
+   - Line 74: `m5 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = resp, weights = w_resp)` applies weighted regression
+   
+   This is one integrated estimation pipeline producing a single reported estimate = **1 spec**
+
+**Lines 80-95**: Selection logic, output formatting, and CI calculation — These are post-estimation processing steps, not new specifications.
+
+**Total count: 5 specifications**
+
+5

@@ -1,0 +1,15 @@
+**Step-by-step analysis:**
+
+The script fits three `feols()` models stored in a list:
+
+1. **`models[["twfe"]]`** — `feols(unemployment ~ dem_governor | state_encode + year, ...)` — basic two-way fixed effects. **1 spec.**
+
+2. **`models[["twfe_state_trend"]]`** — `feols(unemployment ~ dem_governor + state_encode:year | state_encode + year, ...)` — TWFE with state-specific linear trends. **1 spec.**
+
+3. **`models[["twfe_lagged"]]`** — `feols(unemployment ~ dem_governor + lag_unemp | state_encode + year, ...)` — TWFE with lagged unemployment. **1 spec.**
+
+These are not inside loops — they're three separate, direct `feols()` calls, each producing an independent estimate for `dem_governor`. The subsequent `sapply` just extracts p-values to select the best model for reporting; `coef()` and `confint()` just extract results from an already-fitted model (not new specs).
+
+All three models are estimation targets, not nuisance/intermediate models — each directly produces a reported treatment effect for `dem_governor`.
+
+3

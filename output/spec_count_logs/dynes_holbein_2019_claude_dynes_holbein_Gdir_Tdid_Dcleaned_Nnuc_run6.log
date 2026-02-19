@@ -1,0 +1,31 @@
+Let me count the distinct statistical specifications in this R script step by step:
+
+**Model-fitting calls (feols() calls that produce final estimates):**
+
+1. **Spec 1** (line 35): `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode)` — TWFE with state-clustered SE
+2. **Spec 2** (line 51): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "hetero")` — TWFE with heteroskedasticity-robust SE
+3. **Spec 3** (line 67): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` — TWFE with IID SE
+4. **Spec 4** (line 83): `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode + year)` — TWFE with two-way clustered SE
+5. **Spec 5** (line 103): `feols(unemployment ~ dem_governor | state_encode, cluster = ~state_encode)` — State FE only with clustered SE
+6. **Spec 6** (line 119): `feols(unemployment ~ dem_governor | state_encode, vcov = "iid")` — State FE only with IID SE
+7. **Spec 7** (line 135): `feols(unemployment ~ dem_governor | year, vcov = "hetero")` — Year FE only with robust SE
+8. **Spec 8** (line 151): `feols(unemployment ~ dem_governor | year, vcov = "iid")` — Year FE only with IID SE
+9. **Spec 9** (line 177): `feols(unemployment ~ dem_governor_lag1 | state_encode + year, cluster = ~state_encode)` — TWFE with lagged treatment
+10. **Spec 10** (line 193): `feols(unemployment ~ dem_governor_lag1 | state_encode + year, vcov = "iid")` — TWFE with lagged treatment, IID SE
+11. **Spec 11** (line 214): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` on df_post1985 — TWFE post-1985, IID SE
+12. **Spec 12** (line 230): `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode)` on df_post1985 — TWFE post-1985, clustered SE
+13. **Spec 13** (line 247): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` on df_post1990 — TWFE post-1990, IID SE
+14. **Spec 14** (line 264): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` on df_pre1995 — TWFE pre-1995, IID SE
+15. **Spec 15** (line 285): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "DK")` — TWFE with Driscoll-Kraay SE
+16. **Spec 16** (line 302): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "NW")` — TWFE with Newey-West SE
+17. **Spec 17** (line 331): `feols(d_unemployment ~ d_dem_governor | year, vcov = "iid")` — First differences with year FE, IID SE
+18. **Spec 18** (line 347): `feols(d_unemployment ~ d_dem_governor | year, cluster = ~state_encode)` — First differences with year FE, clustered SE
+
+**Items that do NOT count:**
+- Lines 38-45, 54-61, 70-77, 86-93, 106-113, 122-129, 138-145, 154-161, 180-187, 196-203, 217-224, 233-240, 250-257, 267-274, 289-296, 306-313, 334-341, 350-357: These are just extracting results (coef, se, confint) from already-fitted models
+- Lines 366-377: Data manipulation/compilation
+- Lines 17-23: Data loading and diagnostics
+- Lines 171-173, 322-326: Variable creation
+- Lines 404-435: Result selection and output
+
+18

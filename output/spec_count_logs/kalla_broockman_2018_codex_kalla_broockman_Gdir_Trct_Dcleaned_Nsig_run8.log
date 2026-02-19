@@ -1,0 +1,25 @@
+Now I'll analyze this script step by step to count the distinct specifications:
+
+**Analysis:**
+
+1. **Lines 1-11**: Data loading and filtering
+   - `read.delim()` — data loading (NOT a spec)
+   - Filtering respondents and removing missing outcomes (NOT a spec)
+
+2. **Lines 13-22**: Model specification and fitting
+   - `lm(form, data = df)` — ONE specification (ANCOVA model with treatment indicator and all pre-treatment covariates)
+   - This is a single complete estimation pipeline that produces a single reported treatment effect
+
+3. **Lines 24-25**: Extracting results
+   - `coef(fit)['treat_ind']` — extracts coefficient from already-fitted model (NOT counted separately)
+   - `confint(fit, 'treat_ind', level = 0.95)` — extracts confidence interval from already-fitted model (NOT counted separately)
+
+4. **Lines 27-28**: Display/printing (NOT specs)
+
+5. **Lines 31-35**: Output and file writing (NOT specs)
+
+**Summary:**
+- One `lm()` call on line 22 that produces the final reported treatment effect estimate
+- All other operations are either data preparation, extraction from the fitted model, or output writing
+
+**1**

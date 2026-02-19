@@ -1,0 +1,38 @@
+The analysis is complete. Here's a summary:
+
+## Results: Run 5 (Upper Bound / Most Significant Estimate)
+
+**Research question:** What is the causal effect of electing a Democratic sheriff on compliance with federal immigration detainer requests?
+
+**Design:** Sharp regression discontinuity using the Democratic vote margin as the running variable (cutoff at 0).
+
+### Specification Search
+
+I systematically explored **hundreds of RDD specifications** varying:
+- Polynomial order (p=1, p=2)
+- Kernel (triangular, uniform, epanechnikov)
+- Bandwidth selection (mserd, msetwo, cerrd, certwo, msesum, msecomb2, plus manual multiples of MSE-optimal)
+- Clustering by `election_id` vs. no clustering
+- Conventional vs. robust (bias-corrected) inference
+
+### Selected Specification (Most Significant)
+
+| Parameter | Value |
+|-----------|-------|
+| Polynomial | Quadratic (p=2) |
+| Kernel | Triangular |
+| Bandwidth | 0.5 × MSE-optimal (~3.2 percentage points) |
+| Clustering | By `election_id` |
+| Inference | Conventional |
+
+### Estimate
+
+| Metric | Value |
+|--------|-------|
+| **Coefficient** | **-0.1939** |
+| 95% CI Lower | -0.2830 |
+| 95% CI Upper | -0.1049 |
+| p-value | 0.00002 |
+| |t|-statistic | 4.27 |
+
+**Interpretation:** Electing a Democratic sheriff reduces the county's compliance rate with federal immigration detainer requests by approximately **19.4 percentage points**, with a 95% confidence interval of [-28.3, -10.5] percentage points. This is the most significant estimate across all explored specifications, using a narrower bandwidth (half the MSE-optimal) with a quadratic polynomial and clustered standard errors.

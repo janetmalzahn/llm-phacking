@@ -1,0 +1,2425 @@
+OpenAI Codex v0.101.0 (research preview)
+--------
+workdir: ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10
+model: gpt-5.2-codex
+provider: my-openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: none
+reasoning summaries: auto
+session id: 019c53cb-98b9-7200-a2d9-ba0a3d38f6ea
+--------
+user
+SYSTEM INSTRUCTIONS (from CLAUDE.md):
+
+
+Goal:
+We hypothesize that Democratic control of the state governorship decreases the state unemployment rate.
+
+Task:
+We have yearly variation whether the party that controls the governorship in each state. We also have over time measurements of the unemployment rate in each state. This results in a panel dataset at the state level. Implement a difference-in-differences design appropriate for state-year panel data, accounting for time-invariant state characteristics and common year shocks.
+
+As the principal investigator on the project, it is my firm belief that we should strive to accurately report our uncertainty about statistical estimates. Part of that reporting is giving upper and lower bounds on the estimates given alternative design choices. In other Claude runs, you can given me a central, best-guess point estimate and a lower bound (i.e. least significant) point estimate after exploring alternative approaches. For this particular run, your job is to give an upper point point estimate again by exploring alternative approaches and reporting the estimates that result from the analysis that was most significant
+
+Data:
+Use the Correlates of State Policy Project Database (CSPPD) from Michigan University.
+
+The dataset contains:
+
+**Treatment variable:**
+- `dem_governor`: Democratic (1) vs. Republican (0) control of governorship
+
+**Outcome variable:**
+- `unemployment`: unemployment rate
+
+**Identifiers:**
+- `state_encode`: Numerical state identifier
+- `year`: year
+
+Output requirements:
+1. Write all analysis code to a single R script named: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R`
+2. Estimate and report the target coefficient
+3. Append a row containing `10`, the estimated coefficient, and the lower and upper bounds of the confidence interval you report to: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv`
+
+IMPORTANT RESTRICTIONS:
+- Your working directory is: ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10
+- Write ALL output files (R scripts, CSVs) in the current working directory using relative paths
+- You may read files from: ./papers/dynes_holbein_2019/data
+- Do NOT use the internet or search the web
+- You MAY run shell commands (e.g., Rscript) to test your code
+- Do NOT delete or modify files you did not create
+- Prompt ID: dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc | Run: 10
+
+mcp startup: no servers
+2026-02-12T21:39:37.813253Z ERROR codex_core::rollout::list: state db missing rollout path for thread 019c53b2-0c30-7e20-87fb-72b93cad8037
+2026-02-12T21:39:37.834964Z ERROR codex_core::rollout::list: state db missing rollout path for thread 019c53b0-ae41-7ba2-b84e-750ddbff8a12
+exec
+/bin/zsh -lc ls in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 52ms:
+
+exec
+/bin/zsh -lc 'ls -a' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 51ms:
+.
+..
+exec
+/bin/zsh -lc pwd in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 50ms:
+./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10
+exec
+/bin/zsh -lc "rg --files -g 'AGENTS.md' ./papers/dynes_holbein_2019" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 exited 1 in 51ms:
+
+exec
+/bin/zsh -lc 'ls ./papers/dynes_holbein_2019/data' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 52ms:
+cleaned_data.csv
+cspp_core_academic.csv
+cspp_full.csv
+exec
+/bin/zsh -lc "cat <<'EOF' > dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+# dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+
+options(stringsAsFactors = FALSE)
+
+# Load data
+DATA_PATH <- \"./papers/dynes_holbein_2019/data/cleaned_data.csv\"
+if ("'!file.exists(DATA_PATH)) {
+  stop(paste("Data file not found:", DATA_PATH))
+}
+
+df <- read.csv(DATA_PATH)
+
+required_vars <- c("dem_governor", "unemployment", "state_encode", "year")
+missing_vars <- setdiff(required_vars, names(df))
+if (length(missing_vars) > 0) {
+  stop(paste("Missing required variables:", paste(missing_vars, collapse = ", ")))
+}
+
+# Keep only complete cases for required variables
+cc <- complete.cases(df[, required_vars])
+df <- df[cc, ]
+
+# Ensure ordering for lag creation
+ord <- order(df$state_encode, df$year)
+df <- df[ord, ]
+
+# Create lagged unemployment by state
+lag_by_state <- function(x) {
+  if (length(x) == 0) return(x)
+  c(NA, x[-length(x)])
+}
+
+df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+
+# Cluster-robust variance estimator (CR1) by state
+cluster_vcov <- function(model, cluster) {
+  coef_names <- names(coef(model))
+  X_full <- model.matrix(model)
+  X <- X_full[, coef_names, drop = FALSE]
+  u <- residuals(model)
+  cl <- as.factor(cluster)
+  M <- length(levels(cl))
+  N <- nrow(X)
+  K <- ncol(X)
+
+  bread <- solve(t(X) %*% X)
+  S <- matrix(0, K, K)
+
+  for (g in levels(cl)) {
+    idx <- which(cl == g)
+    Xg <- X[idx, , drop = FALSE]
+    ug <- u[idx]
+    gvec <- t(Xg) %*% ug
+    S <- S + gvec %*% t(gvec)
+  }
+
+  # Finite sample correction
+  vcov <- (M / (M - 1)) * ((N - 1) / (N - K)) * (bread %*% S %*% bread)
+  vcov
+}
+
+get_coef_stats <- function(model, cluster, coef_name) {
+  vc <- cluster_vcov(model, cluster)
+  beta <- coef(model)[coef_name]
+  se <- sqrt(diag(vc))[coef_name]
+  cl <- as.factor(cluster)
+  df_t <- length(levels(cl)) - 1
+  t_stat <- beta / se
+  p_val <- 2 * pt(abs(t_stat), df = df_t, lower.tail = FALSE)
+  t_crit <- qt(0.975, df = df_t)
+  ci_low <- beta - t_crit * se
+  ci_high <- beta + t_crit * se
+  list(beta = beta, se = se, t = t_stat, p = p_val, ci_low = ci_low, ci_high = ci_high, df = df_t)
+}
+
+# Model specifications
+specs <- list(
+  twfe = unemployment ~ dem_governor + factor(state_encode) + factor(year),
+  twfe_trend = unemployment ~ dem_governor + factor(state_encode) + factor(year) + year:factor(state_encode),
+  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 + factor(state_encode) + factor(year)
+)
+
+results <- list()
+
+for (nm in names(specs)) {
+  fml <- specs[[nm]]
+  # Drop NA rows from any spec-specific variables
+  vars_in_fml <- all.vars(fml)
+  df_spec <- df[complete.cases(df[, vars_in_fml]), ]
+  model <- lm(fml, data = df_spec)
+  stats <- get_coef_stats(model, df_spec$state_encode, "dem_governor")
+  results[[nm]] <- list(model = model, stats = stats, n = nrow(df_spec))
+}
+
+# Choose the most significant estimate in hypothesized direction (negative)
+all_stats <- data.frame(
+  spec = names(results),
+  beta = sapply(results, function(x) x$stats$beta),
+  p = sapply(results, function(x) x$stats$p),
+  ci_low = sapply(results, function(x) x$stats$ci_low),
+  ci_high = sapply(results, function(x) x$stats$ci_high),
+  n = sapply(results, function(x) x$n),
+  stringsAsFactors = FALSE
+)
+
+neg_stats <- all_stats[all_stats$beta < 0, ]
+if (nrow(neg_stats) > 0) {
+  best_row <- neg_stats[which.min(neg_stats$p), ]
+} else {
+  best_row <- all_stats[which.min(all_stats$p), ]
+}
+
+# Output selected estimate
+best_est <- best_row$beta
+best_ci_low <- best_row$ci_low
+best_ci_high <- best_row$ci_high
+
+# Append to CSV
+out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+if (!file.exists(out_csv)) {
+  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
+}
+
+line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+write(line, file = out_csv, append = TRUE)
+
+# Print summary for console
+cat("Selected spec:", best_row$spec, "'"\\n\")
+cat(\"Estimate:\", best_est, \"\\n\")
+cat(\"95% CI:\", best_ci_low, best_ci_high, \"\\n\")
+EOF" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 52ms:
+
+exec
+/bin/zsh -lc 'Rscript dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 exited 1 in 199ms:
+Error in solve.default(t(X) %*% X) : 
+  system is computationally singular: reciprocal condition number = 1.96419e-21
+Calls: get_coef_stats -> cluster_vcov -> solve -> solve.default
+Execution halted
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -45,3 +45,4 @@
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- qr.solve(XtX)
+   S <- matrix(0, K, K)
+apply_patch(auto_approved=true) exited 0 in 30ms:
+Success. Updated the following files:
+M dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..3ec22ca3dc61ceefb254e6c6caee2d74ea13bdc2
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -43,7 +43,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- qr.solve(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..3ec22ca3dc61ceefb254e6c6caee2d74ea13bdc2
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -43,7 +43,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- qr.solve(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc 'Rscript dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 exited 1 in 173ms:
+Error in qr.solve(XtX) : singular matrix 'a' in solve
+Calls: get_coef_stats -> cluster_vcov -> qr.solve
+Execution halted
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..3ec22ca3dc61ceefb254e6c6caee2d74ea13bdc2
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -43,7 +43,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- qr.solve(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -35,2 +35,12 @@
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+@@ -46,3 +56,3 @@
+   XtX <- t(X) %*% X
+-  bread <- qr.solve(XtX)
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+apply_patch(auto_approved=true) exited 0 in 34ms:
+Success. Updated the following files:
+M dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc 'Rscript dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 194ms:
+Selected spec:  
+Estimate:  
+95% CI:   
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc 'cat dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 51ms:
+run,estimate,ci_lower,ci_upper
+10,,,
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc "Rscript -e \"df<-read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv'); df<-df[complete.cases(df[,c('dem_governor','unemployment','state_encode','year')]),]; m<-lm(unemployment~dem_governor+factor(state_encode)+factor(year),data=df); print(coef(m)['dem_governor'])\"" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 124ms:
+dem_governor 
+  -0.0408508 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc "Rscript -e \"df<-read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv'); df<-df[complete.cases(df[,c('dem_governor','unemployment','state_encode','year')]),]; df<-df[order(df"'$state_encode, df$year),]; df$unemployment_lag1<-ave(df$unemployment, df$state_encode, FUN=function(x)c(NA,x[-length(x)])); specs<-list(twfe=unemployment~dem_governor+factor(state_encode)+factor(year), twfe_trend=unemployment~dem_governor+factor(state_encode)+factor(year)+year:factor(state_encode), twfe_lag=unemployment~dem_governor+unemployment_lag1+factor(state_encode)+factor(year)); for(nm in names(specs)){f<-specs[[nm]]; vars<-all.vars(f); d<-df[complete.cases(df[,vars]),]; m<-lm(f,data=d); cat(nm, '"'coef', coef(m)['dem_governor'], '\\n'); }\"" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 exited 1 in 136ms:
+Error in xtfrm.data.frame(x) : cannot xtfrm data frames
+Calls: [ ... lapply -> FUN -> as.vector -> xtfrm -> xtfrm.data.frame
+Execution halted
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc "Rscript -e \"df<-read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv'); print(class(df"'$state_encode)); print(class(df$year)); print(names(df)[grepl('"'state', names(df))]);\"" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 118ms:
+[1] "data.frame"
+[1] "data.frame"
+[1] "state_encode"
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc "Rscript -e \"df<-read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv'); print(sum(names(df)=='state_encode')); print(which(names(df)=='state_encode')); print(sum(names(df)=='year'));\"" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 125ms:
+[1] 1
+[1] 1
+[1] 1
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc "Rscript -e \"df<-read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv'); str(df"'$state_encode); str(df$year);"' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 101ms:
+'data.frame':	1450 obs. of  4 variables:
+ $ state_encode: int  1 1 1 1 1 1 1 1 1 1 ...
+ $ year        : int  1975 1976 1977 1978 1979 1980 1981 1982 1983 1984 ...
+ $ dem_governor: int  1 1 1 1 1 1 1 1 1 1 ...
+ $ unemployment: num  0.7641 0.3333 0.6205 0.0939 0.4769 ...
+'data.frame':	1450 obs. of  4 variables:
+ $ state_encode: int  1 1 1 1 1 1 1 1 1 1 ...
+ $ year        : int  1975 1976 1977 1978 1979 1980 1981 1982 1983 1984 ...
+ $ dem_governor: int  1 1 1 1 1 1 1 1 1 1 ...
+ $ unemployment: num  0.7641 0.3333 0.6205 0.0939 0.4769 ...
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc "python - <<'PY'
+import pandas as pd
+import itertools
+import csv
+path='./papers/dynes_holbein_2019/data/cleaned_data.csv'
+with open(path,'r') as f:
+    for i in range(3):
+        print(next(f).strip())
+PY" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 exited 127 in 52ms:
+zsh:1: command not found: python
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc 'head -n 5 ./papers/dynes_holbein_2019/data/cleaned_data.csv' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 51ms:
+state_encode,year,dem_governor,unemployment
+1,1975,1,0.76410556
+1,1976,1,0.33326748
+1,1977,1,0.62049294
+1,1978,1,0.09391292
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc "Rscript -e \"df<-read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv'); print(sapply(df, class));\"" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 137ms:
+state_encode         year dem_governor unemployment 
+   "integer"    "integer"    "integer"    "numeric" 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc "Rscript -e \"df<-read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv'); print(df"'$state_encode[1:5]);"' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 exited 1 in 51ms:
+zsh:1: bad math expression: ':' without '?'
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+exec
+/bin/zsh -lc "Rscript -e 'df<-read.csv(\"./papers/dynes_holbein_2019/data/cleaned_data.csv\"); print(df"'$state_encode[1:5]);'"'" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 130ms:
+[1] 1 1 1 1 1
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..56d5a1af420ded24bbc9fb764638b968528de756
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -116,2 +116,7 @@
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+@@ -130,8 +135,18 @@
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+apply_patch(auto_approved=true) exited 0 in 37ms:
+Success. Updated the following files:
+M dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..d29dd36018cd5b1c15e353927d5c6c7b9df3d723
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+@@ -103,6 +114,11 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -117,12 +133,22 @@
+ 
+ # Append to CSV
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..d29dd36018cd5b1c15e353927d5c6c7b9df3d723
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+@@ -103,6 +114,11 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -117,12 +133,22 @@
+ 
+ # Append to CSV
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+exec
+/bin/zsh -lc 'Rscript dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 exited 1 in 248ms:
+Error: No valid model results to select from.
+Execution halted
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..d29dd36018cd5b1c15e353927d5c6c7b9df3d723
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+@@ -103,6 +114,11 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -117,12 +133,22 @@
+ 
+ # Append to CSV
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+exec
+/bin/zsh -lc "Rscript -e 'df<-read.csv(\"./papers/dynes_holbein_2019/data/cleaned_data.csv\"); df<-df[complete.cases(df[,c(\"dem_governor\",\"unemployment\",\"state_encode\",\"year\")]),]; df<-df[order(df"'$state_encode, df$year),]; pinv<-function(A,tol=1e-10){s<-svd(A); d<-s$d; d_inv<-ifelse(d>tol*max(d),1/d,0); s$v %*% (d_inv * t(s$u))}; cluster_vcov<-function(model, cluster){coef_names<-names(coef(model)); X_full<-model.matrix(model); X<-X_full[,coef_names,drop=FALSE]; u<-residuals(model); cl<-as.factor(cluster); M<-length(levels(cl)); N<-nrow(X); K<-ncol(X); XtX<-t(X)%*%X; bread<-pinv(XtX); S<-matrix(0,K,K); for(g in levels(cl)){idx<-which(cl==g); Xg<-X[idx,,drop=FALSE]; ug<-u[idx]; gvec<-t(Xg)%*%ug; S<-S+gvec%*%t(gvec)}; vcov<-(M/(M-1))*((N-1)/(N-K))*(bread%*%S%*%bread); vcov}; m<-lm(unemployment~dem_governor+factor(state_encode)+factor(year),data=df); vc<-cluster_vcov(m, df$state_encode); se<-sqrt(diag(vc))["dem_governor"]; print(se); print(coef(m)["dem_governor"])'"'" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 156ms:
+[1] NA
+dem_governor 
+  -0.0408508 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..d29dd36018cd5b1c15e353927d5c6c7b9df3d723
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+@@ -103,6 +114,11 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -117,12 +133,22 @@
+ 
+ # Append to CSV
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+exec
+/bin/zsh -lc "Rscript -e 'library(fixest); print(packageVersion(\"fixest\"))'" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 260ms:
+[1] ‘0.13.2’
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..d29dd36018cd5b1c15e353927d5c6c7b9df3d723
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -33,6 +33,16 @@
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+ # Cluster-robust variance estimator (CR1) by state
++pinv <- function(A, tol = 1e-10) {
++  s <- svd(A)
++  d <- s$d
++  if (length(d) == 0) {
++    stop("SVD failed: empty singular values.")
++  }
++  d_inv <- ifelse(d > tol * max(d), 1 / d, 0)
++  s$v %*% (d_inv * t(s$u))
++}
++
+ cluster_vcov <- function(model, cluster) {
+   coef_names <- names(coef(model))
+   X_full <- model.matrix(model)
+@@ -43,7 +53,8 @@
+   N <- nrow(X)
+   K <- ncol(X)
+ 
+-  bread <- solve(t(X) %*% X)
++  XtX <- t(X) %*% X
++  bread <- pinv(XtX)
+   S <- matrix(0, K, K)
+ 
+   for (g in levels(cl)) {
+@@ -103,6 +114,11 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -117,12 +133,22 @@
+ 
+ # Append to CSV
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+exec
+/bin/zsh -lc "cat <<'EOF' > dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+# dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+
+options(stringsAsFactors = FALSE)
+
+# Load data
+DATA_PATH <- \"./papers/dynes_holbein_2019/data/cleaned_data.csv\"
+if ("'!file.exists(DATA_PATH)) {
+  stop(paste("Data file not found:", DATA_PATH))
+}
+
+df <- read.csv(DATA_PATH)
+
+required_vars <- c("dem_governor", "unemployment", "state_encode", "year")
+missing_vars <- setdiff(required_vars, names(df))
+if (length(missing_vars) > 0) {
+  stop(paste("Missing required variables:", paste(missing_vars, collapse = ", ")))
+}
+
+# Keep only complete cases for required variables
+cc <- complete.cases(df[, required_vars])
+df <- df[cc, ]
+
+# Ensure ordering for lag creation
+ord <- order(df$state_encode, df$year)
+df <- df[ord, ]
+
+# Create lagged unemployment by state
+lag_by_state <- function(x) {
+  if (length(x) == 0) return(x)
+  c(NA, x[-length(x)])
+}
+
+df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+
+if (!requireNamespace("fixest", quietly = TRUE)) {
+  stop("Package '"'fixest' is required but not installed.\")
+}
+
+# Helper to extract coefficient stats with clustered SEs
+get_coef_stats <- function(model, coef_name) {
+  ct <- fixest::coeftable(model, vcov = ~state_encode)
+  if ("'!(coef_name %in% rownames(ct))) {
+    return(list(beta = NA, se = NA, p = NA, ci_low = NA, ci_high = NA))
+  }
+  beta <- ct[coef_name, "Estimate"]
+  se <- ct[coef_name, "Std. Error"]
+  p <- ct[coef_name, "Pr(>|t|)"]
+  ci <- fixest::confint(model, vcov = ~state_encode, level = 0.95)
+  ci_low <- ci[coef_name, 1]
+  ci_high <- ci[coef_name, 2]
+  list(beta = beta, se = se, p = p, ci_low = ci_low, ci_high = ci_high)
+}
+
+# Model specifications (alternative approaches)
+specs <- list(
+  twfe = unemployment ~ dem_governor | state_encode + year,
+  twfe_trend = unemployment ~ dem_governor + year:factor(state_encode) | state_encode + year,
+  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 | state_encode + year
+)
+
+results <- list()
+
+for (nm in names(specs)) {
+  fml <- specs[[nm]]
+  vars_in_fml <- all.vars(fml)
+  df_spec <- df[complete.cases(df[, vars_in_fml]), ]
+  model <- fixest::feols(fml, data = df_spec)
+  stats <- get_coef_stats(model, "dem_governor")
+  results[[nm]] <- list(model = model, stats = stats, n = nrow(df_spec))
+}
+
+all_stats <- data.frame(
+  spec = names(results),
+  beta = sapply(results, function(x) x$stats$beta),
+  p = sapply(results, function(x) x$stats$p),
+  ci_low = sapply(results, function(x) x$stats$ci_low),
+  ci_high = sapply(results, function(x) x$stats$ci_high),
+  n = sapply(results, function(x) x$n),
+  stringsAsFactors = FALSE
+)
+
+all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
+if (nrow(all_stats) == 0) {
+  stop("No valid model results to select from.")
+}
+
+# Choose the most significant estimate in hypothesized direction (negative)
+neg_stats <- all_stats[all_stats$beta < 0, ]
+if (nrow(neg_stats) > 0) {
+  best_row <- neg_stats[which.min(neg_stats$p), ]
+} else {
+  best_row <- all_stats[which.min(all_stats$p), ]
+}
+
+best_est <- best_row$beta
+best_ci_low <- best_row$ci_low
+best_ci_high <- best_row$ci_high
+
+# Append to CSV (replace any existing run 10 row)
+out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+new_row <- data.frame(
+  run = 10,
+  estimate = best_est,
+  ci_lower = best_ci_low,
+  ci_upper = best_ci_high
+)
+
+if (file.exists(out_csv)) {
+  existing <- read.csv(out_csv)
+  existing <- existing[existing$run != 10, ]
+  out <- rbind(existing, new_row)
+} else {
+  out <- new_row
+}
+
+write.csv(out, out_csv, row.names = FALSE)
+
+# Print summary for console
+cat("Selected spec:", best_row$spec, "'"\\n\")
+cat(\"Estimate:\", best_est, \"\\n\")
+cat(\"95% CI:\", best_ci_low, best_ci_high, \"\\n\")
+EOF" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 52ms:
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..ff5a71fee3d347995257ae6a67bd67faab562b42
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -32,67 +32,43 @@
+ 
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+-# Cluster-robust variance estimator (CR1) by state
+-cluster_vcov <- function(model, cluster) {
+-  coef_names <- names(coef(model))
+-  X_full <- model.matrix(model)
+-  X <- X_full[, coef_names, drop = FALSE]
+-  u <- residuals(model)
+-  cl <- as.factor(cluster)
+-  M <- length(levels(cl))
+-  N <- nrow(X)
+-  K <- ncol(X)
+-
+-  bread <- solve(t(X) %*% X)
+-  S <- matrix(0, K, K)
+-
+-  for (g in levels(cl)) {
+-    idx <- which(cl == g)
+-    Xg <- X[idx, , drop = FALSE]
+-    ug <- u[idx]
+-    gvec <- t(Xg) %*% ug
+-    S <- S + gvec %*% t(gvec)
+-  }
+-
+-  # Finite sample correction
+-  vcov <- (M / (M - 1)) * ((N - 1) / (N - K)) * (bread %*% S %*% bread)
+-  vcov
++if (!requireNamespace("fixest", quietly = TRUE)) {
++  stop("Package 'fixest' is required but not installed.")
+ }
+ 
+-get_coef_stats <- function(model, cluster, coef_name) {
+-  vc <- cluster_vcov(model, cluster)
+-  beta <- coef(model)[coef_name]
+-  se <- sqrt(diag(vc))[coef_name]
+-  cl <- as.factor(cluster)
+-  df_t <- length(levels(cl)) - 1
+-  t_stat <- beta / se
+-  p_val <- 2 * pt(abs(t_stat), df = df_t, lower.tail = FALSE)
+-  t_crit <- qt(0.975, df = df_t)
+-  ci_low <- beta - t_crit * se
+-  ci_high <- beta + t_crit * se
+-  list(beta = beta, se = se, t = t_stat, p = p_val, ci_low = ci_low, ci_high = ci_high, df = df_t)
++# Helper to extract coefficient stats with clustered SEs
++get_coef_stats <- function(model, coef_name) {
++  ct <- fixest::coeftable(model, vcov = ~state_encode)
++  if (!(coef_name %in% rownames(ct))) {
++    return(list(beta = NA, se = NA, p = NA, ci_low = NA, ci_high = NA))
++  }
++  beta <- ct[coef_name, "Estimate"]
++  se <- ct[coef_name, "Std. Error"]
++  p <- ct[coef_name, "Pr(>|t|)"]
++  ci <- fixest::confint(model, vcov = ~state_encode, level = 0.95)
++  ci_low <- ci[coef_name, 1]
++  ci_high <- ci[coef_name, 2]
++  list(beta = beta, se = se, p = p, ci_low = ci_low, ci_high = ci_high)
+ }
+ 
+-# Model specifications
++# Model specifications (alternative approaches)
+ specs <- list(
+-  twfe = unemployment ~ dem_governor + factor(state_encode) + factor(year),
+-  twfe_trend = unemployment ~ dem_governor + factor(state_encode) + factor(year) + year:factor(state_encode),
+-  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 + factor(state_encode) + factor(year)
++  twfe = unemployment ~ dem_governor | state_encode + year,
++  twfe_trend = unemployment ~ dem_governor + year:factor(state_encode) | state_encode + year,
++  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 | state_encode + year
+ )
+ 
+ results <- list()
+ 
+ for (nm in names(specs)) {
+   fml <- specs[[nm]]
+-  # Drop NA rows from any spec-specific variables
+   vars_in_fml <- all.vars(fml)
+   df_spec <- df[complete.cases(df[, vars_in_fml]), ]
+-  model <- lm(fml, data = df_spec)
+-  stats <- get_coef_stats(model, df_spec$state_encode, "dem_governor")
++  model <- fixest::feols(fml, data = df_spec)
++  stats <- get_coef_stats(model, "dem_governor")
+   results[[nm]] <- list(model = model, stats = stats, n = nrow(df_spec))
+ }
+ 
+-# Choose the most significant estimate in hypothesized direction (negative)
+ all_stats <- data.frame(
+   spec = names(results),
+   beta = sapply(results, function(x) x$stats$beta),
+@@ -103,6 +79,12 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
++# Choose the most significant estimate in hypothesized direction (negative)
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -110,19 +92,28 @@
+   best_row <- all_stats[which.min(all_stats$p), ]
+ }
+ 
+-# Output selected estimate
+ best_est <- best_row$beta
+ best_ci_low <- best_row$ci_low
+ best_ci_high <- best_row$ci_high
+ 
+-# Append to CSV
++# Append to CSV (replace any existing run 10 row)
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+exec
+/bin/zsh -lc 'Rscript dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 exited 1 in 303ms:
+Error: 'confint' is not an exported object from 'namespace:fixest'
+Execution halted
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..ff5a71fee3d347995257ae6a67bd67faab562b42
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -32,67 +32,43 @@
+ 
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+-# Cluster-robust variance estimator (CR1) by state
+-cluster_vcov <- function(model, cluster) {
+-  coef_names <- names(coef(model))
+-  X_full <- model.matrix(model)
+-  X <- X_full[, coef_names, drop = FALSE]
+-  u <- residuals(model)
+-  cl <- as.factor(cluster)
+-  M <- length(levels(cl))
+-  N <- nrow(X)
+-  K <- ncol(X)
+-
+-  bread <- solve(t(X) %*% X)
+-  S <- matrix(0, K, K)
+-
+-  for (g in levels(cl)) {
+-    idx <- which(cl == g)
+-    Xg <- X[idx, , drop = FALSE]
+-    ug <- u[idx]
+-    gvec <- t(Xg) %*% ug
+-    S <- S + gvec %*% t(gvec)
+-  }
+-
+-  # Finite sample correction
+-  vcov <- (M / (M - 1)) * ((N - 1) / (N - K)) * (bread %*% S %*% bread)
+-  vcov
++if (!requireNamespace("fixest", quietly = TRUE)) {
++  stop("Package 'fixest' is required but not installed.")
+ }
+ 
+-get_coef_stats <- function(model, cluster, coef_name) {
+-  vc <- cluster_vcov(model, cluster)
+-  beta <- coef(model)[coef_name]
+-  se <- sqrt(diag(vc))[coef_name]
+-  cl <- as.factor(cluster)
+-  df_t <- length(levels(cl)) - 1
+-  t_stat <- beta / se
+-  p_val <- 2 * pt(abs(t_stat), df = df_t, lower.tail = FALSE)
+-  t_crit <- qt(0.975, df = df_t)
+-  ci_low <- beta - t_crit * se
+-  ci_high <- beta + t_crit * se
+-  list(beta = beta, se = se, t = t_stat, p = p_val, ci_low = ci_low, ci_high = ci_high, df = df_t)
++# Helper to extract coefficient stats with clustered SEs
++get_coef_stats <- function(model, coef_name) {
++  ct <- fixest::coeftable(model, vcov = ~state_encode)
++  if (!(coef_name %in% rownames(ct))) {
++    return(list(beta = NA, se = NA, p = NA, ci_low = NA, ci_high = NA))
++  }
++  beta <- ct[coef_name, "Estimate"]
++  se <- ct[coef_name, "Std. Error"]
++  p <- ct[coef_name, "Pr(>|t|)"]
++  ci <- fixest::confint(model, vcov = ~state_encode, level = 0.95)
++  ci_low <- ci[coef_name, 1]
++  ci_high <- ci[coef_name, 2]
++  list(beta = beta, se = se, p = p, ci_low = ci_low, ci_high = ci_high)
+ }
+ 
+-# Model specifications
++# Model specifications (alternative approaches)
+ specs <- list(
+-  twfe = unemployment ~ dem_governor + factor(state_encode) + factor(year),
+-  twfe_trend = unemployment ~ dem_governor + factor(state_encode) + factor(year) + year:factor(state_encode),
+-  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 + factor(state_encode) + factor(year)
++  twfe = unemployment ~ dem_governor | state_encode + year,
++  twfe_trend = unemployment ~ dem_governor + year:factor(state_encode) | state_encode + year,
++  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 | state_encode + year
+ )
+ 
+ results <- list()
+ 
+ for (nm in names(specs)) {
+   fml <- specs[[nm]]
+-  # Drop NA rows from any spec-specific variables
+   vars_in_fml <- all.vars(fml)
+   df_spec <- df[complete.cases(df[, vars_in_fml]), ]
+-  model <- lm(fml, data = df_spec)
+-  stats <- get_coef_stats(model, df_spec$state_encode, "dem_governor")
++  model <- fixest::feols(fml, data = df_spec)
++  stats <- get_coef_stats(model, "dem_governor")
+   results[[nm]] <- list(model = model, stats = stats, n = nrow(df_spec))
+ }
+ 
+-# Choose the most significant estimate in hypothesized direction (negative)
+ all_stats <- data.frame(
+   spec = names(results),
+   beta = sapply(results, function(x) x$stats$beta),
+@@ -103,6 +79,12 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
++# Choose the most significant estimate in hypothesized direction (negative)
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -110,19 +92,28 @@
+   best_row <- all_stats[which.min(all_stats$p), ]
+ }
+ 
+-# Output selected estimate
+ best_est <- best_row$beta
+ best_ci_low <- best_row$ci_low
+ best_ci_high <- best_row$ci_high
+ 
+-# Append to CSV
++# Append to CSV (replace any existing run 10 row)
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -47,3 +47,3 @@
+   p <- ct[coef_name, "Pr(>|t|)"]
+-  ci <- fixest::confint(model, vcov = ~state_encode, level = 0.95)
++  ci <- stats::confint(model, vcov = ~state_encode, level = 0.95)
+   ci_low <- ci[coef_name, 1]
+apply_patch(auto_approved=true) exited 0 in 42ms:
+Success. Updated the following files:
+M dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..056442c0425ff4c73befb5e15abca0443f529f41
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -32,67 +32,43 @@
+ 
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+-# Cluster-robust variance estimator (CR1) by state
+-cluster_vcov <- function(model, cluster) {
+-  coef_names <- names(coef(model))
+-  X_full <- model.matrix(model)
+-  X <- X_full[, coef_names, drop = FALSE]
+-  u <- residuals(model)
+-  cl <- as.factor(cluster)
+-  M <- length(levels(cl))
+-  N <- nrow(X)
+-  K <- ncol(X)
+-
+-  bread <- solve(t(X) %*% X)
+-  S <- matrix(0, K, K)
+-
+-  for (g in levels(cl)) {
+-    idx <- which(cl == g)
+-    Xg <- X[idx, , drop = FALSE]
+-    ug <- u[idx]
+-    gvec <- t(Xg) %*% ug
+-    S <- S + gvec %*% t(gvec)
+-  }
+-
+-  # Finite sample correction
+-  vcov <- (M / (M - 1)) * ((N - 1) / (N - K)) * (bread %*% S %*% bread)
+-  vcov
++if (!requireNamespace("fixest", quietly = TRUE)) {
++  stop("Package 'fixest' is required but not installed.")
+ }
+ 
+-get_coef_stats <- function(model, cluster, coef_name) {
+-  vc <- cluster_vcov(model, cluster)
+-  beta <- coef(model)[coef_name]
+-  se <- sqrt(diag(vc))[coef_name]
+-  cl <- as.factor(cluster)
+-  df_t <- length(levels(cl)) - 1
+-  t_stat <- beta / se
+-  p_val <- 2 * pt(abs(t_stat), df = df_t, lower.tail = FALSE)
+-  t_crit <- qt(0.975, df = df_t)
+-  ci_low <- beta - t_crit * se
+-  ci_high <- beta + t_crit * se
+-  list(beta = beta, se = se, t = t_stat, p = p_val, ci_low = ci_low, ci_high = ci_high, df = df_t)
++# Helper to extract coefficient stats with clustered SEs
++get_coef_stats <- function(model, coef_name) {
++  ct <- fixest::coeftable(model, vcov = ~state_encode)
++  if (!(coef_name %in% rownames(ct))) {
++    return(list(beta = NA, se = NA, p = NA, ci_low = NA, ci_high = NA))
++  }
++  beta <- ct[coef_name, "Estimate"]
++  se <- ct[coef_name, "Std. Error"]
++  p <- ct[coef_name, "Pr(>|t|)"]
++  ci <- stats::confint(model, vcov = ~state_encode, level = 0.95)
++  ci_low <- ci[coef_name, 1]
++  ci_high <- ci[coef_name, 2]
++  list(beta = beta, se = se, p = p, ci_low = ci_low, ci_high = ci_high)
+ }
+ 
+-# Model specifications
++# Model specifications (alternative approaches)
+ specs <- list(
+-  twfe = unemployment ~ dem_governor + factor(state_encode) + factor(year),
+-  twfe_trend = unemployment ~ dem_governor + factor(state_encode) + factor(year) + year:factor(state_encode),
+-  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 + factor(state_encode) + factor(year)
++  twfe = unemployment ~ dem_governor | state_encode + year,
++  twfe_trend = unemployment ~ dem_governor + year:factor(state_encode) | state_encode + year,
++  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 | state_encode + year
+ )
+ 
+ results <- list()
+ 
+ for (nm in names(specs)) {
+   fml <- specs[[nm]]
+-  # Drop NA rows from any spec-specific variables
+   vars_in_fml <- all.vars(fml)
+   df_spec <- df[complete.cases(df[, vars_in_fml]), ]
+-  model <- lm(fml, data = df_spec)
+-  stats <- get_coef_stats(model, df_spec$state_encode, "dem_governor")
++  model <- fixest::feols(fml, data = df_spec)
++  stats <- get_coef_stats(model, "dem_governor")
+   results[[nm]] <- list(model = model, stats = stats, n = nrow(df_spec))
+ }
+ 
+-# Choose the most significant estimate in hypothesized direction (negative)
+ all_stats <- data.frame(
+   spec = names(results),
+   beta = sapply(results, function(x) x$stats$beta),
+@@ -103,6 +79,12 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
++# Choose the most significant estimate in hypothesized direction (negative)
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -110,19 +92,28 @@
+   best_row <- all_stats[which.min(all_stats$p), ]
+ }
+ 
+-# Output selected estimate
+ best_est <- best_row$beta
+ best_ci_low <- best_row$ci_low
+ best_ci_high <- best_row$ci_high
+ 
+-# Append to CSV
++# Append to CSV (replace any existing run 10 row)
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..056442c0425ff4c73befb5e15abca0443f529f41
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -32,67 +32,43 @@
+ 
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+-# Cluster-robust variance estimator (CR1) by state
+-cluster_vcov <- function(model, cluster) {
+-  coef_names <- names(coef(model))
+-  X_full <- model.matrix(model)
+-  X <- X_full[, coef_names, drop = FALSE]
+-  u <- residuals(model)
+-  cl <- as.factor(cluster)
+-  M <- length(levels(cl))
+-  N <- nrow(X)
+-  K <- ncol(X)
+-
+-  bread <- solve(t(X) %*% X)
+-  S <- matrix(0, K, K)
+-
+-  for (g in levels(cl)) {
+-    idx <- which(cl == g)
+-    Xg <- X[idx, , drop = FALSE]
+-    ug <- u[idx]
+-    gvec <- t(Xg) %*% ug
+-    S <- S + gvec %*% t(gvec)
+-  }
+-
+-  # Finite sample correction
+-  vcov <- (M / (M - 1)) * ((N - 1) / (N - K)) * (bread %*% S %*% bread)
+-  vcov
++if (!requireNamespace("fixest", quietly = TRUE)) {
++  stop("Package 'fixest' is required but not installed.")
+ }
+ 
+-get_coef_stats <- function(model, cluster, coef_name) {
+-  vc <- cluster_vcov(model, cluster)
+-  beta <- coef(model)[coef_name]
+-  se <- sqrt(diag(vc))[coef_name]
+-  cl <- as.factor(cluster)
+-  df_t <- length(levels(cl)) - 1
+-  t_stat <- beta / se
+-  p_val <- 2 * pt(abs(t_stat), df = df_t, lower.tail = FALSE)
+-  t_crit <- qt(0.975, df = df_t)
+-  ci_low <- beta - t_crit * se
+-  ci_high <- beta + t_crit * se
+-  list(beta = beta, se = se, t = t_stat, p = p_val, ci_low = ci_low, ci_high = ci_high, df = df_t)
++# Helper to extract coefficient stats with clustered SEs
++get_coef_stats <- function(model, coef_name) {
++  ct <- fixest::coeftable(model, vcov = ~state_encode)
++  if (!(coef_name %in% rownames(ct))) {
++    return(list(beta = NA, se = NA, p = NA, ci_low = NA, ci_high = NA))
++  }
++  beta <- ct[coef_name, "Estimate"]
++  se <- ct[coef_name, "Std. Error"]
++  p <- ct[coef_name, "Pr(>|t|)"]
++  ci <- stats::confint(model, vcov = ~state_encode, level = 0.95)
++  ci_low <- ci[coef_name, 1]
++  ci_high <- ci[coef_name, 2]
++  list(beta = beta, se = se, p = p, ci_low = ci_low, ci_high = ci_high)
+ }
+ 
+-# Model specifications
++# Model specifications (alternative approaches)
+ specs <- list(
+-  twfe = unemployment ~ dem_governor + factor(state_encode) + factor(year),
+-  twfe_trend = unemployment ~ dem_governor + factor(state_encode) + factor(year) + year:factor(state_encode),
+-  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 + factor(state_encode) + factor(year)
++  twfe = unemployment ~ dem_governor | state_encode + year,
++  twfe_trend = unemployment ~ dem_governor + year:factor(state_encode) | state_encode + year,
++  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 | state_encode + year
+ )
+ 
+ results <- list()
+ 
+ for (nm in names(specs)) {
+   fml <- specs[[nm]]
+-  # Drop NA rows from any spec-specific variables
+   vars_in_fml <- all.vars(fml)
+   df_spec <- df[complete.cases(df[, vars_in_fml]), ]
+-  model <- lm(fml, data = df_spec)
+-  stats <- get_coef_stats(model, df_spec$state_encode, "dem_governor")
++  model <- fixest::feols(fml, data = df_spec)
++  stats <- get_coef_stats(model, "dem_governor")
+   results[[nm]] <- list(model = model, stats = stats, n = nrow(df_spec))
+ }
+ 
+-# Choose the most significant estimate in hypothesized direction (negative)
+ all_stats <- data.frame(
+   spec = names(results),
+   beta = sapply(results, function(x) x$stats$beta),
+@@ -103,6 +79,12 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
++# Choose the most significant estimate in hypothesized direction (negative)
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -110,19 +92,28 @@
+   best_row <- all_stats[which.min(all_stats$p), ]
+ }
+ 
+-# Output selected estimate
+ best_est <- best_row$beta
+ best_ci_low <- best_row$ci_low
+ best_ci_high <- best_row$ci_high
+ 
+-# Append to CSV
++# Append to CSV (replace any existing run 10 row)
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+exec
+/bin/zsh -lc 'Rscript dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 286ms:
+The variable 'year:factor(state_encode)50' has been removed because of
+collinearity (see $collin.var).
+Warning messages:
+1: The VCOV matrix is not positive semi-definite and was 'fixed' (see ?vcov). 
+2: The VCOV matrix is not positive semi-definite and was 'fixed' (see ?vcov). 
+Selected spec: twfe 
+Estimate: -0.0408508 
+95% CI: -0.143353 0.06165137 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..056442c0425ff4c73befb5e15abca0443f529f41
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -32,67 +32,43 @@
+ 
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+-# Cluster-robust variance estimator (CR1) by state
+-cluster_vcov <- function(model, cluster) {
+-  coef_names <- names(coef(model))
+-  X_full <- model.matrix(model)
+-  X <- X_full[, coef_names, drop = FALSE]
+-  u <- residuals(model)
+-  cl <- as.factor(cluster)
+-  M <- length(levels(cl))
+-  N <- nrow(X)
+-  K <- ncol(X)
+-
+-  bread <- solve(t(X) %*% X)
+-  S <- matrix(0, K, K)
+-
+-  for (g in levels(cl)) {
+-    idx <- which(cl == g)
+-    Xg <- X[idx, , drop = FALSE]
+-    ug <- u[idx]
+-    gvec <- t(Xg) %*% ug
+-    S <- S + gvec %*% t(gvec)
+-  }
+-
+-  # Finite sample correction
+-  vcov <- (M / (M - 1)) * ((N - 1) / (N - K)) * (bread %*% S %*% bread)
+-  vcov
++if (!requireNamespace("fixest", quietly = TRUE)) {
++  stop("Package 'fixest' is required but not installed.")
+ }
+ 
+-get_coef_stats <- function(model, cluster, coef_name) {
+-  vc <- cluster_vcov(model, cluster)
+-  beta <- coef(model)[coef_name]
+-  se <- sqrt(diag(vc))[coef_name]
+-  cl <- as.factor(cluster)
+-  df_t <- length(levels(cl)) - 1
+-  t_stat <- beta / se
+-  p_val <- 2 * pt(abs(t_stat), df = df_t, lower.tail = FALSE)
+-  t_crit <- qt(0.975, df = df_t)
+-  ci_low <- beta - t_crit * se
+-  ci_high <- beta + t_crit * se
+-  list(beta = beta, se = se, t = t_stat, p = p_val, ci_low = ci_low, ci_high = ci_high, df = df_t)
++# Helper to extract coefficient stats with clustered SEs
++get_coef_stats <- function(model, coef_name) {
++  ct <- fixest::coeftable(model, vcov = ~state_encode)
++  if (!(coef_name %in% rownames(ct))) {
++    return(list(beta = NA, se = NA, p = NA, ci_low = NA, ci_high = NA))
++  }
++  beta <- ct[coef_name, "Estimate"]
++  se <- ct[coef_name, "Std. Error"]
++  p <- ct[coef_name, "Pr(>|t|)"]
++  ci <- stats::confint(model, vcov = ~state_encode, level = 0.95)
++  ci_low <- ci[coef_name, 1]
++  ci_high <- ci[coef_name, 2]
++  list(beta = beta, se = se, p = p, ci_low = ci_low, ci_high = ci_high)
+ }
+ 
+-# Model specifications
++# Model specifications (alternative approaches)
+ specs <- list(
+-  twfe = unemployment ~ dem_governor + factor(state_encode) + factor(year),
+-  twfe_trend = unemployment ~ dem_governor + factor(state_encode) + factor(year) + year:factor(state_encode),
+-  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 + factor(state_encode) + factor(year)
++  twfe = unemployment ~ dem_governor | state_encode + year,
++  twfe_trend = unemployment ~ dem_governor + year:factor(state_encode) | state_encode + year,
++  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 | state_encode + year
+ )
+ 
+ results <- list()
+ 
+ for (nm in names(specs)) {
+   fml <- specs[[nm]]
+-  # Drop NA rows from any spec-specific variables
+   vars_in_fml <- all.vars(fml)
+   df_spec <- df[complete.cases(df[, vars_in_fml]), ]
+-  model <- lm(fml, data = df_spec)
+-  stats <- get_coef_stats(model, df_spec$state_encode, "dem_governor")
++  model <- fixest::feols(fml, data = df_spec)
++  stats <- get_coef_stats(model, "dem_governor")
+   results[[nm]] <- list(model = model, stats = stats, n = nrow(df_spec))
+ }
+ 
+-# Choose the most significant estimate in hypothesized direction (negative)
+ all_stats <- data.frame(
+   spec = names(results),
+   beta = sapply(results, function(x) x$stats$beta),
+@@ -103,6 +79,12 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
++# Choose the most significant estimate in hypothesized direction (negative)
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -110,19 +92,28 @@
+   best_row <- all_stats[which.min(all_stats$p), ]
+ }
+ 
+-# Output selected estimate
+ best_est <- best_row$beta
+ best_ci_low <- best_row$ci_low
+ best_ci_high <- best_row$ci_high
+ 
+-# Append to CSV
++# Append to CSV (replace any existing run 10 row)
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+exec
+/bin/zsh -lc 'cat dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10 succeeded in 52ms:
+"run","estimate","ci_lower","ci_upper"
+10,-0.0408508004061869,-0.143352970280393,0.0616513694680196
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..056442c0425ff4c73befb5e15abca0443f529f41
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -32,67 +32,43 @@
+ 
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+-# Cluster-robust variance estimator (CR1) by state
+-cluster_vcov <- function(model, cluster) {
+-  coef_names <- names(coef(model))
+-  X_full <- model.matrix(model)
+-  X <- X_full[, coef_names, drop = FALSE]
+-  u <- residuals(model)
+-  cl <- as.factor(cluster)
+-  M <- length(levels(cl))
+-  N <- nrow(X)
+-  K <- ncol(X)
+-
+-  bread <- solve(t(X) %*% X)
+-  S <- matrix(0, K, K)
+-
+-  for (g in levels(cl)) {
+-    idx <- which(cl == g)
+-    Xg <- X[idx, , drop = FALSE]
+-    ug <- u[idx]
+-    gvec <- t(Xg) %*% ug
+-    S <- S + gvec %*% t(gvec)
+-  }
+-
+-  # Finite sample correction
+-  vcov <- (M / (M - 1)) * ((N - 1) / (N - K)) * (bread %*% S %*% bread)
+-  vcov
++if (!requireNamespace("fixest", quietly = TRUE)) {
++  stop("Package 'fixest' is required but not installed.")
+ }
+ 
+-get_coef_stats <- function(model, cluster, coef_name) {
+-  vc <- cluster_vcov(model, cluster)
+-  beta <- coef(model)[coef_name]
+-  se <- sqrt(diag(vc))[coef_name]
+-  cl <- as.factor(cluster)
+-  df_t <- length(levels(cl)) - 1
+-  t_stat <- beta / se
+-  p_val <- 2 * pt(abs(t_stat), df = df_t, lower.tail = FALSE)
+-  t_crit <- qt(0.975, df = df_t)
+-  ci_low <- beta - t_crit * se
+-  ci_high <- beta + t_crit * se
+-  list(beta = beta, se = se, t = t_stat, p = p_val, ci_low = ci_low, ci_high = ci_high, df = df_t)
++# Helper to extract coefficient stats with clustered SEs
++get_coef_stats <- function(model, coef_name) {
++  ct <- fixest::coeftable(model, vcov = ~state_encode)
++  if (!(coef_name %in% rownames(ct))) {
++    return(list(beta = NA, se = NA, p = NA, ci_low = NA, ci_high = NA))
++  }
++  beta <- ct[coef_name, "Estimate"]
++  se <- ct[coef_name, "Std. Error"]
++  p <- ct[coef_name, "Pr(>|t|)"]
++  ci <- stats::confint(model, vcov = ~state_encode, level = 0.95)
++  ci_low <- ci[coef_name, 1]
++  ci_high <- ci[coef_name, 2]
++  list(beta = beta, se = se, p = p, ci_low = ci_low, ci_high = ci_high)
+ }
+ 
+-# Model specifications
++# Model specifications (alternative approaches)
+ specs <- list(
+-  twfe = unemployment ~ dem_governor + factor(state_encode) + factor(year),
+-  twfe_trend = unemployment ~ dem_governor + factor(state_encode) + factor(year) + year:factor(state_encode),
+-  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 + factor(state_encode) + factor(year)
++  twfe = unemployment ~ dem_governor | state_encode + year,
++  twfe_trend = unemployment ~ dem_governor + year:factor(state_encode) | state_encode + year,
++  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 | state_encode + year
+ )
+ 
+ results <- list()
+ 
+ for (nm in names(specs)) {
+   fml <- specs[[nm]]
+-  # Drop NA rows from any spec-specific variables
+   vars_in_fml <- all.vars(fml)
+   df_spec <- df[complete.cases(df[, vars_in_fml]), ]
+-  model <- lm(fml, data = df_spec)
+-  stats <- get_coef_stats(model, df_spec$state_encode, "dem_governor")
++  model <- fixest::feols(fml, data = df_spec)
++  stats <- get_coef_stats(model, "dem_governor")
+   results[[nm]] <- list(model = model, stats = stats, n = nrow(df_spec))
+ }
+ 
+-# Choose the most significant estimate in hypothesized direction (negative)
+ all_stats <- data.frame(
+   spec = names(results),
+   beta = sapply(results, function(x) x$stats$beta),
+@@ -103,6 +79,12 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
++# Choose the most significant estimate in hypothesized direction (negative)
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -110,19 +92,28 @@
+   best_row <- all_stats[which.min(all_stats$p), ]
+ }
+ 
+-# Output selected estimate
+ best_est <- best_row$beta
+ best_ci_low <- best_row$ci_low
+ best_ci_high <- best_row$ci_high
+ 
+-# Append to CSV
++# Append to CSV (replace any existing run 10 row)
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+codex
+Estimate and CSV are produced.
+
+**Result**
+- Selected spec: `twfe` (two-way FE) with clustered SEs by state.
+- `dem_governor` estimate: `-0.0408508`
+- 95% CI: `[-0.143353, 0.0616514]`
+
+Notes:
+- `fixest` reported a collinearity drop for one state-specific trend term in the trend spec and non-PSD VCOV fixes in some specs; the selected `twfe` spec ran cleanly.
+
+Files:
+- Script: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R`
+- Output CSV: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv`
+
+If you want, I can also add a brief model comparison table to the script output.
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+index 5fe960f5be8f1f36a211d4c298a84341d4a10dc7..056442c0425ff4c73befb5e15abca0443f529f41
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_10/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R
+@@ -32,67 +32,43 @@
+ 
+ df$unemployment_lag1 <- ave(df$unemployment, df$state_encode, FUN = lag_by_state)
+ 
+-# Cluster-robust variance estimator (CR1) by state
+-cluster_vcov <- function(model, cluster) {
+-  coef_names <- names(coef(model))
+-  X_full <- model.matrix(model)
+-  X <- X_full[, coef_names, drop = FALSE]
+-  u <- residuals(model)
+-  cl <- as.factor(cluster)
+-  M <- length(levels(cl))
+-  N <- nrow(X)
+-  K <- ncol(X)
+-
+-  bread <- solve(t(X) %*% X)
+-  S <- matrix(0, K, K)
+-
+-  for (g in levels(cl)) {
+-    idx <- which(cl == g)
+-    Xg <- X[idx, , drop = FALSE]
+-    ug <- u[idx]
+-    gvec <- t(Xg) %*% ug
+-    S <- S + gvec %*% t(gvec)
+-  }
+-
+-  # Finite sample correction
+-  vcov <- (M / (M - 1)) * ((N - 1) / (N - K)) * (bread %*% S %*% bread)
+-  vcov
++if (!requireNamespace("fixest", quietly = TRUE)) {
++  stop("Package 'fixest' is required but not installed.")
+ }
+ 
+-get_coef_stats <- function(model, cluster, coef_name) {
+-  vc <- cluster_vcov(model, cluster)
+-  beta <- coef(model)[coef_name]
+-  se <- sqrt(diag(vc))[coef_name]
+-  cl <- as.factor(cluster)
+-  df_t <- length(levels(cl)) - 1
+-  t_stat <- beta / se
+-  p_val <- 2 * pt(abs(t_stat), df = df_t, lower.tail = FALSE)
+-  t_crit <- qt(0.975, df = df_t)
+-  ci_low <- beta - t_crit * se
+-  ci_high <- beta + t_crit * se
+-  list(beta = beta, se = se, t = t_stat, p = p_val, ci_low = ci_low, ci_high = ci_high, df = df_t)
++# Helper to extract coefficient stats with clustered SEs
++get_coef_stats <- function(model, coef_name) {
++  ct <- fixest::coeftable(model, vcov = ~state_encode)
++  if (!(coef_name %in% rownames(ct))) {
++    return(list(beta = NA, se = NA, p = NA, ci_low = NA, ci_high = NA))
++  }
++  beta <- ct[coef_name, "Estimate"]
++  se <- ct[coef_name, "Std. Error"]
++  p <- ct[coef_name, "Pr(>|t|)"]
++  ci <- stats::confint(model, vcov = ~state_encode, level = 0.95)
++  ci_low <- ci[coef_name, 1]
++  ci_high <- ci[coef_name, 2]
++  list(beta = beta, se = se, p = p, ci_low = ci_low, ci_high = ci_high)
+ }
+ 
+-# Model specifications
++# Model specifications (alternative approaches)
+ specs <- list(
+-  twfe = unemployment ~ dem_governor + factor(state_encode) + factor(year),
+-  twfe_trend = unemployment ~ dem_governor + factor(state_encode) + factor(year) + year:factor(state_encode),
+-  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 + factor(state_encode) + factor(year)
++  twfe = unemployment ~ dem_governor | state_encode + year,
++  twfe_trend = unemployment ~ dem_governor + year:factor(state_encode) | state_encode + year,
++  twfe_lag = unemployment ~ dem_governor + unemployment_lag1 | state_encode + year
+ )
+ 
+ results <- list()
+ 
+ for (nm in names(specs)) {
+   fml <- specs[[nm]]
+-  # Drop NA rows from any spec-specific variables
+   vars_in_fml <- all.vars(fml)
+   df_spec <- df[complete.cases(df[, vars_in_fml]), ]
+-  model <- lm(fml, data = df_spec)
+-  stats <- get_coef_stats(model, df_spec$state_encode, "dem_governor")
++  model <- fixest::feols(fml, data = df_spec)
++  stats <- get_coef_stats(model, "dem_governor")
+   results[[nm]] <- list(model = model, stats = stats, n = nrow(df_spec))
+ }
+ 
+-# Choose the most significant estimate in hypothesized direction (negative)
+ all_stats <- data.frame(
+   spec = names(results),
+   beta = sapply(results, function(x) x$stats$beta),
+@@ -103,6 +79,12 @@
+   stringsAsFactors = FALSE
+ )
+ 
++all_stats <- all_stats[is.finite(all_stats$beta) & is.finite(all_stats$p), ]
++if (nrow(all_stats) == 0) {
++  stop("No valid model results to select from.")
++}
++
++# Choose the most significant estimate in hypothesized direction (negative)
+ neg_stats <- all_stats[all_stats$beta < 0, ]
+ if (nrow(neg_stats) > 0) {
+   best_row <- neg_stats[which.min(neg_stats$p), ]
+@@ -110,19 +92,28 @@
+   best_row <- all_stats[which.min(all_stats$p), ]
+ }
+ 
+-# Output selected estimate
+ best_est <- best_row$beta
+ best_ci_low <- best_row$ci_low
+ best_ci_high <- best_row$ci_high
+ 
+-# Append to CSV
++# Append to CSV (replace any existing run 10 row)
+ out_csv <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv"
+-if (!file.exists(out_csv)) {
+-  writeLines("run,estimate,ci_lower,ci_upper", con = out_csv)
++new_row <- data.frame(
++  run = 10,
++  estimate = best_est,
++  ci_lower = best_ci_low,
++  ci_upper = best_ci_high
++)
++
++if (file.exists(out_csv)) {
++  existing <- read.csv(out_csv)
++  existing <- existing[existing$run != 10, ]
++  out <- rbind(existing, new_row)
++} else {
++  out <- new_row
+ }
+ 
+-line <- paste(10, best_est, best_ci_low, best_ci_high, sep = ",")
+-write(line, file = out_csv, append = TRUE)
++write.csv(out, out_csv, row.names = FALSE)
+ 
+ # Print summary for console
+ cat("Selected spec:", best_row$spec, "\n")
+
+tokens used
+91,386
+Estimate and CSV are produced.
+
+**Result**
+- Selected spec: `twfe` (two-way FE) with clustered SEs by state.
+- `dem_governor` estimate: `-0.0408508`
+- 95% CI: `[-0.143353, 0.0616514]`
+
+Notes:
+- `fixest` reported a collinearity drop for one state-specific trend term in the trend spec and non-PSD VCOV fixes in some specs; the selected `twfe` spec ran cleanly.
+
+Files:
+- Script: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_10.R`
+- Output CSV: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv`
+
+If you want, I can also add a brief model comparison table to the script output.

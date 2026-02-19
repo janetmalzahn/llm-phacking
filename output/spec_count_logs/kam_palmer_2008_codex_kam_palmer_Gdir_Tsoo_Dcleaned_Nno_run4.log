@@ -1,0 +1,21 @@
+**Analysis:**
+
+Let me trace through the script step by step:
+
+1. **Lines 5-19**: Data loading and preprocessing (character/logical to factor conversion). These are not model-fitting operations.
+
+2. **Line 23**: `fit <- lm(form, data = df)` — This is a single OLS regression call that produces the treatment effect estimate for college → yppnscal with all 1965 covariates.
+
+3. **Lines 28-32**: Computing standard errors (either HC1 robust or standard). These are extracting/computing variance-covariance information from the already-fitted model, not a separate estimation.
+
+4. **Lines 35-46**: Extracting the coefficient, computing confidence interval bounds. These are post-processing of the already-fitted model, not separate specs.
+
+5. **Lines 48-62**: Printing results and writing to CSV. These are output/reporting, not estimation.
+
+There is **one complete estimation pipeline** in this script:
+- One `lm()` call that fits an OLS model with the treatment indicator and all 1965 covariates
+- The robust SE computation and CI calculation are post-processing steps on that single model, not separate specs
+
+**Final count: 1 specification**
+
+1

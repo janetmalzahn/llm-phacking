@@ -1,0 +1,42 @@
+Let me analyze this script step by step to count distinct statistical specifications.
+
+**Analysis:**
+
+The script defines three helper functions that each implement a complete estimation pipeline:
+
+1. **`fit_ols()` (lines 23-30)**: 
+   - Fits one OLS model with full covariates
+   - Calls `lm()` once
+   - Returns one estimate
+   - This is **1 specification**
+
+2. **`fit_iptw()` (lines 33-44)**:
+   - IPW pipeline: propensity score model (glm) + weighted outcome model (lm)
+   - The glm() is a means to compute weights for the lm()
+   - Produces one final treatment effect
+   - This is **1 specification**
+
+3. **`fit_aipw()` (lines 47-80)**:
+   - AIPW (doubly robust) pipeline with bootstrap SE
+   - Contains bootstrap loop (lines 74-77): resampling the same AIPW estimator B=200 times
+   - This is a resampling loop for inference on a single estimator, NOT a specification-search loop
+   - The inner function `aipw_est()` computes one estimate using propensity scores + outcome predictions
+   - Bootstrap resampling produces SE for one final estimate
+   - This is **1 specification**
+
+**At the top level (lines 95-107):**
+- Line 95: `fit_ols(full_df)` is called → **1 specification**
+- Line 99: `fit_iptw(ps_df)` is called → **1 specification**  
+- Line 105: `fit_aipw(full_df)` is called (conditional, but when executed) → **1 specification**
+
+The rest of the code (lines 110-146) consists of:
+- Data compilation, p-value calculation, selection logic
+- Confidence interval computation
+- Output/printing
+- CSV file writing
+
+None of these are fitting calls or new specifications.
+
+**Total count: 3 specifications**
+
+3

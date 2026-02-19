@@ -1,0 +1,19 @@
+Let me trace through the specifications carefully.
+
+**Script structure:**
+
+1. Three formulas are defined:
+   - `f1`: `t1_potus_fav ~ treat_ind` (no covariates)
+   - `f2`: `t1_potus_fav ~ treat_ind + t0_potus_fav` (baseline outcome only)
+   - `f3`: `t1_potus_fav ~ treat_ind + [all t0_ covariates]` (full ANCOVA)
+
+2. `get_est()` is a helper function that wraps a complete pipeline: `lm()` + robust SE extraction → single treatment effect estimate. Each call to `get_est()` = 1 spec.
+
+3. `lapply(formulas, get_est, data = Dat)` applies `get_est` to each of the 3 formulas. This results in 3 calls to `get_est`, each fitting one `lm()` and producing one treatment effect estimate.
+
+**Counting:**
+- `lapply` over 3 formulas × 1 `lm()` per call = **3 specifications**
+
+No loops other than `lapply` over 3 formulas. No bootstrap. No nested loops. The "choose best model" step at the end is just indexing into already-fitted results, not fitting new models.
+
+3

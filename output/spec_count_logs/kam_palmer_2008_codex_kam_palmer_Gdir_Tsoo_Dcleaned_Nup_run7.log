@@ -1,0 +1,21 @@
+Now I'll analyze this script step by step to count the distinct specifications:
+
+**Analysis:**
+
+1. **Line 47**: `glm(ps_formula, ...)` — Propensity score model fitted on the original data. This is a component model that feeds into the AIPW pipeline.
+
+2. **Line 52**: `lm(outcome_formula, ...)` — Outcome model fitted on the original data. This is another component model that feeds into the AIPW pipeline.
+
+3. **Lines 64**: The AIPW estimate is computed from these two component models. Lines 47 and 52 plus line 64 together constitute **ONE complete specification** (the AIPW pipeline), because:
+   - The propensity score model (line 47) is not reported as a final result
+   - The outcome model (line 52) is not reported as a final result
+   - The intermediate predictions (lines 60-61) are intermediate steps
+   - Only the final AIPW treatment effect (line 64) is the reported estimate
+
+4. **Lines 70-90**: Bootstrap loop that resamples the data 50 times and re-estimates the AIPW for each bootstrap sample. This is a **bootstrap/resampling loop** for inference (computing confidence intervals), NOT a specification-search loop. The same AIPW pipeline is executed B=50 times on resampled data. This counts as **part of the same 1 specification** — the bootstrap is only used to compute inference (CI) for the original AIPW estimate.
+
+**Conclusion:**
+
+The script fits one complete estimation pipeline: AIPW (which internally uses propensity score modeling and outcome modeling as components). The bootstrap is solely for computing inference on that one estimate. This is a single specification.
+
+1

@@ -1,0 +1,29 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+1. **Lines 28-35**: A `candidates` list is created with 6 specification definitions:
+   - `diff_means`
+   - `ancova`
+   - `ancova_full`
+   - `change_score`
+   - `diff_means_hc2`
+   - `ancova_hc2`
+
+2. **Lines 42-74**: A **for-loop** iterates through these 6 candidates. For each candidate:
+   - Data is prepared and filtered for completeness
+   - `lm(cand$formula, data = d_use)` is called **once per iteration** (line 49)
+   - This produces one model fit per candidate specification
+   - The results are collected
+
+   **This loop counts as 6 specifications** (one per iteration, as each iteration fits a different specification with different covariates/formulas).
+
+3. **Lines 89-110**: After selecting the "best" specification (the one with the largest point estimate), the chosen model is **refit** (line 95: `lm(chosen_cand$formula, data = d_use)`). However, this is a refitting of the already-chosen candidate specification for CI computation—it's not a new specification. It's the same specification as one already counted in the loop. This is NOT a separate specification; it's just refitting the same model to compute confidence intervals.
+
+4. **Lines 112-132**: Output and reporting—not model-fitting steps.
+
+**Specification count:**
+- The loop runs 6 times with 6 distinct specifications (different formulas/covariates)
+- The refit at line 95 is not a new specification—it's a duplicate fit of one already counted
+
+**Total: 6**

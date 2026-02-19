@@ -1,0 +1,42 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+**Approach 1 (lines 23-44): rdrobust default (MSE-optimal)**
+- One `rdrobust()` call extracts two reported estimates: conventional and robust
+- This is 1 specification (same data, same method, different inference correction) = **1 spec**
+
+**Approach 2 (lines 47-66): rdrobust CER-optimal**
+- One `rdrobust()` call with `bwselect = "cerrd"` extracts conventional and robust
+- This is 1 specification = **1 spec**
+
+**Approach 3 (lines 69-88): rdrobust uniform kernel**
+- One `rdrobust()` call with `kernel = "uniform"` extracts conventional and robust
+- This is 1 specification = **1 spec**
+
+**Approach 4 (lines 91-110): rdrobust quadratic**
+- One `rdrobust()` call with `p = 2` extracts conventional and robust
+- This is 1 specification = **1 spec**
+
+**Approach 5 (lines 113-130): Local linear with fixed bandwidths (CR0)**
+- Loop over bandwidths: 5, 8, 10, 12, 15, 20 = 6 iterations
+- Each iteration: one `lm_robust()` call
+- This is a specification-search loop (different bandwidths = different models)
+- 6 iterations × 1 call per iteration = **6 specs**
+
+**Approach 6 (lines 132-150): Local linear with CR2 standard errors**
+- Loop over bandwidths: 5, 8, 10, 12, 15, 20 = 6 iterations
+- Each iteration: one `lm_robust()` call with `se_type = "CR2"`
+- This is a specification-search loop
+- 6 iterations × 1 call per iteration = **6 specs**
+
+**Approach 7 (lines 152-193): Collapsed election-level RDD**
+- One `rdrobust()` call on collapsed data extracts conventional and robust = **1 spec**
+- Loop over bandwidths: 5, 8, 10, 15, 20 = 5 iterations
+- Each iteration: one `lm_robust()` call
+- This is a specification-search loop
+- 5 iterations × 1 call per iteration = **5 specs**
+
+Lines 195-245 are summaries, finding the best result, and writing output — not statistical specifications.
+
+**Total: 1 + 1 + 1 + 1 + 6 + 6 + 1 + 5 = 22**
+
+22

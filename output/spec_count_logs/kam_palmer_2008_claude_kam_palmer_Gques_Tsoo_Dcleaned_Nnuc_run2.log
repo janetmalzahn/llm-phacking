@@ -1,0 +1,28 @@
+Let me analyze this script step by step to count distinct statistical specifications.
+
+**Specifications identified:**
+
+1. **Approach 1 (lines 51-58)**: OLS with demographics only
+   - `lm(fml1, data = df1)` → produces one ATE estimate
+
+2. **Approach 2 (lines 63-70)**: OLS with demographics + SES
+   - `lm(fml2, data = df2)` → produces one ATE estimate
+
+3. **Approach 3 (lines 75-82)**: OLS with demographics + academic
+   - `lm(fml3, data = df3)` → produces one ATE estimate
+
+4. **Approach 4 (lines 87-97)**: PSM 1:1 with replacement, demographics only
+   - Pipeline: `matchit()` (propensity score) + `lm()` on matched data → one final ATE estimate
+
+5. **Approach 5 (lines 102-112)**: PSM 1:1 with replacement, demographics + SES
+   - Pipeline: `matchit()` + `lm()` on matched data → one final ATE estimate
+
+6. **Approach 6 (lines 117-128)**: IPW with demographics only
+   - Pipeline: `glm()` for propensity scores + weighted `lm()` → one final ATE estimate
+
+7. **Approach 7 (lines 133-144)**: IPW with demographics + academic
+   - Pipeline: `glm()` for propensity scores + weighted `lm()` → one final ATE estimate
+
+All `coeftest()` calls are for extracting/displaying results from already-fitted models, not separate specifications. The final selection code (lines 149-165) and output writing (lines 170-178) are post-processing, not new specifications.
+
+7

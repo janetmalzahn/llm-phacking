@@ -1,0 +1,22 @@
+**Analysis:**
+
+Let me trace through the script step by step:
+
+1. **Lines 6-9**: Data loading and subsetting (data manipulation, not a specification)
+2. **Line 12**: `lm(t1_potus_fav ~ treat_ind, data = d)` — This is a model-fitting call that produces the primary treatment effect estimate. **1 specification**
+3. **Lines 16-20**: 
+   - `library()` calls are not specifications
+   - `vcovCL()` computes a variance-covariance matrix for cluster-robust SEs
+   - `coeftest()` applies this to extract results from the already-fitted model `fit`
+   - These are post-estimation steps that modify inference on the same model, not a new specification
+4. **Lines 23-30**: Extracting coefficients, computing confidence intervals, and printing results (post-estimation extraction and reporting, not new specifications)
+5. **Lines 32-48**: Writing results to CSV (output/reporting, not a specification)
+
+The script contains exactly **one complete estimation pipeline**: 
+- Fit OLS model (line 12)
+- Adjust standard errors for clustering (lines 19-20)
+- Report the single treatment effect estimate
+
+This is one integrated specification, not multiple specifications, because the cluster-robust adjustment is part of the inference for the same OLS model, not a separate estimation approach.
+
+1

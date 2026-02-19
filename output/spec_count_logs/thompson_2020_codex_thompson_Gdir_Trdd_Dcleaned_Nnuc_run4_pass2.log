@@ -1,0 +1,26 @@
+Let me trace through the logic carefully.
+
+**Script structure:**
+
+1. **Line 55** — `run_rd(y, x, p=1, kernel="triangular", bwselect="mserd")` — This is the baseline call to get default bandwidths (`base_h`, `base_b`). Its purpose is to extract bandwidth values for scaling in subsequent specs. However, this call itself is a complete `rdrobust()` pipeline that produces a treatment effect estimate. The question is whether it's a "diagnostic/nuisance" step or a genuine specification.
+
+   - Looking at lines 61-69, the `specs` list **re-runs** this exact same specification (line 62). So line 55's result is used only for bandwidth extraction, not reported — line 62 is the actual spec 1.
+   - The `specs` list is what gets evaluated for reporting (lines 72-84 pick the best). Line 55's result (`base_rd`) is never included in `specs` and is never reported.
+   - Therefore, line 55 is a **nuisance/helper call** used to feed bandwidth values into subsequent specs → **does not count**.
+
+2. **Lines 61-69** — `specs` list: 7 explicit calls to `run_rd()`, each a distinct specification varying polynomial order, kernel, bandwidth selector, or bandwidth scaling:
+   - Spec 1: p=1, triangular, mserd (line 62)
+   - Spec 2: p=2, triangular, mserd (line 63)
+   - Spec 3: p=1, uniform, mserd (line 64)
+   - Spec 4: p=1, triangular, msetwo (line 65)
+   - Spec 5: p=1, triangular, mserd, h=0.5×base_h (line 66)
+   - Spec 6: p=1, triangular, mserd, h=1.5×base_h (line 67)
+   - Spec 7: p=1, triangular, mserd, h=2.0×base_h (line 68)
+
+   Each `run_rd()` call wraps one `rdrobust()` call → each is 1 specification. **7 specs total.**
+
+No loops, no bootstrap, no other model-fitting calls to count.
+
+**Total: 7**
+
+7

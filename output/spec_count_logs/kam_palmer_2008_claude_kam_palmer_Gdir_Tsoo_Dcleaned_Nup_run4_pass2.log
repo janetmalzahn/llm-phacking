@@ -1,0 +1,13 @@
+Let me walk through the script carefully:
+
+**1. OLS (line 74):** `lm(ols_formula, data = df)` — fits OLS with full controls. The HC2 SE calculation afterward is just inference extraction from this already-fitted model. This is **1 spec**.
+
+**2. IPW / Hajek estimator (lines 102–116):** `glm(ps_formula, ..., family = binomial)` on line 102 is the propensity score model, and the Hajek estimator (lines 114–116) is computed from those scores. This is a multi-step IPW pipeline → **1 spec**.
+
+**3. AIPW (lines 121–137):** `out_model_1` (lm on treated) and `out_model_0` (lm on control) are outcome models that feed into the AIPW combining step (lines 135–137). The propensity scores come from the same `ps_model` above. Together these form a single doubly-robust pipeline → **1 spec**.
+
+**No loops** containing estimation calls. The `for` loops on lines 31–33 and 41–49 are data cleaning only.
+
+Total: 3 specifications.
+
+3

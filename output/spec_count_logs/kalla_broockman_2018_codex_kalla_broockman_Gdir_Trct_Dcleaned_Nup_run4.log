@@ -1,0 +1,31 @@
+Let me analyze this script step by step:
+
+**Lines 1-30:** Data loading and cleaning
+- Reading data, subsetting to respondents with follow-up surveys, creating complete cases
+- These are data preparation steps, not estimations
+
+**Lines 32-37:** ANCOVA model estimation
+- `lm(form, data = d)` on line 37 — **This is 1 specification**: OLS regression with pre-treatment covariates predicting post-treatment presidential preference
+
+**Lines 40-69:** Cluster-robust variance function definition
+- This is a helper function that implements CR1 variance calculation
+- Not a model fit itself, just infrastructure for inference
+
+**Line 71:** `V_cl <- cluster_vcov_cr1(mod, d$hh_id)`
+- This applies the cluster-robust variance to the model already fitted on line 37
+- This is post-estimation inference adjustment, not a new specification
+
+**Lines 73-81:** Extract and compute confidence intervals
+- `coef(mod)["treat_ind"]` and `sqrt(diag(V_cl))["treat_ind"]` — coefficient extraction
+- Computing CI bounds using t-distribution
+- These are result extraction and display steps, not new estimations
+
+**Lines 83-104:** Output and reporting
+- `cat()` statements print results
+- `write.table()` writes results to CSV
+- These are output/display operations, not estimations
+
+**Total count:**
+- 1 specification: the `lm()` call on line 37 that produces the ANCOVA estimate with cluster-robust variance adjustment
+
+1

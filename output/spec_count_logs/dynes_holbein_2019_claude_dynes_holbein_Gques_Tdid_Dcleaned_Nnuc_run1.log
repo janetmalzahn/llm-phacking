@@ -1,0 +1,32 @@
+Let me analyze the script step by step to count the distinct statistical specifications.
+
+**Code Analysis:**
+
+1. **Lines 53-55**: `feols(unemployment ~ dem_governor | state_encode + year, data = d_sub, vcov = "hetero")`
+   - This is the first model fitting call that produces the main "upper bound" treatment effect estimate
+   - **Count: 1 spec**
+
+2. **Lines 65-72**: Extraction and display of results from the first model
+   - `coef(model)`, `confint(model)`, `pvalue(model)` — these are result extraction/display functions, not new model fits
+   - **Count: 0 (same spec as above)**
+
+3. **Lines 78-80**: `feols(unemployment ~ dem_governor | state_encode + year, data = d, vcov = "hetero")`
+   - This is a second model fitting call using the full sample (as a comparison)
+   - Even though it's presented as "for comparison," it is a distinct complete model that produces a separate reported treatment effect
+   - **Count: 1 spec**
+
+4. **Lines 82-84**: Extraction and display of results from the second model
+   - `confint(model_full)`, `coef(model_full)` — result extraction functions
+   - **Count: 0 (same spec as above)**
+
+5. **Lines 92-110**: Data frame creation and writing to CSV
+   - This is data manipulation and output, not model fitting
+   - **Count: 0**
+
+**Summary:**
+- Model 1 (lines 53-55): TWFE on subset (1977-1999) with heteroskedasticity-robust SE = **1 spec**
+- Model 2 (lines 78-80): TWFE on full sample with heteroskedasticity-robust SE = **1 spec**
+
+Total distinct specifications: **2**
+
+2

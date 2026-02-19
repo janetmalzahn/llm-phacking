@@ -1,0 +1,28 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+**Script Analysis:**
+
+1. **Lines 25-28**: Model 1 — `lm(dat[cc1, outcome] ~ dat[cc1, treat])` — Difference-in-means
+   - This is **1 specification**
+
+2. **Lines 31-36**: Model 2 — `lm(dat[cc2, outcome] ~ dat[cc2, treat] + dat[cc2, 't0_potus_fav'])` — Baseline-adjusted OLS
+   - This is **1 specification** (conditional on baseline outcome being present)
+
+3. **Lines 38-45**: Model 3 — `lm(fmla3, data = dat[cc3, ])` — All t0_* covariates adjusted
+   - This is **1 specification** (conditional on covariates being present)
+
+**Lines 47-78**: The extraction loop (`for (i in seq_along(models))`) is NOT creating new specifications. It is merely iterating through the 3 models already defined above, extracting results via `summary()`, which is a data extraction/display function, not model-fitting.
+
+**Lines 80-110**: Model selection and CI computation — These lines select the "best" model among the 3 already fitted and recompute confidence intervals. This is post-processing (selection + result extraction), not a new specification. No new model is fitted.
+
+**Lines 112-128**: Writing results to CSV — This is output/storage, not a specification.
+
+**Summary:**
+- Model 1 (difference-in-means): 1 spec
+- Model 2 (baseline-adjusted, if condition met): 1 spec
+- Model 3 (all covariates, if condition met): 1 spec
+- Loop and post-processing: 0 specs (these extract/process already-fitted models)
+
+The script fits up to 3 distinct OLS models, depending on data availability. All three are distinct specifications (different covariates).
+
+3

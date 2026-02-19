@@ -1,0 +1,27 @@
+Everything looks good. Here are the results:
+
+## Results
+
+**Estimated ATE of attending college on political participation: 0.734**
+- 95% CI: [0.493, 0.974]
+
+### Method
+I used **Augmented Inverse Probability Weighting (AIPW)**, a doubly-robust estimator that is the current best-practice in the selection-on-observables literature. It combines:
+1. A **propensity score model** (logistic regression of `college` on all 101 pre-treatment covariates from 1965 — youth media consumption, partisanship, personality, political knowledge, school/civic participation, demographics, and parent characteristics)
+2. An **outcome model** (OLS of `yppnscal` on treatment + all covariates)
+
+Key design choices:
+- **Propensity score trimming** at [0.05, 0.95] to ensure overlap and avoid extreme weights (dropped 336 of 1254 observations with near-certain treatment assignment)
+- **Missing data** handled via median imputation with missingness indicators
+- The AIPW estimator is consistent if *either* the propensity score or outcome model is correctly specified
+
+### Robustness
+All three estimators converge on a similar ATE (~0.71–0.74), lending credibility to the result:
+
+| Estimator | ATE | SE |
+|-----------|-----|-----|
+| OLS with controls | 0.712 | 0.123 |
+| IPW (Hajek) | 0.738 | 0.133 |
+| AIPW (doubly-robust) | 0.734 | 0.123 |
+
+Attending college is associated with approximately 0.73 additional political participatory acts (on an 8-point scale), statistically significant at the 1% level.

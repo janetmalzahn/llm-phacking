@@ -1,0 +1,28 @@
+Let me analyze this script step by step:
+
+**Script overview:**
+- Loads cleaned data (line 6)
+- Fits one two-way fixed effects model (line 16)
+- Computes custom cluster-robust standard errors by state (lines 19-45)
+- Extracts coefficient and constructs 95% CI (lines 49-62)
+- Writes output to CSV (lines 64-72)
+- Prints results (lines 74-76)
+
+**Specification count:**
+
+The **only** model-fitting call is on line 16:
+```r
+model <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)
+```
+
+This produces a single DiD (difference-in-differences) specification with:
+- Treatment: `dem_governor` (binary indicator)
+- Outcome: `unemployment`
+- Fixed effects: state and year
+- Clustered standard errors by state
+
+The `cluster_vcov_cr1()` function (lines 19-43) is a helper that computes the variance-covariance matrix for the already-fitted model. It is not a separate specification—it is purely infrastructure to extract standard errors from the single `lm()` call.
+
+The coefficient extraction (lines 49-62) and CI construction are post-estimation operations displaying results from the one fitted model.
+
+**1**

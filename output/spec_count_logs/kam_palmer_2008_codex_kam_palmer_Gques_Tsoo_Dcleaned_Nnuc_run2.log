@@ -1,0 +1,32 @@
+Let me step through this script systematically to count the distinct specifications.
+
+**Analysis:**
+
+The script performs causal inference analysis with three estimation methods:
+
+1. **OLS with full covariates** (lines 76-79):
+   - `lm(form_full, data = d)` → produces one specification
+   - This is a single model-fitting call that produces a reported treatment effect
+
+2. **IPW (Inverse Probability Weighting)** (lines 81-88):
+   - `glm(ps_form, data = d, family = binomial())` → propensity score model (nuisance/component)
+   - `lm(as.formula(paste(outcome, "~", treat)), data = d, weights = w)` → final outcome model
+   - This is a multi-step pipeline (propensity model + weighted regression) that produces one final ATE
+   - Counts as 1 specification (the propensity model is a means to the weighted estimate)
+
+3. **AIPW (Augmented IPW / Doubly Robust)** (lines 90-109):
+   - `lm(form_full, data = d)` → outcome prediction model (nuisance/component)
+   - Manual calculation of AIPW scores and final ATE (lines 102-104)
+   - This is a complete multi-step pipeline that produces one final treatment effect estimate
+   - Counts as 1 specification
+
+The remaining code (lines 111-147) involves:
+- Creating a results data frame (summarizing already-estimated results)
+- Selecting the best estimate based on significance
+- Writing output to a file
+
+These are not new specifications—they're post-processing of already-computed estimates.
+
+**Total count: 3 specifications**
+
+3

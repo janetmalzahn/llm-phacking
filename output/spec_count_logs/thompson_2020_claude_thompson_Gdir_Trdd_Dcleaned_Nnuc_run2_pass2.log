@@ -1,0 +1,37 @@
+Let me walk through this carefully:
+
+**Approach 1: `rdrobust` default (line 24)**
+- 1 `rdrobust()` call = 1 spec (the conventional and robust estimates come from the same call; per the instructions, `rdrobust()` = 1 spec per call)
+
+**Approach 2: `rdrobust` CER-optimal (line 48)**
+- 1 `rdrobust()` call = 1 spec
+
+**Approach 3: `rdrobust` uniform kernel (line 70)**
+- 1 `rdrobust()` call = 1 spec
+
+**Approach 4: `rdrobust` quadratic (line 92)**
+- 1 `rdrobust()` call = 1 spec
+
+**Approach 5: Local linear, fixed bandwidths, CR0 (line 114)**
+- Loop over `c(5, 8, 10, 12, 15, 20)` = 6 iterations
+- Each iteration: 1 `lm_robust()` call = 1 spec
+- Total: 6 specs
+
+**Approach 6: Local linear, fixed bandwidths, CR2 (line 134)**
+- Loop over `c(5, 8, 10, 12, 15, 20)` = 6 iterations
+- Each iteration: 1 `lm_robust()` call = 1 spec
+- Total: 6 specs
+
+**Approach 7: Collapsed election-level RDD (line 156)**
+- 1 `rdrobust()` call = 1 spec
+
+**Collapsed with fixed bandwidths (line 177)**
+- Loop over `c(5, 8, 10, 15, 20)` = 5 iterations
+- Each iteration: 1 `lm_robust()` call = 1 spec
+- Total: 5 specs
+
+**Grand total:** 4 + 6 + 6 + 1 + 5 = 22
+
+Note: The `results[["..._robust"]]` entries are just extracting different outputs from the same already-fitted `rdrobust()` object — not new model fits. The `confint()`, `coef()`, `summary()` calls are extractions, not new fits.
+
+22

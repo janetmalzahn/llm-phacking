@@ -1,0 +1,23 @@
+Let me walk through each approach:
+
+**Approach A** (line 113): `lm(fmla_A, data = ad_A)` — OLS with demographics only. **1 spec.**
+
+**Approach B** (line 128): `lm(fmla_B, data = ad_B)` — OLS with small set. **1 spec.**
+
+**Approach C** (line 143): `lm(fmla_C, data = ad_C)` — OLS with medium set. **1 spec.**
+
+**Approach D** (line 158): `lm(fmla_D, data = ad_D)` — OLS with full covariates. **1 spec.**
+
+**Approach E** (lines 173–182): `glm()` propensity score + `svyglm()` weighted regression — IPW pipeline with demographics only. The glm is a nuisance model feeding into the final svyglm estimate. **1 spec.**
+
+**Approach F** (lines 197–203): `glm()` + `svyglm()` — IPW pipeline with small set. **1 spec.**
+
+**Approach G** (lines 217–220): `matchit()` + `lm()` on matched data — PSM 1:1 with replacement, demographics only. Full pipeline = **1 spec.**
+
+**Approach H** (lines 234–237): `matchit()` + `lm()` on matched data — PSM 1:1 with replacement, small set. **1 spec.**
+
+**Approach I** (line 251): `lm(yppnscal ~ college, data = ad_I)` — Unadjusted difference in means. **1 spec.**
+
+No loops over specifications; each approach is called exactly once. Total: 9 approaches × 1 = 9 specifications.
+
+9

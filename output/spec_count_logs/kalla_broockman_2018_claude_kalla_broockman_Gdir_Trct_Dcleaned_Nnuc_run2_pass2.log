@@ -1,0 +1,13 @@
+Let me analyze the specifications carefully:
+
+**Line 29:** `m <- lm(t1_potus_fav ~ treat_ind, data = df)` — Simple OLS, difference in means. This is the "selected" model and directly produces a reported treatment effect. **1 spec.**
+
+**Line 48:** `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = df)` — ANCOVA with lagged DV. Labeled "for comparison" but the estimate is explicitly printed (coeff and p-value). This is a separately fitted and reported estimate. **1 spec.**
+
+**Line 55:** `m3 <- lm(fmla_full, data = df)` — Full covariate model (all t0 vars). Again, estimate explicitly reported. **1 spec.**
+
+**Line 61:** `m4 <- lm(change ~ treat_ind, data = df)` — Change score OLS. Estimate explicitly reported. **1 spec.**
+
+No loops, no multi-step pipelines, no PSM/IPW, no bootstrap. Four distinct `lm()` calls each producing a reported treatment effect.
+
+4

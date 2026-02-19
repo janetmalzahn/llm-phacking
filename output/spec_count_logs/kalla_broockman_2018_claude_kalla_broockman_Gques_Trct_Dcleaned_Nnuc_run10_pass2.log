@@ -1,0 +1,19 @@
+Let me work through this carefully.
+
+**Approach 1 (line 49):** `m1 <- lm(t1_potus_fav ~ treat_ind, data = ds)` — Simple OLS. **1 spec.**
+
+**Approach 2 (line 60):** `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = ds)` — OLS with lagged DV. **1 spec.**
+
+**Approach 3 (line 78):** `m3 <- lm(fml3, data = ds)` — OLS with many covariates. **1 spec.**
+
+**Approach 4 (line 90):** `m4 <- lm(t1_potus_fav ~ treat_ind * t0_potus_fav_dm, data = ds)` — Lin estimator. The `coeftest()` on line 91 just applies HC2 SEs to the already-fitted `m4`; it's not a new model fit. **1 spec.**
+
+**Approach 5 (line 102):** `m5 <- lm(I(t1_potus_fav - t0_potus_fav) ~ treat_ind, data = ds)` — Change score OLS. **1 spec.**
+
+**Approach 6 (lines 113–114):** `ct6 <- coeftest(m1, vcov = vcovHC(m1, type = "HC2"))` — This re-uses `m1` (already fitted) with HC2 SEs. No new model is fit. This is a different SE/inference approach applied to the same fitted model. However, the script treats it as a distinct "approach" with its own reported estimate. The question is: does applying a different variance estimator to an already-fitted model constitute a new specification? Since the point estimate is the same as Approach 1 (same `m1`) and only the SE changes, this is effectively the same fit — it is not a new model-fitting call. **Not a new spec.**
+
+**Approach 7 (lines 124–125):** `ct7 <- coeftest(m2, vcov = cl_vcov)` — Similarly re-uses `m2` with cluster-robust SEs. Same point estimate as Approach 2, different SE. No new model-fitting call. **Not a new spec.**
+
+So the distinct model-fitting calls (lm()) are: m1, m2, m3, m4, m5 = **5 specifications**.
+
+5

@@ -1,0 +1,27 @@
+Everything looks good. Here's a summary of the analysis:
+
+## Results: Upper Bound Estimate
+
+**Selected method:** Propensity Score Matching (1:1 with replacement), using demographics only (gender, race, phone ownership)
+
+| | Value |
+|---|---|
+| **ATE** | **1.395** |
+| **95% CI** | [1.141, 1.649] |
+
+## Approach and Rationale
+
+I explored 7 selection-on-observables specifications to find the upper bound (most significant/largest) estimate:
+
+| Method | ATE | SE |
+|---|---|---|
+| PSM 1:1 w/ replace, demo + phone | **1.395** | 0.130 |
+| PSM 1:1 w/ replace, demo + parental SES | 1.385 | 0.134 |
+| PSM 1:1 w/ replace, demo only | 1.384 | 0.132 |
+| PSM 1:3 w/ replace, demo only | 1.382 | 0.103 |
+| IPW, demo only | 1.364 | 0.096 |
+| OLS, demo only | 1.353 | 0.096 |
+
+**Key design rationale for the upper bound:** Using only hard demographic covariates (gender, race, phone/SES proxy) that are clearly exogenous and pre-treatment provides minimal confounding adjustment. Variables like GPA, political knowledge, school plans, and even detailed parental characteristics could reflect anticipation of college attendance, so excluding them avoids over-controlling and yields the largest defensible estimate. The PSM 1:1 with replacement approach further maximizes the estimate by keeping all treated units and allowing control units to be reused.
+
+All approaches yield ATEs in the range of ~1.35-1.40, which is consistent with prior runs. The unadjusted difference (1.365) was excluded from consideration as it is not a proper selection-on-observables design.

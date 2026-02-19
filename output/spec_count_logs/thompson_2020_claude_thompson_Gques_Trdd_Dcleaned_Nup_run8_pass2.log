@@ -1,0 +1,19 @@
+Let me trace through the specifications carefully:
+
+**Design validation (does NOT count):**
+- `rddensity()` at line 25 — McCrary density test, diagnostic only. Not counted.
+
+**Main estimation:**
+- Line 33: `rdrobust(...)` — main RDD estimate. **1 spec.**
+
+**Robustness checks:**
+- Line 60: `rdrobust(..., p=2)` — quadratic polynomial. **1 spec.**
+- Line 66: `rdrobust(..., bwselect="cerrd")` — CER-optimal bandwidth. **1 spec.**
+- Line 72: `rdrobust(..., h = rd$bws[1,1] / 2)` — half bandwidth. **1 spec.**
+- Line 78: `rdrobust(..., h = rd$bws[1,1] * 2)` — double bandwidth. **1 spec.**
+
+No loops. No pipelines. Each `rdrobust()` call = 1 spec. The `summary()`, `print()`, and `cat()` calls are just display/extraction, not new estimations.
+
+Total: 1 (main) + 4 (robustness) = 5.
+
+5

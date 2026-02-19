@@ -1,0 +1,13 @@
+**Step-by-step analysis:**
+
+1. **Spec 1 (line 95):** `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` — Two-way FE model. This is 1 specification.
+
+2. **Spec 2 (line 100):** `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + factor(state_encode):year_c, data = df)` — Two-way FE + state-specific linear trends. This is 1 specification.
+
+3. **Spec 3 (line 109):** `lm(unemp_diff ~ dem_diff + factor(year), data = df_diff)` — First-difference with year FE. The `ave(...diff...)` calls on lines 105-106 are data manipulation steps (computing first differences), not model fits. This is 1 specification.
+
+The script explicitly labels these as "Spec 1", "Spec 2", "Spec 3" (comments on lines 94, 98, 103). After fitting all three, it selects the most statistically significant one as the final reported estimate — but all three are distinct estimation pipelines that produce distinct point estimates.
+
+No loops, no bootstrapping, no helper function calls. The `cluster_vcov` and `extract_result` functions are helpers for SE computation/extraction (not separate model-fitting calls).
+
+3

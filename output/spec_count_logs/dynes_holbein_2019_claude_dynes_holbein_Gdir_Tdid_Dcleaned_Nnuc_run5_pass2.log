@@ -1,0 +1,21 @@
+Let me trace through the specifications carefully:
+
+**Spec 1:** `feols()` at line 32 — TWFE with IID SE → 1 spec
+**Spec 2:** `feols()` at line 47 — TWFE with hetero SE → 1 spec
+**Spec 3:** `feols()` at line 62 — TWFE with state-clustered SE → 1 spec
+**Spec 4:** `feols()` at line 77 — TWFE with two-way clustered SE → 1 spec
+**Spec 5:** `feols()` at line 96 — TWFE with IID SE (90% CI). This is the same model as spec 1 re-fitted. The only difference is the confidence interval level used for extraction, not the model itself. However, the script treats it as a separate `feols()` call and reports it separately in `results[[5]]`. Counting it as a distinct spec since it's a separate call that produces a separate reported result.
+**Spec 6:** `feols()` at line 113 — TWFE with HC3 SE → 1 spec
+**Spec 7:** `feols()` at line 128 — TWFE with year-clustered SE → 1 spec
+**Spec 8:** `feols()` at line 158 (conditional on `nrow(df_balanced) > 100`) — TWFE on balanced years subset → 1 spec
+**Spec 9:** `feols()` at line 177 (conditional on `nrow(df_post1990) > 100`) — TWFE post-1990 → 1 spec
+**Spec 10:** `feols()` at line 194 (conditional on `nrow(df_pre2000) > 100`) — TWFE pre-2000 → 1 spec
+**Spec 11:** `feols()` at line 214 — State FE only with IID SE → 1 spec
+
+The remaining code (lines 232–298) selects among existing results and writes to CSV — no new estimation calls.
+
+Note: Models 5 and 1 fit identical formulas (same vcov="iid"), with model 5 only extracting a 90% CI for reporting. This is a re-run of an identical model for display purposes. However, since it's a separate `feols()` call stored as `results[[5]]` with a distinct reported estimate, I count it as a separate specification.
+
+Total: 11 distinct `feols()` calls, each producing a separate reported treatment effect.
+
+11

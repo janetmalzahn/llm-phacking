@@ -1,0 +1,15 @@
+Let me trace through the logic carefully:
+
+**Model definitions (lines 36-45):**
+- `m1_unadjusted`: `t1_potus_fav ~ treat_ind` — always defined
+- `m2_ancova`: `t1_potus_fav ~ treat_ind + t0_potus_fav` — defined conditionally if `t0_potus_fav` exists in data
+- `m3_all_t0`: `t1_potus_fav ~ treat_ind + [all t0 covariates]` — defined conditionally if any valid t0 covariates exist
+
+**Fitting (line 57):**
+`results <- lapply(models, fit_model, data = analysis)` — this calls `fit_model()` once per element in `models`. Inside `fit_model()`, there is one `lm()` call.
+
+The Kalla & Broockman 2018 dataset (NC Canvass 2016) almost certainly has `t0_potus_fav` and multiple t0 covariates, so all three models are likely instantiated. That gives 3 `lm()` calls = **3 specifications**.
+
+The best-selection logic (lines 60-68) just picks among the already-fitted results — no new models are fit there.
+
+3

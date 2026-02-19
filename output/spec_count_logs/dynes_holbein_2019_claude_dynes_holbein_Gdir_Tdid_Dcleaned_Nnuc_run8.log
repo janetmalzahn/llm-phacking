@@ -1,0 +1,39 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+The script fits 12 distinct models, each using `feols()` at the top level:
+
+1. **m1** (line 27-28): `feols(unemployment ~ dem_governor | state_encode + year)` with state-clustered SEs — **1 spec**
+
+2. **m2** (line 43-44): `feols(unemployment ~ dem_governor | state_encode + year)` with IID SEs — **1 spec**
+
+3. **m3** (line 59-60): `feols(unemployment ~ dem_governor | state_encode + year)` with heteroskedasticity-robust SEs — **1 spec**
+
+4. **m4** (line 75-76): `feols(unemployment ~ dem_governor | state_encode + year)` with year-clustered SEs — **1 spec**
+
+5. **m5** (line 98-99): `feols(unemployment ~ dem_governor_lag1 | state_encode + year)` with IID SEs (lagged treatment) — **1 spec**
+
+6. **m6** (line 114-115): `feols(unemployment ~ dem_governor | state_encode)` with IID SEs (state FE only) — **1 spec**
+
+7. **m7** (line 132-133): `feols(unemployment ~ dem_governor | state_encode + year)` with IID SEs (excluding recession years) — **1 spec**
+
+8. **m8** (line 149-150): `feols(unemployment ~ dem_governor | state_encode + year)` with IID SEs (post-1990 subset) — **1 spec**
+
+9. **m9** (line 172-173): `feols(unemployment ~ dem_governor_lag2 | state_encode + year)` with IID SEs (2-year lagged treatment) — **1 spec**
+
+10. **m10** (line 198-199): `feols(d_unemployment ~ d_dem_governor | year)` with IID SEs (first differences) — **1 spec**
+
+11. **m11** (line 217-218): `feols(unemployment ~ dem_governor | state_encode + year)` with IID SEs (trimmed data) — **1 spec**
+
+12. **m12** (line 234-235): `feols(unemployment ~ dem_governor | state_encode + year)` with IID SEs (pre-1990 subset) — **1 spec**
+
+All subsequent code (lines 249-318) performs:
+- Summary extraction and display (`summary()`, `coef()`, `se()`, `confint()`)
+- Data frame construction for results
+- Selection of the upper bound estimate
+- Writing results to CSV
+
+None of these count as specifications—they are post-estimation summarization and output operations on models already estimated.
+
+**Total: 12**

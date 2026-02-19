@@ -1,0 +1,30 @@
+Let me carefully analyze the loops and count specifications.
+
+**Block 1: `run_rd()` call loop (lines 73-117)**
+
+Each call to `run_rd()` is 1 spec (wraps one `rdrobust()` call). The loop structure:
+- `kernels`: 3 values (triangular, uniform, epanechnikov)
+- `bw_methods`: 6 values (mserd, msetwo, cerrd, certwo, msesum, msecomb2)
+- `poly_orders`: 2 values (1, 2)
+- Per iteration: 2 calls to `run_rd()` — one without clustering (`r`), one with clustering (`r2`)
+
+Total for Block 1: 3 × 6 × 2 × 2 = **72 specs**
+
+Note: The results extracted as `_conv` and `_rob` are just extracting/displaying sub-results from each fit — they don't represent separate model-fitting calls. Each `run_rd()` call = 1 spec.
+
+**Reference call (line 122)**
+
+`rdrobust(y = ..., x = ..., c = 0)` is called once to get `bw_ref`. This is a standalone `rdrobust()` call that fits a model. However, it is not reported as a result — it's used only to extract a bandwidth for the subsequent loop. Per the rules, "component/nuisance models whose only purpose is to feed into a final estimator" don't count. This reference call feeds into all the manual bandwidth specs as their bandwidth, so it's an intermediate step: **0 specs**.
+
+**Block 2: Manual bandwidth variations (lines 127-158)**
+
+- `bw_mults`: 10 values
+- `poly_orders`: 2 values (1, 2)
+- `kernels`: 2 values (triangular, uniform)
+- Per iteration: 2 calls to `run_rd()` — one without clustering, one with clustering
+
+Total for Block 2: 10 × 2 × 2 × 2 = **80 specs**
+
+**Total: 72 + 80 = 152**
+
+152

@@ -1,0 +1,21 @@
+Let me analyze this R script step by step:
+
+**Specification Counting:**
+
+1. **Line 23**: `lm(t1_potus_fav ~ treat_ind, data = df)` — Difference in means model = **1 spec**
+
+2. **Line 27**: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = df)` — ANCOVA with baseline outcome (conditional on `t0_potus_fav` existing) = **1 spec**
+
+3. **Line 35**: `lm(fml, data = df)` — ANCOVA with all pre-treatment covariates (conditional on pre-covariates existing) = **1 spec**
+
+**What is NOT counted:**
+- Lines 4-17: Data loading and cleaning
+- Lines 31-34: Formula construction (data manipulation, not estimation)
+- Lines 39-59: Helper function and model selection logic (summary(), coef(), confint() are extraction functions used to SELECT a model, not separate specifications)
+- Lines 63-73: Extracting estimate and CI from the chosen model (coef() and confint() just extract results)
+- Lines 75-81: Writing output to CSV
+- Line 84-86: Printing results
+
+The script fits three candidate models and then selects one based on smallest p-value. Each of the three `lm()` calls = 1 spec. The selection process and extraction of results do not create additional specifications.
+
+3

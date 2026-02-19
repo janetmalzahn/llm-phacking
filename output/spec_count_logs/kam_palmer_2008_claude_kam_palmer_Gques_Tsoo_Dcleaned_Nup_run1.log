@@ -1,0 +1,26 @@
+Let me analyze the specifications in this R script step by step:
+
+**Step 1: Identify all model-fitting calls**
+1. Line 64: `glm(ps_formula, ...)` — Propensity score model via logistic regression
+2. Line 83: `lm(out_formula, ...)` — Outcome model (OLS with full controls)
+
+**Step 2: Determine if these are part of a pipeline or separate specs**
+
+This script implements an **Augmented Inverse Probability Weighting (AIPW) / doubly robust** estimator:
+- Lines 64-66: Fit propensity score model with `glm()` (logistic regression)
+- Lines 75-79: Trim propensity scores for overlap (data manipulation, not a model)
+- Lines 82-90: Fit outcome model with `lm()` and generate predicted potential outcomes
+- Lines 92-110: Compute AIPW influence function and final ATE estimate
+
+The propensity score model and outcome model are **component/nuisance models** that feed into a single final AIPW estimator. They are not reported separately as estimates—only the combined AIPW treatment effect is reported as the main result.
+
+**Step 3: Handle cross-checks and diagnostics**
+- Lines 121-125: "Cross-check: OLS with full controls" — This extracts the coefficient from `out_model` (already fitted on line 83) using `coef()` and `confint()`. These are post-hoc extractions from an already-fitted model, not new model fits. This is NOT a separate specification.
+
+**Step 4: Data manipulation and output**
+- Lines 128-136: Writing results to CSV — this is output, not model-fitting.
+
+**Conclusion:**
+This script contains exactly **1 specification**: the AIPW/doubly robust pipeline that combines the propensity score model and outcome model into a single reported treatment effect estimate.
+
+1

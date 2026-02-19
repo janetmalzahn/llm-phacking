@@ -1,0 +1,30 @@
+**Analysis:**
+
+Let me trace through the script step by step to identify specifications:
+
+**Lines 1-34:** Data loading and cleaning
+- These are data manipulation steps, not estimation
+
+**Lines 36-42:** Propensity score model
+- `glm(ps_formula, ...)` at line 38 fits the propensity score
+- This is a *component model* whose sole purpose is to produce propensity scores for the final AIPW estimator
+- Not counted as a separate specification
+
+**Lines 45-46:** Outcome model
+- `lm(out_formula, ...)` at line 46 fits the outcome model
+- This is also a *component model* that feeds into the AIPW estimator
+- Not counted as a separate specification
+
+**Lines 48-68:** AIPW / doubly robust estimator construction
+- Lines 49-55: Predictions under treatment and control (using the outcome model)
+- Lines 58-62: Influence function computation and final ATE calculation
+- This entire pipeline (propensity model + outcome model + doubly robust combination) = **1 specification**
+- The final estimate `ate` is the reported treatment effect
+
+**Lines 70-82:** Reporting and output
+- `cat()` and `write.table()` are not estimation steps
+- Not counted
+
+**Total count: 1 specification** (the complete AIPW/doubly robust pipeline)
+
+1

@@ -1,0 +1,29 @@
+Let me analyze this R script step by step to count the statistical specifications.
+
+**Script Structure Analysis:**
+
+The script runs 9 different estimation approaches (A through I), each producing a final treatment effect estimate:
+
+1. **Approach A (lines 109-122):** `lm()` with demographics only → 1 spec
+2. **Approach B (lines 124-137):** `lm()` with small set → 1 spec
+3. **Approach C (lines 139-152):** `lm()` with medium set → 1 spec
+4. **Approach D (lines 154-167):** `lm()` with full covariates → 1 spec
+5. **Approach E (lines 169-191):** IPW pipeline (glm for propensity scores + svyglm for outcome) → 1 spec (propensity model is a component feeding into final svyglm estimate)
+6. **Approach F (lines 193-212):** IPW pipeline (glm for propensity scores + svyglm for outcome) → 1 spec
+7. **Approach G (lines 214-229):** PSM pipeline (matchit + lm on matched data) → 1 spec (matchit is the matching mechanism feeding into the final lm estimate)
+8. **Approach H (lines 231-246):** PSM pipeline (matchit + lm on matched data) → 1 spec
+9. **Approach I (lines 248-260):** `lm()` unadjusted → 1 spec
+
+**Key Observations:**
+- Lines 113, 128, 143, 158: Four `lm()` calls (Approaches A-D) = 4 specs
+- Lines 173 + 182: `glm()` for propensity + `svyglm()` for outcome = 1 spec
+- Lines 197 + 203: `glm()` for propensity + `svyglm()` for outcome = 1 spec
+- Lines 217-220: `matchit()` + `lm()` = 1 spec
+- Lines 234-237: `matchit()` + `lm()` = 1 spec
+- Line 251: `lm()` unadjusted = 1 spec
+- Lines 114-117, 129-132, 144-147, 159-162, 183-186, 204-207, 221-224, 238-241, 252-255: These are summary/confint calls extracting results, not new specifications
+
+**Total count:**
+4 (OLS approaches) + 1 (IPW demographics) + 1 (IPW small) + 1 (PSM demographics) + 1 (PSM small) + 1 (Unadjusted) = 9
+
+9

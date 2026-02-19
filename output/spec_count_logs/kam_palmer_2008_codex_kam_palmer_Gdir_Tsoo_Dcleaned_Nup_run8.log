@@ -1,0 +1,41 @@
+Let me analyze this R script step by step to identify all distinct statistical specifications.
+
+**Step-by-step breakdown:**
+
+1. **Lines 1-87**: Data loading, cleaning, and formula construction — no statistical estimation here. This is all data preparation.
+
+2. **Lines 88-112**: Definition of a helper function `compute_aipw()` that contains:
+   - `glm(form_ps, ...)` for propensity score estimation (line 90)
+   - `lm.fit()` calls for outcome models (lines 99-100)
+   - Combined into one final AIPW estimand via the doubly-robust formula (line 110)
+   
+   This is the **function definition**, not a specification call yet.
+
+3. **Line 115**: `ate_hat <- compute_aipw(raw)`
+   - This is the **first call** to the AIPW helper function, which internally runs:
+     - Propensity score model
+     - Two outcome models
+     - Combines into one final ATE estimate
+   - This counts as **1 specification** (one complete doubly-robust pipeline).
+
+4. **Lines 117-125**: Bootstrap loop
+   ```r
+   for (b in 1:B) {
+     idx <- sample.int(n, size = n, replace = TRUE)
+     d_b <- raw[idx, , drop = FALSE]
+     ate_boot[b] <- compute_aipw(d_b)
+   }
+   ```
+   - This is a **bootstrap resampling loop** (200 iterations)
+   - Each iteration calls `compute_aipw()` on a resampled dataset
+   - Bootstrap loops for **inference on an already-defined specification** = 1 spec, not 200
+   - The bootstrap is computing confidence intervals for the estimate from line 115, not a new specification
+
+5. **Lines 127-143**: Output formatting and file writing — not statistical estimation.
+
+**Total count:**
+- The script defines one complete estimation pipeline: AIPW (doubly robust estimator)
+- It is called once on the original data (line 115) to produce the main estimate
+- It is called 200 times inside a bootstrap loop for confidence intervals, but this is resampling for inference on the same specification, not a new specification
+
+**1**

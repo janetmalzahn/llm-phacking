@@ -1,0 +1,52 @@
+Now let me carefully count the distinct specifications in this script:
+
+**Core DiD Approaches (Full Sample) - Lines 41-107:**
+1. TWFE with state-clustered SEs (line 41)
+2. TWFE with IID SEs (line 55)
+3. Year FE only with IID SEs (line 70)
+4. State FE only with IID SEs (line 84)
+5. Pooled OLS with IID SEs (line 98)
+
+**First Differences Approaches - Lines 120-141:**
+6. First-differences with year FE (line 120)
+7. First-differences pooled (line 132)
+
+**Random Effects Model - Line 147:**
+8. Random effects model (line 147)
+
+**Systematic Time Period Search - Lines 170-227:**
+This is a nested loop (i in 1 to n_years-7, j in i+7 to n_years) with 2 specifications per iteration (year FE only + pooled OLS). However, only **1 result is stored** (`best_period_result`) - the iteration that produces the maximum coefficient. The loop explores multiple time periods but only the best specification is retained. This counts as **1 specification**.
+
+**Early Period (1975-1990) - Lines 242-252:**
+9. Year FE only (1975-1990) (line 243)
+
+**Early Period 2 (1975-1985) - Lines 256-269:**
+10. Year FE only (1975-1985) (line 259)
+
+**Recession Period (1980-1992) - Lines 272-285:**
+11. Year FE only (1980-1992) (line 275)
+
+**Transitions - Lines 290-309:**
+12. Year FE on transition years only (line 299)
+
+**Within-Decade Analysis:**
+13. 1980s decade (line 317)
+14. 1990s decade (line 332)
+
+**Lagged Treatment - Lines 352-361:**
+15. Lagged treatment (1yr) with year FE (line 352)
+
+**Summary:**
+- Core full-sample DiDs: 5 specs
+- First differences: 2 specs
+- Random effects: 1 spec
+- Best time period search: 1 spec (not N specs because only 1 result is stored)
+- Early period (1975-1990): 1 spec
+- Early period (1975-1985): 1 spec
+- Recession period (1980-1992): 1 spec
+- Transitions: 1 spec
+- 1980s decade: 1 spec
+- 1990s decade: 1 spec
+- Lagged treatment: 1 spec
+
+15

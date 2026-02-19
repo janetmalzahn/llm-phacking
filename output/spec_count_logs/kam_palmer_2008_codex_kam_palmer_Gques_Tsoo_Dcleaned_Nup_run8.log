@@ -1,0 +1,26 @@
+**Analysis:**
+
+Let me trace through the statistical specifications in this script:
+
+1. **Lines 59-60**: Propensity score model via `glm(ps_formula, ...)` 
+   - This fits the propensity score, which is a *component* model in the AIPW pipeline, not a reported estimate itself
+
+2. **Lines 77-78**: Two outcome models via `lm.fit(X1, Y1)` and `lm.fit(X0, Y0)`
+   - These are outcome *component* models that feed into the final AIPW estimate
+
+3. **Line 89**: AIPW / doubly robust ATE estimator
+   - This is the **final estimation** that combines the propensity model (line 59) and outcome models (lines 77-78) into one reported treatment effect
+   - This completes one end-to-end AIPW pipeline: propensity model + outcome models + combining step = **1 specification**
+
+4. **Lines 91-97**: Standard error and confidence interval calculations
+   - These compute inference from the already-fitted model; they do not constitute new specifications
+
+5. **Lines 100-114**: Output writing
+   - Data manipulation and file I/O; not a specification
+
+**Summary:**
+- The propensity score (line 59) and outcome models (lines 77-78) are *components* feeding into one final AIPW estimate
+- Per the specification rule: "A multi-step estimation pipeline that combines component models into one final estimate counts as 1 spec total"
+- The script performs **one complete AIPW/doubly robust estimation pipeline** that produces a single reported ATE
+
+1

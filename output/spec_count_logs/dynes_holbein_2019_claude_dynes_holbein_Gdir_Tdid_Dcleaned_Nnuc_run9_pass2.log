@@ -1,0 +1,25 @@
+Let me walk through the script carefully.
+
+**Models fitted (each `feols()` call = 1 spec):**
+
+- **m1**: `feols()` TWFE, state-clustered SEs → 1 spec
+- **m2**: `feols()` TWFE, IID SEs → 1 spec
+- **m3**: `feols()` TWFE, heteroskedastic-robust SEs → 1 spec
+- **m4**: `feols()` TWFE, year-clustered SEs → 1 spec
+- **m5**: `feols()` TWFE with 1-year lagged treatment, IID SEs → 1 spec
+- **m6**: `feols()` state FE only, IID SEs → 1 spec
+- **m7**: `feols()` TWFE excluding recession years, IID SEs → 1 spec
+- **m8**: `feols()` TWFE post-2000 (inside conditional, but it's a single call, not a loop) → 1 spec
+- **m9**: `feols()` TWFE with 2-year lagged treatment, IID SEs → 1 spec
+- **m10**: `feols()` first differences, IID SEs → 1 spec
+- **m11**: `feols()` TWFE trimmed extremes (1–99 percentile), IID SEs → 1 spec
+- **m12**: `feols()` TWFE pre-1990 (inside conditional) → 1 spec
+- **m13**: `feols()` TWFE cumulative treatment, IID SEs → 1 spec
+- **m14**: `feols()` TWFE post-1990, IID SEs → 1 spec
+- **m15**: `feols()` TWFE excluding high-variance states, IID SEs → 1 spec
+
+No loops over models; each is a distinct direct call. The post-model summary/selection code (lines 332–404) just extracts from already-fitted models — no new estimation. No bootstrap or permutation loops.
+
+Total: 15 distinct specifications.
+
+15

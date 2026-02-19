@@ -1,0 +1,16 @@
+Let me analyze the specifications carefully:
+
+**Step-by-step analysis:**
+
+**Spec 1: Cross-Fitted AIPW (Doubly Robust) — lines 65–138**
+- The `for (k in 1:K)` loop (K=5) fits nuisance models (`cv.glmnet` for propensity scores, `cv.glmnet` for outcome models) across 5 folds. These are **intermediate/nuisance models** — they are not themselves reported as treatment effects.
+- The loop feeds cross-fitted predictions (`ps_hat`, `mu1_hat`, `mu0_hat`) into the AIPW estimator (lines 120–128), which produces a single ATE via the influence function formula — no model-fitting call here, just arithmetic.
+- This entire pipeline (cross-fitting loop + AIPW formula) = **1 spec** (the propensity and outcome models are component nuisance models feeding one final estimate).
+
+**Spec 2: OLS with full controls — line 166**
+- `lm(ols_formula, data = df)` — this is a direct model-fitting call that produces a reported treatment effect coefficient (the OLS estimate for `college`). The `coeftest()` on line 169 is just extracting/displaying results with robust SEs, not a new model.
+- This = **1 spec**.
+
+**Total: 2 specifications.**
+
+2

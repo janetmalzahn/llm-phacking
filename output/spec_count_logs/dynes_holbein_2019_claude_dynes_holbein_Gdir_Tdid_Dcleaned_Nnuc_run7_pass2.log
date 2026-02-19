@@ -1,0 +1,25 @@
+Let me trace through the specifications carefully:
+
+**Approach 1 (line 34):** `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode)` — 1 spec
+
+**Approach 2 (line 48):** `feols(unemployment ~ dem_governor | state_encode + year, vcov = "hetero")` — 1 spec
+
+**Approach 3 (line 62):** `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` — 1 spec
+
+**Approach 4 (line 83):** `feols(unemployment ~ dem_governor_lag1 | state_encode + year, cluster = ~state_encode)` on lagged data — the lag construction is data manipulation, not an estimator. This is 1 spec.
+
+**Approach 5 (line 103):** `feols(unemployment_diff ~ dem_governor_diff | year, cluster = ~state_encode)` — first-differenced model, 1 spec.
+
+**Approach 6 (line 121):** `feols(unemployment ~ dem_governor_lag2 | state_encode + year, cluster = ~state_encode)` — 1 spec.
+
+**Approach 7 (line 135):** `feols(unemployment ~ dem_governor | year, cluster = ~state_encode)` — pooled OLS with year FE only, 1 spec.
+
+**Approach 8 (line 149):** `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode + year)` — two-way clustered SE, 1 spec.
+
+**The loop (lines 177–183):** This is a summary/display loop — it computes t-stats and CI widths from already-fitted models to print a table. No new model fitting. Not a specification.
+
+**The selection logic (lines 191–215):** Computes t-statistics from already-fitted models to pick the most significant one. No new model fitting. Not a specification.
+
+Total: 8 distinct `feols()` calls, each producing one reported treatment effect.
+
+8

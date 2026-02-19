@@ -1,0 +1,34 @@
+Let me analyze this R script step by step to count distinct statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Lines 4-25**: Data loading and cleaning
+   - `read.delim()` — data import (not a specification)
+   - `grep()`, subsetting, `complete.cases()` — data manipulation (not specifications)
+
+2. **Lines 31-35**: Formula construction
+   - String/formula manipulation (not a specification)
+
+3. **Lines 37-38**: Model fitting
+   - `lm(form, data = model_df)` — **SPECIFICATION #1: OLS regression with full covariates and cluster-robust inference**
+
+4. **Lines 40-69**: `cluster_vcov()` function definition
+   - This is a helper function that computes cluster-robust variance-covariance matrix
+   - The function definition itself is not a specification (not a call)
+
+5. **Line 71**: Calling the helper function
+   - `cluster_vcov(fit, model_df$hh_id)` — this computes the variance estimator for the model already fit in #1
+   - This is part of the same specification pipeline, not a separate one
+
+6. **Lines 73-85**: Extracting coefficients, standard errors, and constructing confidence intervals
+   - `coef()`, `sqrt()`, `qt()` — these are extraction and inference calculations on the already-fitted model
+   - Not separate specifications
+
+7. **Lines 88-102**: Output and results writing
+   - `cat()`, `write.csv()`, `write.table()` — output/reporting (not specifications)
+
+**Conclusion:**
+
+This script contains **one complete statistical specification**: An OLS regression (line 38) with baseline covariates, cluster-robust standard errors (lines 71-85), producing a single treatment effect estimate for the treatment indicator.
+
+1

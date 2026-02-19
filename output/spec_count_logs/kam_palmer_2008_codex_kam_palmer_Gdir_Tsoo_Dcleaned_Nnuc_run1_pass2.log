@@ -1,0 +1,17 @@
+Here's my step-by-step analysis:
+
+**Spec 1: OLS with covariates (line 94)**
+`lm(y ~ t + . , data = ols_df)` — direct model fitting producing a treatment effect estimate. = 1 spec
+
+**Spec 2: Unadjusted difference in means (lines 100-107)**
+A direct computation of the mean difference between treated and control groups — this is a complete estimation pipeline producing a reported point estimate. = 1 spec
+
+**Spec 3: IPW (lines 110-135)**
+`glm()` for propensity scores + weighted mean difference (lines 116-117). The `glm()` is a nuisance/component model feeding into the final IPW estimator. The bootstrap loop (lines 123-133) is resampling the same IPW pipeline for inference only — not a new specification. = 1 spec
+
+**Spec 4: AIPW / doubly robust (lines 139-152)**
+Two outcome models (`lm()` on treated, `lm()` on control at lines 139-140) + propensity score from Spec 3 + combining step (line 145-146). All intermediate models feed into one final AIPW estimate. = 1 spec
+
+All four are collected into `results` and one is selected (lines 155-165), but the selection step doesn't create new specifications — all four estimates were already computed.
+
+4

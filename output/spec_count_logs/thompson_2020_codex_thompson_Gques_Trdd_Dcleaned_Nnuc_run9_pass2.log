@@ -1,0 +1,17 @@
+Let me think through this carefully.
+
+**Loop structure:**
+- Outer loop: `bandwidths <- c(0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50)` → 8 values
+- Inner loop: `polys <- c(1, 2)` → 2 values
+- Total iterations: 8 × 2 = 16
+
+**Each iteration:**
+- One call to `rdrobust()` (with a `tryCatch` guard) — this is a specification-search loop, trying different bandwidths and polynomial orders. Each combination is a distinct specification.
+- There's a `next` skip condition if fewer than 25 observations fall within bandwidth, but we count the intended iterations as specs (the script is designed to explore all combinations).
+
+**Nature of loop:**
+This is clearly a specification-search loop — varying `h` (bandwidth) and `p` (polynomial order) to find the "most significant positive estimate." Each combination is a distinct RDD specification, not bootstrap resampling. So each valid iteration = 1 spec.
+
+All 16 combinations are attempted (some may be skipped at runtime, but the script defines 16 specifications to explore). Following the counting rule for loops: count = iterations × calls per iteration = 16 × 1 = 16.
+
+16

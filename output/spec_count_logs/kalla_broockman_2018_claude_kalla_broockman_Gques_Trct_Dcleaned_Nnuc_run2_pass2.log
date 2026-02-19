@@ -1,0 +1,21 @@
+Let me walk through the script carefully:
+
+**Spec 1 (line 50):** `m1 <- lm(t1_potus_fav ~ treat_ind, data = d1)` — Simple difference-in-means OLS. 1 spec.
+
+**Spec 2 (line 57):** `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = d1)` — ANCOVA with lagged DV. 1 spec.
+
+**Spec 3 (line 65):** `m3 <- lm(t1_potus_fav ~ treat_ind * t0_potus_dm, data = d1)` — Lin (2013) estimator with single demeaned covariate. 1 spec.
+
+**Spec 4 (line 73):** `m4 <- lm(change ~ treat_ind, data = d1)` — Change score model. 1 spec.
+
+**Spec 5 (lines 80-82):** `m5 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav + ... [5 covariates], data = d1)` — ANCOVA with top 5 covariates. 1 spec.
+
+**Spec 6 (line 97):** `m6 <- lm(fml6, data = d1)` — Kitchen-sink model with ~20 covariates. 1 spec.
+
+**Spec 7 (lines 109-110):** `m7 <- lm(t1_potus_fav ~ treat_ind * (t0_potus_dm + t0_clinton_dm + ...), data = d1)` — Lin (2013) estimator with top 5 demeaned covariates interacted with treatment. 1 spec.
+
+The `specs` data frame (lines 119-140), `summary(m7)` (line 159), `confint()` (line 162), and CSV writing are all post-estimation display/output steps — not new specs.
+
+No loops, no bootstrap, no helper function calls. Seven distinct `lm()` calls, each producing one reported treatment effect.
+
+7

@@ -1,0 +1,42 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+The script defines three helper functions (`run_ols`, `run_ipw`, `run_psm`) that each wrap a complete analysis pipeline into a single function call. Each call to these functions = 1 specification (the intermediate models feed into one final treatment effect estimate).
+
+**Counting the specifications:**
+
+1. **OLS Approaches (lines 157-185):** 8 calls to `run_ols()`
+   - Line 157: Demographics only
+   - Line 160: Demo + parent SES
+   - Line 164: Demo + parent SES + parent demo
+   - Line 168: Demo + school
+   - Line 172: Demo + pSES + youth partisan
+   - Line 176: Demo + youth media
+   - Line 180: Demo + parent participation
+   - Line 184: Demo + pSES + parent partic
+
+2. **IPW Approaches (lines 190-202):** 4 calls to `run_ipw()`
+   - Line 190: Demographics only IPW
+   - Line 193: Demo + parent SES IPW
+   - Line 197: Demo + youth media IPW
+   - Line 201: Demo + parent participation IPW
+
+3. **PSM Approaches (lines 207-215):** 3 calls to `run_psm()`
+   - Line 207: Demographics only PSM
+   - Line 210: Demo + parent SES PSM
+   - Line 214: Demo + youth media PSM
+
+4. **Unadjusted diff-in-means (lines 218-227):** 1 direct `lm()` call
+   - This is a standalone model-fitting call producing an estimate
+
+The code does NOT count:
+- Helper function definitions (lines 76-146)
+- Data loading and cleaning (lines 10-20)
+- Covariate group definitions (lines 23-73)
+- `summary()`, `coef()`, `confint()` calls (these extract results from already-fitted models)
+- Result ordering, printing, and file writing
+
+**Total: 8 + 4 + 3 + 1 = 16**
+
+16

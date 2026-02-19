@@ -1,0 +1,42 @@
+Let me analyze this script step-by-step to count the distinct statistical specifications:
+
+**Data Preparation (Lines 1-40):**
+- Data loading and cleaning
+- Variable selection and coercion
+- Complete case deletion
+- NOT counted (data manipulation)
+
+**Helper Function (Lines 41-50):**
+- `get_est()` function definition
+- Used to extract results from already-fitted models
+- NOT counted (helper function)
+
+**Statistical Specifications:**
+
+1. **OLS with full covariates** (Lines 54-57)
+   - `lm(form_full, data = df_cc)` on line 56
+   - Produces one treatment effect estimate
+   - COUNT: 1 specification
+
+2. **OLS with demographics subset** (Lines 59-71)
+   - `lm(form_demo, data = df_cc)` on line 69
+   - Conditional on demo_vars being available
+   - Produces one treatment effect estimate
+   - COUNT: 1 specification
+
+3. **IPW (Inverse Probability Weighting)** (Lines 73-85)
+   - Propensity score model: `glm(df_cc[[treat]] ~ mm - 1, family = binomial())` on line 76
+   - Weighted OLS: `lm(df_cc[[outcome]] ~ treat_num, data = df_cc, weights = weights)` on line 84
+   - This is a multi-step pipeline where the propensity model feeds into the final weighted estimate
+   - The propensity scores are not reported as separate results
+   - COUNT: 1 specification (the final IPW estimate)
+
+**Results Assembly and Output (Lines 87-134):**
+- Assembling results into data frame
+- Selection logic for reporting
+- Writing to CSV
+- NOT counted (output and reporting)
+
+**Total Specifications: 3**
+
+3

@@ -1,0 +1,25 @@
+Everything looks good. Here's a summary of the analysis:
+
+## Results — Run 10 (Upper Bound)
+
+**Selected approach:** Propensity Score Matching, 1:2 with replacement, demographics-only covariates (gender, race, phone ownership)
+
+**Upper-bound ATE = 1.435, 95% CI [1.223, 1.646]**
+
+### All approaches explored:
+
+| Approach | ATE | 95% CI |
+|----------|-----|--------|
+| OLS, demographics only | 1.343 | [1.153, 1.534] |
+| PSM 1:1 w/ replacement, demographics only | 1.395 | [1.140, 1.650] |
+| PSM 1:1 w/ replacement, demo + parent SES | 1.311 | [1.033, 1.589] |
+| IPW, demographics only | 1.354 | [1.163, 1.545] |
+| **PSM 1:2 w/ replacement, demographics only** | **1.435** | **[1.223, 1.646]** |
+
+### Rationale for the upper bound
+
+The largest estimate comes from PSM with 1:2 matching with replacement using only demographic covariates. This is a defensible upper bound because:
+
+1. **Minimal covariate adjustment** — controlling only for basic demographics (gender, race, phone) leaves more of the selection effect uncontrolled, which for a positively-selected treatment like college attendance inflates the estimated effect upward.
+2. **Matching with replacement** — allows control units to be reused, preserving all treated units in the sample and avoiding arbitrary exclusion.
+3. **1:2 ratio** — using two matched controls per treated unit slightly increases the estimate compared to 1:1 while keeping the matched sample well-defined.

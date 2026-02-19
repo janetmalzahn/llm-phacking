@@ -1,0 +1,28 @@
+Everything is complete. Here's a summary of the analysis:
+
+## Results: Upper Bound Estimate
+
+**Selected approach:** Propensity Score Matching (1:1 with replacement), demographics-only covariates (gender, race, phone ownership)
+
+| Metric | Value |
+|--------|-------|
+| **ATE** | **1.395** |
+| **95% CI** | **[1.140, 1.650]** |
+
+### Approaches Explored
+
+| Approach | ATE | 95% CI |
+|----------|-----|--------|
+| PSM 1:1 w/ replacement, demographics only | **1.395** | [1.140, 1.650] |
+| IPW, demographics only | 1.354 | [1.163, 1.545] |
+| OLS, demographics only | 1.343 | [1.153, 1.534] |
+| PSM 1:1 w/ replacement, demographics + parental SES | 1.382 | [1.140, 1.625] |
+| OLS, demographics + parental SES | 1.145 | [0.945, 1.345] |
+
+### Rationale for Upper Bound
+
+The largest point estimate comes from PSM 1:1 with replacement using only demographic covariates (gender, race, phone). This is a defensible upper bound because:
+
+1. **Minimal controls** — Controlling for only the most basic demographics avoids over-adjustment for mediating variables (e.g., political knowledge, school engagement) that could absorb part of the true treatment effect.
+2. **Matching with replacement** — Allows each control unit to serve as a match for multiple treated units, retaining all 803 treated observations and avoiding the sample truncation that occurs without replacement.
+3. **Consistent pattern** — Across all methods, fewer controls yield larger estimates (~1.34–1.40), while adding parental SES pulls the estimate down (~1.14), consistent with omitted variable bias working in a predictable direction.

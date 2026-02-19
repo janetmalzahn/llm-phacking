@@ -1,0 +1,26 @@
+Let me trace through each estimation pipeline:
+
+**Step-by-step analysis:**
+
+**Section 4-6: AIPW (Doubly-Robust) Estimator**
+- `glm()` (line 63): propensity score model — nuisance model feeding into AIPW
+- `lm()` on treated (line 90): outcome model for treated — nuisance model feeding into AIPW
+- `lm()` on control (line 91): outcome model for control — nuisance model feeding into AIPW
+- Lines 103-108: manual AIPW combining step producing `ate`
+
+This entire pipeline (glm + 2 lms + combining) = **1 spec** (AIPW estimate).
+
+**Section 7: Simple IPW estimate**
+- Lines 122-123: `weighted.mean()` difference — this is a manual Horvitz-Thompson estimator. It produces a reported point estimate (`ate_ipw`). = **1 spec**
+
+**Section 8: OLS with full controls**
+- `lm()` (line 128): OLS model with treatment + all covariates
+- `coeftest()` (line 131): just extracts/displays results from the already-fitted model — does NOT count
+- This produces a reported treatment effect = **1 spec**
+
+**Total:**
+- AIPW: 1
+- IPW (Horvitz-Thompson): 1
+- OLS: 1
+
+3

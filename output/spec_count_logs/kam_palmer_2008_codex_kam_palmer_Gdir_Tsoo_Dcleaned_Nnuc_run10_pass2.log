@@ -1,0 +1,11 @@
+Let me walk through the specifications:
+
+**Spec 1:** `lm(form_full, data = df_cc)` at line 56 — OLS with full covariates. This directly produces a reported treatment effect (`results[["ols_full"]]`).
+
+**Spec 2:** `lm(form_demo, data = df_cc)` at line 69 — OLS with demographics subset. Produces `results[["ols_demo"]]`.
+
+**Spec 3:** The IPW pipeline: `glm(... family = binomial())` at line 76 (propensity score model, intermediate/nuisance) + `lm(... weights = weights)` at line 84. The glm() feeds into the weighted lm() — this is a single IPW pipeline = 1 spec total. The final estimate is `results[["ipw"]]`.
+
+No loops, no bootstrap, no rdrobust, no additional estimators.
+
+3

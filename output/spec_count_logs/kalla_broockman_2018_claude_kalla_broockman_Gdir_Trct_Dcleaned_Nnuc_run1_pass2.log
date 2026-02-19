@@ -1,0 +1,15 @@
+Let me walk through the script carefully:
+
+1. **Line 33** — `lm(t1_potus_fav ~ treat_ind, data = dr)` → Simple OLS, no covariates. **1 spec.**
+
+2. **Line 40** — `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = dr)` → ANCOVA with one pre-treatment covariate. **1 spec.**
+
+3. **Line 49** — `lm(fml_all, data = dr)` → ANCOVA with all pre-treatment covariates. **1 spec.**
+
+4. **Line 62** — `lm(t1_potus_fav ~ treat_ind, data = dr_trim)` → OLS on bottom-5%-trimmed sample. **1 spec.**
+
+5. **Line 72** — `lm(t1_winsor ~ treat_ind, data = dr)` → OLS on winsorized (10%) outcome. **1 spec.**
+
+No loops, no pipelines, no helper function calls. Each `lm()` call produces a directly reported treatment effect. `confint()` and `summary()` are just extraction/display, not new estimations.
+
+5

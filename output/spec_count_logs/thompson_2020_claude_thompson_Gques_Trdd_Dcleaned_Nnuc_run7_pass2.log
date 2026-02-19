@@ -1,0 +1,58 @@
+Let me carefully work through each block:
+
+**Block 1: rdrobust via `run_rd()` (lines 68–78)**
+
+The `run_rd()` helper calls `rdrobust()` once and stores BOTH a "conv" and "robust" result. Each call to `run_rd()` = 1 spec (one rdrobust pipeline = one estimation, even though it yields two reported variants stored separately).
+
+Loop structure:
+- kernels: 3 ("triangular", "uniform", "epanechnikov")
+- bw_methods: 6 ("mserd", "msetwo", "cerrd", "certwo", "msesum", "msecomb2")
+- poly_orders: 2 (1, 2)
+- Within each combination: 2 `run_rd()` calls (without clustering, with clustering)
+
+Total Block 1: 3 × 6 × 2 × 2 = **72 specs**
+
+**Block 2: rdrobust with manual bandwidth multipliers (lines 87–97)**
+
+- bw_mults: 14 values
+- poly_orders: 2
+- kernels: 3
+- Within each combination: 2 calls (without clustering, with clustering)
+
+Total Block 2: 14 × 2 × 3 × 2 = **168 specs**
+
+**Reference rdrobust call at line 82:** This is a reference bandwidth calculation feeding into Block 2 — it's a component/nuisance call, not a reported estimate on its own. **0 specs.**
+
+**Block 3: Manual parametric RDD regressions (lines 110–186)**
+
+`manual_bandwidths` = unique sorted values from `seq(5, 50, by=5)` ∪ `bw_ref * bw_mults`.
+- `seq(5, 50, by=5)` = 10 values: 5, 10, 15, 20, 25, 30, 35, 40, 45, 50
+- `bw_ref * bw_mults` = 14 scaled values (we don't know exact bw_ref, but many will be distinct from the seq values)
+
+The code uses `next` if `nrow(dsub) < 20`, so some bandwidths may be skipped. However, I should count the intended specifications based on the loop structure as written (the counting rule asks for iterations × calls per iteration for spec-search loops).
+
+For each bandwidth that passes the `nrow >= 20` check, there are:
+- 2 poly orders (p=1, 2)
+- 2 kernel variants: uniform (`lm` call) and triangular (`lm` with weights)
+- 2 SE variants per kernel: HC1 and clustered — but these come from the SAME fitted model `m` or `m_tw`. The clustered SE is computed from the same `lm()` fit, just using different vcov. So each `lm()` call = 1 spec.
+
+Per bandwidth: 2 (poly) × 2 (kernels) = 4 `lm()` calls = **4 specs**
+
+Now, what's the actual number of bandwidths? The unique union of `seq(5,50,by=5)` and 14 multiplied values. Without knowing bw_ref exactly, many could overlap or fall between. But the code does `sort(unique(...))` so we get the distinct set. Given that `bw_ref` is the MSE-optimal bandwidth for this RDD (typically in the range of 5–20 percentage points), the 14 multiplied values will produce a mix of overlapping and non-overlapping values. This is a specification-search loop so I should count iterations.
+
+At minimum 10 bandwidths (from seq), up to 24 distinct values. Without running the code, I'll count the defined iterations: up to 24 possible bandwidth values × 4 specs = up to 96 specs. But some will be filtered by the `nrow(dsub) < 20` check.
+
+Given the ambiguity, I'll count the loop as defined. `manual_bandwidths` has at most `length(seq(5,50,by=5)) + length(bw_mults)` = 10 + 14 = 24 values before `unique()`. After unique, likely 24 or slightly fewer. I'll use 24 as the upper bound (some may overlap).
+
+Block 3 upper estimate: 24 × 4 = **96 specs** (assuming all pass nrow filter)
+
+However, only the `lm()` calls are specs — the HC1 and clustered results from the same fitted model are just different SE computations, not separate model fits. Each `lm()` produces 1 spec.
+
+**Total:**
+- Block 1: 72
+- Block 2: 168
+- Block 3: ~96 (24 bandwidths × 2 poly × 2 kernels)
+
+Total ≈ 72 + 168 + 96 = **336**
+
+336

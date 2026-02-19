@@ -1,0 +1,24 @@
+Let me work through this carefully.
+
+**Direct `lm()` calls that produce reported estimates:**
+
+1. `m1 <- lm(t1_potus_fav ~ treat_ind, data = dr)` — Simple diff-in-means (line 57)
+2. `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = dr)` — Control t0 only (line 61)
+3. `m3 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav + t0_pid + ...)` — Key covariates (line 65)
+4. `m4 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav + t0_pid + ...)` — All covariates (line 71)
+5. `m5 <- lm(change ~ treat_ind, data = dr)` — Change score (line 83)
+6. `m6 <- lm(t1_potus_fav ~ treat_ind * t0_potus_fav_dm, data = dr)` — Lin estimator (line 88)
+7. `m7 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav + t0_pid + t0_ideology, data = dr)` — Partisan+ideology (line 92)
+8. `m8 <- lm(t1_potus_fav ~ treat_ind * (t0_potus_fav_dm + ...), data = dr)` — Lin multi-covariate (line 98)
+
+**IPW pipeline (Approach 9):**
+- `ps_model <- glm(responded ~ ..., data = d, family = binomial)` — propensity/nonresponse model (line 104): this is a nuisance model feeding into the final estimate
+- `m9 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = dr_ipw, weights = ipw)` — IPW-weighted regression (line 109): this is the final estimate
+
+The `glm()` for propensity scores is a component model (feeds into `m9`), so the entire IPW pipeline counts as **1 spec**.
+
+**Total: 8 lm() specs + 1 IPW pipeline = 9 specs**
+
+No loops, no bootstraps, no helper function calls to count.
+
+9

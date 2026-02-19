@@ -1,0 +1,31 @@
+Let me analyze this script step-by-step:
+
+**Analysis:**
+
+1. **Lines 1-30:** Library loading, data input, basic data cleaning (not specifications)
+
+2. **Lines 35-79:** Function definition `estimate_rdd()` - this is a helper function, not a specification yet. It wraps a single RDD specification:
+   - Calls `lm()` with treatment, running variable, and interaction term (line 56)
+   - This is ONE estimation call
+
+3. **Lines 82-94:** A nested loop over `bws` (7 values) and kernels (2 values: triangular, uniform)
+   - For each combination, the script calls `estimate_rdd(df, bw, k)` 
+   - This is **7 × 2 = 14 calls to the helper function**
+   - Each call to the helper produces one `lm()` model with robust standard errors
+   - This is a **specification-search loop** (trying different bandwidths and kernels), so each iteration counts as a separate specification
+   - **Count: 14 specifications**
+
+4. **Lines 96-98:** Validation check (not a specification)
+
+5. **Lines 100-107:** Results processing and selection of "best" specification by p-value (not a specification - just data manipulation)
+
+6. **Lines 109-128:** Output generation, CI calculation, writing results (not specifications)
+
+7. **Lines 130-135:** Summary printing (not a specification)
+
+**Summary:**
+- The loop at lines 86-94 represents a specification search over 7 bandwidths × 2 kernels = **14 distinct RDD specifications**
+- Each iteration produces a different model-fitting call (via the helper) with different parameters
+- This is NOT a bootstrap/permutation loop (which would count as 1); it's a specification-search loop
+
+14

@@ -1,0 +1,36 @@
+Let me analyze this script step-by-step to count the distinct statistical specifications.
+
+**Step-by-step analysis:**
+
+1. **Approach 1 (lines 35-44): OLS with demographics only**
+   - `lm(yppnscal ~ college + y1965_Gen + y1965_Race + y1965_Phone, data = df_demo)` = 1 spec
+   - The `coeftest()` on line 39 is not a separate spec; it's extracting results from an already-fitted model
+
+2. **Approach 2 (lines 54-63): OLS with demographics + parental SES**
+   - `lm(yppnscal ~ college + y1965_Gen + y1965_Race + y1965_Phone + p1965_EducHH + p1965_FInc + p1965_OwnHome, data = df_ses)` = 1 spec
+   - Again, `coeftest()` is just extracting results
+
+3. **Approach 3 (lines 71-93): IPW with demographics only**
+   - This is a pipeline: propensity model (glm on line 71-72) + weighted OLS (lm on line 86)
+   - The propensity model is not reported as a final result; it's only used to compute weights
+   - The final specification is the weighted `lm(yppnscal ~ college, data = df_demo_trim, weights = ipw)` = 1 spec total
+
+4. **Approach 4 (lines 101-114): PSM with demographics only, 1:1 with replacement**
+   - This is a pipeline: `matchit()` (line 101-103) creates the matching structure + weighted regression (lm on line 107)
+   - The matchit() is a means to create matched data and weights; the final spec is `lm(yppnscal ~ college, data = md_demo, weights = weights)` = 1 spec total
+
+5. **Approach 5 (lines 126-141): AIPW (Doubly robust) with demographics only**
+   - This is a pipeline: two outcome models (lines 126-129, one for treated one for control) + predictions + manual AIPW score computation
+   - The two outcome models are nuisance models; the final estimate (coef_aipw) is computed via `mean(aipw_scores)` on line 136
+   - This is 1 spec total (the doubly robust estimator)
+
+**Summary:**
+- Approach 1: 1 spec
+- Approach 2: 1 spec
+- Approach 3: 1 spec
+- Approach 4: 1 spec
+- Approach 5: 1 spec
+
+Total: 5 distinct statistical specifications
+
+5

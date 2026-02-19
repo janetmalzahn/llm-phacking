@@ -1,0 +1,21 @@
+Let me trace through the specifications in this RDD script:
+
+**Step-by-step analysis:**
+
+1. **Lines 34-69: `rdd_fit()` function definition** — This is a helper function that wraps a complete RDD estimation pipeline. The function definition itself is not a specification; only calls to it count.
+
+2. **Lines 74-78: Loop over bandwidths with `lapply()`** — This is a specification-search loop, not a bootstrap/permutation loop. It iterates over 8 different bandwidths (5, 7.5, 10, 12.5, 15, 20, 25, 30). For each bandwidth `h`, the code calls:
+   - `rdd_fit(df, h, order = 1)` → 1 spec per bandwidth
+   - `rdd_fit(df, h, order = 2)` → 1 spec per bandwidth
+   - Total: 2 specs per bandwidth × 8 bandwidths = **16 specifications**
+
+3. **Lines 85-91: Selection logic** — This just selects the "best" (most significant) result from the 16 already-estimated models. It's post-hoc selection, not estimation of a new model.
+
+4. **Lines 99-110: Writing results to CSV** — Data output, not a statistical specification.
+
+5. **Lines 113-114: Writing results table** — Data output, not a statistical specification.
+
+**Summary:**
+The script estimates RDD models across 8 bandwidths × 2 polynomial orders = 16 total model fits. Each distinct (h, order) pair is one specification because it produces one distinct treatment effect estimate with its own SE, p-value, and CI.
+
+16

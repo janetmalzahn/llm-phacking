@@ -1,0 +1,28 @@
+## Analysis
+
+Let me trace through the script step by step:
+
+1. **Lines 8-12**: Data loading and type conversion — NOT a specification (data manipulation)
+
+2. **Line 15**: `lm(unemployment ~ dem_governor + state_encode + year, data = Dat)` — This is a linear regression call that produces the primary model
+
+3. **Lines 18-34**: `cluster_vcov()` function definition — This is a helper function definition, NOT a specification. It's not a call to estimate.
+
+4. **Line 36**: `vcov_cl <- cluster_vcov(model, Dat$state_encode)` — This calls the helper function to compute cluster-robust variance-covariance matrix. This is a component that feeds into the final reported estimate.
+
+5. **Line 37**: `se_cl <- sqrt(diag(vcov_cl))` — Extracting standard errors from the VCV matrix (NOT a specification)
+
+6. **Lines 40-46**: Extracting coefficients and computing confidence intervals — NOT specifications (result extraction from already-fitted model)
+
+7. **Lines 49-50**: Printing results — NOT a specification (output)
+
+8. **Lines 52-66**: Writing results to CSV — NOT a specification (output)
+
+**Summary**: The script has one complete estimation pipeline:
+- Fit an OLS model with state and year fixed effects (`lm()` on line 15)
+- Compute cluster-robust standard errors using the helper function (`cluster_vcov()` call on line 36)
+- Extract and report the final treatment effect estimate for `dem_governor`
+
+This is **1 specification** — a single DID estimation with cluster-robust inference. The propensity/helper function is a means to compute robust SEs for the final reported estimate, not a separate reported model.
+
+1

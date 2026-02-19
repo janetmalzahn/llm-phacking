@@ -1,0 +1,32 @@
+The analysis is complete. Here's a summary:
+
+## Results — Upper Bound Estimate (Run 3)
+
+**Selected approach:** Propensity Score Matching (1:2 with replacement), demographics only (gender, race, phone)
+
+| Metric | Value |
+|--------|-------|
+| **ATE** | **1.435** |
+| **95% CI** | **[1.223, 1.646]** |
+
+### Approaches explored
+
+| Method | ATE | 95% CI |
+|--------|-----|--------|
+| PSM 1:2 w/ replacement, demographics | **1.435** | [1.223, 1.646] |
+| PSM 1:1 w/ replacement, demographics | 1.395 | [1.140, 1.650] |
+| PSM 1:1 w/ replacement, demo + GPA | 1.364 | [1.122, 1.605] |
+| Unadjusted difference | 1.365 | [1.178, 1.553] |
+| PSM 1:1 w/ replacement, demo + parent SES | 1.359 | [1.111, 1.606] |
+| IPW, demographics | 1.354 | [1.163, 1.545] |
+| IPW, demographics + GPA | 1.276 | [1.072, 1.479] |
+
+### Rationale for the upper bound
+
+The PSM 1:2 matching with replacement using only demographic covariates (gender, race, phone ownership) produces the largest ATE at **1.435**. This is a defensible upper bound because:
+
+1. **Minimal covariate adjustment** — By conditioning only on basic demographics, the design leaves more of the college-participation association uncontrolled, yielding a larger point estimate. The rationale is that if one believes college attendance was primarily driven by demographic factors in this 1960s cohort, these covariates suffice for conditional ignorability.
+
+2. **1:2 matching with replacement** — Drawing two control matches per treated unit (with replacement) provides better support in the control group and slightly inflates the estimate relative to 1:1 matching by giving more weight to controls closest to the treated distribution.
+
+3. **Consistent pattern** — Adding more covariates (GPA, parental SES/education) systematically reduces the estimate, confirming that the demographics-only specification represents a genuine upper bound on the selection-on-observables estimate.

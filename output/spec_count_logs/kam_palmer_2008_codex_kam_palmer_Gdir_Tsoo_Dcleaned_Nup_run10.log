@@ -1,0 +1,19 @@
+Now I'll analyze this R script step by step to count the distinct statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Lines 37-38:** Formula definitions for propensity score and outcome models. These are just formula objects, not model fits.
+
+2. **Lines 41-87:** `compute_aipw()` function definition. This is a helper function that encapsulates a complete AIPW estimation pipeline (glm.fit for propensity score + lm.fit for treated outcome + lm.fit for control outcome + combining step). The function itself is just a definition.
+
+3. **Line 90:** `compute_aipw(d_cc)` — First and only CALL to the helper function on the main sample. This produces one complete AIPW estimate (ATE with SE and CI). This counts as **1 specification**.
+
+4. **Lines 95-129:** Manual re-implementation of the AIPW pipeline (propensity model fitting, outcome model fitting, influence function calculation, CI computation). This replicates the same analysis from the function call but is done outside the function to compute standard errors and confidence intervals. This is NOT a separate specification—it's the same pipeline re-run on the same data to extract variance/confidence interval details for the already-reported estimate from line 90.
+
+5. **Lines 137-150:** Output writing (writing results to CSV). This is not a statistical specification; it's data output.
+
+**Key insight:** The script contains one top-level call to `compute_aipw()` which produces one reported AIPW treatment effect. The manual calculation of influence functions on lines 95-129 is part of the same specification—it's computing standard errors for the same estimate, not a separate analysis. No loops over different specifications exist.
+
+**Total count: 1 specification**
+
+1

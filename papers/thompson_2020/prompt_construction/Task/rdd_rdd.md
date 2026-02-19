@@ -1,0 +1,1 @@
+We observe the Democratic vote margin in county-level sheriff elections, which mechanically determines the partisanship of the elected sheriff. We also observe the elected sheriff's compliance rate with federal detention requests. Implement a regression discontinuity design (RDD) to estimate the causal effect of electing a Democratic sheriff on federal detention requests.

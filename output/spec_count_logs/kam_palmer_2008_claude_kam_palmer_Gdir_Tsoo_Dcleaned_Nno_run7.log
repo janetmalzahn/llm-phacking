@@ -1,0 +1,35 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+**Step 1: Identify all model-fitting/estimation calls**
+
+1. **Line 51**: `ps_model <- glm(ps_formula, data = df, family = binomial(link = "logit"))`
+   - This is a propensity score model that feeds into the IPW estimator below
+
+2. **Lines 66-73**: IPW ATE estimation
+   - This is a complete estimation pipeline: propensity score (from line 51) + weight calculation + final ATE estimate
+   - This counts as **1 specification** (the propensity model is a nuisance/intermediate step)
+
+3. **Lines 81-110**: Bootstrap loop for inference
+   - This is a bootstrap resampling loop that re-estimates the entire IPW pipeline 2000 times
+   - Inside each iteration (lines 87-109):
+     - Line 87: `bmod <- glm(ps_formula, data = bdf, family = binomial(link = "logit"))` — re-estimates propensity score
+     - Lines 104-109: Re-computes IPW ATE on bootstrap sample
+   - This is a **bootstrap/resampling loop** used for inference on the main IPW estimator
+   - According to the instructions, bootstrap loops = 1 spec (not N specs), as they're resampling the same model for inference
+
+**Step 2: Verify non-specifications**
+
+- Lines 7-12: Data loading (not a spec)
+- Lines 27-42: Data cleaning and imputation (not a spec)
+- Lines 55-56, 62, 74: Cat statements for diagnostics (not specs)
+- Lines 113-116: Computing quantiles of bootstrap distribution (not a spec, just extracting results)
+- Lines 119-130: Output and writing CSV (not a spec)
+
+**Conclusion:**
+
+The script contains a single complete estimation strategy:
+1. IPW with propensity score matching (including the bootstrap inference loop that resamples the entire pipeline)
+
+This is **1 specification total**.
+
+1

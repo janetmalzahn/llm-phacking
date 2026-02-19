@@ -1,0 +1,17 @@
+Let me think through this carefully.
+
+**Models defined:**
+
+1. `m1 = lm(t1_potus_fav ~ treat_ind, data=analysis_df)` — line 17, no-covariate OLS. This is a direct `lm()` call producing a treatment effect estimate. **1 spec.**
+
+2. `m2 = lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data=analysis_df)` — line 18, baseline-adjusted OLS. **1 spec.**
+
+3. `models$m3 <- lm(formula_m3, data=analysis_df)` — line 23, full-covariate OLS inside a conditional `if (length(other_t0) > 0)`. The condition checks whether additional baseline covariates exist in the data. Given the data file is `NC_Canvass_2016.tab` from Kalla & Broockman, it is virtually certain to have `t0_` covariates beyond `t0_potus_fav`, so this block runs. **1 spec.**
+
+**Loop/lapply check:** The `lapply` on line 28 iterates over the already-fitted models to extract coefficients via `summary()`. This is extraction/display, not fitting — does not add specs.
+
+**Selection logic:** Lines 41–42 pick the single "upper-bound" model. This is a post-hoc selection, not additional estimation.
+
+**Total: 3 specifications.**
+
+3

@@ -1,0 +1,28 @@
+Let me count the distinct statistical specifications in this script:
+
+**Analysis:**
+
+1. **Specification A** (lines 32-36): Two-way fixed effects model
+   - `fit_model()` call with: `unemployment ~ dem_governor + state_encode + year`
+   - This produces one final treatment effect estimate via `lm()` + cluster-robust standard errors
+   - Count: **1 spec**
+
+2. **Specification B** (lines 39-43): Two-way fixed effects with state-specific linear trends
+   - `fit_model()` call with: `unemployment ~ dem_governor + state_encode + year + state_encode:year_num`
+   - Different model specification, one final treatment effect
+   - Count: **1 spec**
+
+3. **Specification C** (lines 46-50): Two-way fixed effects on post-1980 sample
+   - `fit_model()` call with: `unemployment ~ dem_governor + state_encode + year`
+   - Same specification as A but on a restricted subset (`year_num >= 1980`)
+   - Count: **1 spec**
+
+**Items NOT counted:**
+- `fit_model()` function definition (lines 20-29): This is a helper function, not a specification itself
+- `sapply()` call (line 59): This is post-hoc selection logic, not a specification
+- `write.csv()` and other output operations: Data writing, not estimation
+- `coeftest()`, `confint()` calculations inside `fit_model()`: These extract results from the already-fitted `lm()` model
+
+**Total: 3 specifications**
+
+3

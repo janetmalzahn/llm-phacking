@@ -1,0 +1,24 @@
+Here is my step-by-step analysis:
+
+**Spec 1** (line 29): `plm(unemployment ~ dem_governor, model = "within", effect = "twoways")` — TWFE via plm. This is 1 model fit → **1 spec**.
+
+**Spec 2** (line 56): `lm(unemployment ~ dem_governor + state_f + year_f)` — TWFE via OLS with dummies. → **1 spec**.
+
+**Spec 3** (lines 77–91): Reuses `model_twfe` from Spec 1, just applies different SE (`vcovHC(..., type="HC0")`). The underlying model is not re-fitted — only the standard errors change. However, the script labels this explicitly as "SPECIFICATION 3" producing a distinct reported estimate with different SE and CI. Since `vcovHC` just extracts a different variance matrix from the already-fitted model, no new model-fitting call is made. This does **not** count as a separate spec.
+
+**Spec 4** (lines 96–110): Again reuses `model_twfe`, applies `vcovHC(..., type="HC1")` without clustering. Same reasoning — no new model fit. Does **not** count.
+
+**Spec 5** (line 115): `plm(unemployment ~ dem_governor, model = "random", effect = "twoways")` — random effects model, new fit. → **1 spec**.
+
+**Spec 6** (lines 139–153): Reuses `model_twfe`, applies `vcovHC(..., type="HC2")`. No new model fit. Does **not** count.
+
+**Spec 7** (lines 157–172): Reuses `model_twfe`, applies `vcovHC(..., type="HC3")`. No new model fit. Does **not** count.
+
+**Summary of actual model-fitting calls:**
+1. `plm(... model="within" ...)` — line 29
+2. `lm(unemployment ~ dem_governor + state_f + year_f ...)` — line 56
+3. `plm(... model="random" ...)` — line 115
+
+Specs 3, 4, 6, 7 merely re-use the already-fitted `model_twfe` with different SE calculations — `vcovHC()` is not a model-fitting call.
+
+3

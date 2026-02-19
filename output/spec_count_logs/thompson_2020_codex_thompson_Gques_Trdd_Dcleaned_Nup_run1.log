@@ -1,0 +1,14 @@
+**Analysis:**
+
+This R script performs a single regression discontinuity design (RDD) analysis. Let me trace through it:
+
+1. **Data loading and cleaning** (lines 7–30): Loads CSV file and extracts/cleans the running variable (`vote_share`, x) and outcome (`share_detained_sheriff`, y). This is data prep, not a specification.
+
+2. **RDD estimation** (line 33): One call to `rdrobust(y = y, x = x, c = 0)`. This is the core model-fitting function. Although `rdrobust()` internally reports multiple estimates (conventional and robust, with and without bias correction), it produces **one complete estimation pipeline** that yields a single reported treatment effect. The robust bias-corrected estimate is extracted and reported (lines 36–42).
+
+3. **Output handling** (lines 45–54): Writing results to CSV is not a specification.
+
+**Specification count:**
+- 1 × `rdrobust()` call = **1 specification**
+
+1

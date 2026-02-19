@@ -1,0 +1,31 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+The script runs a selection-on-observables analysis with multiple estimation approaches. Let me identify each distinct specification (final model-fitting call that produces a reported treatment effect):
+
+1. **Line 67**: `lm(dat_cc[[outcome]] ~ dat_cc[[treat]])` 
+   - Unadjusted difference in means
+   - **Specification 1**
+
+2. **Line 82**: `lm(y ~ college + ., data = model_df)`
+   - OLS with full covariate adjustment
+   - **Specification 2**
+
+3. **Lines 92 + 98**: IPW (Inverse Probability Weighting)
+   - Line 92: `glm(college ~ ., ...)` — propensity score model (nuisance/intermediate)
+   - Line 98: `lm(dat_cc[[outcome]] ~ dat_cc[[treat]], weights = wt)` — final treatment effect estimation
+   - This is a pipeline: propensity model feeds into weighted regression. Together = **Specification 3**
+
+4. **Lines 92 + 107**: Doubly-robust/AIPW (Augmented IPW)
+   - Line 92: Same propensity score model (already computed, reused)
+   - Line 107: `lm(y ~ college + ., data = model_df, weights = wt)` — regression with IPW weights AND covariates
+   - This combines the propensity model with weighted outcome regression. = **Specification 4**
+
+Lines 117-146: These lines select and summarize results from the 4 specifications above but do not produce new estimates—they extract and report existing ones.
+
+Lines 149-158: File output operations (not statistical specifications).
+
+**Total distinct specifications: 4**
+
+4

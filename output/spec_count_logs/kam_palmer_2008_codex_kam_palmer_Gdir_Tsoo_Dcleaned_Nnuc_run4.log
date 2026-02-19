@@ -1,0 +1,24 @@
+Now I'll count the distinct statistical specifications step by step:
+
+**Step-by-step analysis:**
+
+1. **Lines 49-54**: `lm()` call for OLS with numeric covariates → **1 spec**
+2. **Lines 57-62**: `lm()` call for OLS with factorized covariates → **1 spec**
+3. **Lines 68-73**: `lm()` call for OLS with quadratic terms → **1 spec**
+4. **Lines 90-93**: `glm.fit()` for propensity score model — this is a **component model** (nuisance parameter), not a reported estimate
+5. **Lines 103**: `ipw_ate()` call computing IPW estimate → **1 spec** (the propensity score is the means to this final estimate)
+6. **Lines 112-117**: AIPW estimation (outcome models fitted on treated/control separately, then combined) → **1 spec** (the outcome models are components; AIPW is the final pipeline)
+7. **Lines 126-149**: Bootstrap loop for IPW and AIPW inference (200 iterations) — This is a **resampling/inference loop** for the two estimates already counted above, not a specification-search loop. This is a **bootstrap exception**: 1 loop = 1 spec per method, not 200 specs.
+   - IPW bootstrap: inference for estimate already counted → **no additional count**
+   - AIPW bootstrap: inference for estimate already counted → **no additional count**
+
+Lines 151-158 extract bootstrap-based SEs and CIs from the bootstrap samples — these are post-processing, not new specifications.
+
+**Summary:**
+- OLS numeric: 1
+- OLS factorized: 1
+- OLS quadratic: 1
+- IPW: 1
+- AIPW: 1
+
+5

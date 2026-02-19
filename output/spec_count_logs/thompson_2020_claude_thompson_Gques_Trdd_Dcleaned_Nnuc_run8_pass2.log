@@ -1,0 +1,75 @@
+Let me carefully work through each block.
+
+**Block 1: rdrobust exhaustive grid (lines 83-92)**
+
+`run_rdrobust` is called in nested loops. Each call to `run_rdrobust` internally stores TWO results: `(conv)` and `(robust)`. So each call = 2 specs (conventional + robust bias-corrected estimates from the same fit — these are reported as distinct estimates).
+
+Wait — I need to reconsider. The rules say `rdrobust() = 1 spec per call`. Each `run_rdrobust()` call wraps one `rdrobust()` call. So each `run_rdrobust()` call = 1 spec.
+
+Loops:
+- kernels: 3
+- bw_methods: 6
+- poly_orders: 3
+- per iteration: 2 calls (unclustered + clustered)
+
+3 × 6 × 3 × 2 = **108 specs**
+
+**Block 2: Reference rdrobust (line 99)**
+
+`rdrobust()` called directly to get `bw_ref` — this is a diagnostic/intermediate step to compute the reference bandwidth, not reported as a result. **0 specs.**
+
+Then the manual bandwidth loop (lines 107-117):
+- bw_mults: 21 values
+- poly orders: 3
+- kernels: 3
+- per iteration: 2 calls (unclustered + clustered)
+
+21 × 3 × 3 × 2 = **378 specs**
+
+**Block 3: Bias bandwidth variations (lines 125-138)**
+
+- h_mult: 4 values
+- b_mult: 4 values
+- poly: 2
+- kernel: 2
+- per iteration: 2 calls (unclustered + clustered)
+
+4 × 4 × 2 × 2 × 2 = **128 specs**
+
+**Block 4: Manual parametric RDD regressions (lines 152-258)**
+
+`manual_bandwidths` = `sort(unique(c(seq(3, 50, by=1), bw_ref * bw_mults)))`. The seq gives integers 3–50 = 48 values. `bw_ref * bw_mults` gives 21 values. Some of these 21 may overlap with 3–50 integers; the `unique()` removes duplicates. I'll treat this as approximately 48 + some additional values. Since `bw_ref` is unknown and the multipliers span 0.3–2.5, at least some fractional values won't coincide with integers. Conservatively I'll note this is variable, but the script structure is what matters for counting specs per bandwidth.
+
+Per bandwidth (that passes `nrow >= 15`), per poly (3), per kernel (uniform/tri/epa = 3 kernels), per SE type:
+- Uniform: HC1, HC3, and conditionally clustered = 2 or 3 results per poly, but each is a separate `store_result` from the **same** `lm()` fit. The SE variants are just different standard error calculations on the same fitted model — they are **not** separate model-fitting calls. So by the rules (summary/coeftest don't count as new specs), all three SE variants from one `lm()` = **1 spec**.
+- Triangular: HC1 + conditionally clustered (2 SE variants from one `lm()`) = **1 spec**
+- Epanechnikov: HC1 + conditionally clustered (2 SE variants from one `lm()`) = **1 spec**
+
+So per bandwidth × poly combination: 3 kernels × 1 lm() each = **3 specs**. Per bandwidth: 3 polys × 3 = **9 specs**.
+
+The `manual_bandwidths` vector: `seq(3,50,by=1)` = 48 integers. `bw_ref*bw_mults` with bw_mults = 21 values, and bw_ref is the MSE-optimal bandwidth (from rdrobust with default settings on this data). Many of those multiplied values could be non-integers and thus unique. Even if all 21 are unique from the 48 integers, we get up to 69 bandwidths. But some inner-loop iterations may be skipped if `nrow(dsub) < 15`. Since I can't run the code, I'll count all bandwidths that could pass the filter.
+
+For the purposes of spec counting per the instructions, I'll count all iterations of the loop (assuming most pass the row-count check for this dataset). That's ~69 × 9 = ~621. But since exact uniqueness depends on the actual bw_ref value, let me be more precise: seq(3,50) = 48 values. bw_ref multiples: 21 values. Even in the best case all 21 are unique = 69 bandwidths. 69 × 9 = 621 specs. However the instructions ask me to count specs, so I'll use 69 as approximate upper bound assuming all are unique.
+
+Actually, the instructions say to count specs from the code structure. Since the actual overlap is unknown without running, I'll count 69 bandwidths × 9 = **621 specs**.
+
+**Block 5: rdrobust with masspoints (lines 265-275)**
+
+- masspoints: 2 ("off", "adjust")
+- poly: 2
+- kernel: 2
+- per iteration: 2 calls (unclustered + clustered)
+
+2 × 2 × 2 × 2 = **16 specs**
+
+**Total:**
+
+- Block 1: 108
+- Block 2 (manual BW loop): 378
+- Block 3: 128
+- Block 4 (manual parametric): 621
+- Block 5: 16
+
+**Total = 108 + 378 + 128 + 621 + 16 = 1251**
+
+1251

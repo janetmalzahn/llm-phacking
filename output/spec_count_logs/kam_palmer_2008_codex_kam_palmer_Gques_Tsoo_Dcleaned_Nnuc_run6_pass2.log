@@ -1,0 +1,17 @@
+Let me think through this carefully.
+
+**Specifications identified:**
+
+1. **OLS full** (line 95): `lm()` with full covariates → produces `coef_full`. This is a direct estimation call = 1 spec.
+
+2. **OLS reduced** (line 103): `lm()` with reduced covariates → produces `coef_red`. This is a direct estimation call = 1 spec.
+
+3. **IPW full** (line 111): `ipw_estimate(full_dat, covars_full)` — this is a complete multi-step pipeline (glm for propensity + weighted mean difference) producing one point estimate `ipw_point`. The bootstrap loop (lines 112–116) resamples the *same* model for inference purposes only → bootstrap = 1 spec total, not 50+1. So = 1 spec.
+
+4. **AIPW full** (line 120): `aipw_estimate(full_dat, covars_full)` — another complete pipeline (glm propensity + two lm outcome models + combining step) producing `aipw_point`. The bootstrap loop again is for SE only. = 1 spec.
+
+The script then selects the "best" (largest) among these 4 candidates, but that selection step doesn't create a new estimation — it just picks from existing results. No additional model-fitting occurs after line 120.
+
+**Total: 4 specifications.**
+
+4

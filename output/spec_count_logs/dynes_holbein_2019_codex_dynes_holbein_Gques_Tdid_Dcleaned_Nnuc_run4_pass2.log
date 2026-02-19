@@ -1,0 +1,18 @@
+Let me walk through the script carefully.
+
+**Function definitions (lines 4–54):** These are helper functions (`cluster_vcov_cr1`, `robust_vcov_hc1`, `extract_est`) — not specifications.
+
+**Model specifications (lines 69–103):** Four entries are added to the `models` list. Each contains a `lm()` call inside:
+
+1. `models[['twfe_cluster']]` — `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` — **1 spec**
+2. `models[['twfe_hc1']]` — `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` — **1 spec**
+3. `models[['twfe_conventional']]` — `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` — **1 spec**
+4. `models[['twfe_trends_cluster']]` — `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + year_centered:factor(state_encode), data = df)` — **1 spec**
+
+**`lapply` block (lines 106–113):** This calls `extract_est()` on each of the 4 already-fitted models. `extract_est` only extracts coefficients, SEs, and CIs — it doesn't fit any new model. No new specifications here.
+
+The models differ in both formula (spec 4 adds state-specific linear trends) and variance estimator (clustered, HC1, conventional), and they are specification-search candidates (the script explicitly picks the one with the smallest p-value). Each is a distinct estimation pipeline producing one treatment effect estimate.
+
+Total: 4 specifications.
+
+4

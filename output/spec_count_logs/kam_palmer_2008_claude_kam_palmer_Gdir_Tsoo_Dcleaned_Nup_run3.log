@@ -1,0 +1,18 @@
+Let me trace through the specifications in this script step by step:
+
+1. **Lines 49**: `ps_model <- glm(ps_formula, ...)` — Logistic propensity score model. This is a component/nuisance model that feeds into downstream estimators, not a reported result on its own.
+
+2. **Lines 78-79**: IPW (Hajek) ATE estimator — Manual calculation of treatment effect using propensity scores. This is one complete estimation producing one reported point estimate (`ate_ipw`).
+
+3. **Lines 86-88**: Two outcome models (`out_model_1` and `out_model_0`) — These are component models that feed into the AIPW estimator. They are intermediate steps, not independently reported results.
+
+4. **Lines 96-98**: AIPW (doubly-robust) estimator — This is a complete multi-step pipeline that combines the propensity scores and outcome models into one final treatment effect estimate (`ate_aipw`). This counts as 1 specification.
+
+5. **Lines 114-120**: OLS regression with treatment and covariates — One complete estimation pipeline producing one reported treatment effect (`ols_model`). This counts as 1 specification.
+
+Summary of specifications:
+- IPW (Hajek): 1 spec
+- AIPW (doubly-robust): 1 spec (combining propensity model + 2 outcome models → 1 final estimate)
+- OLS: 1 spec
+
+**3**

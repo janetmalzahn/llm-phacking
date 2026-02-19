@@ -1,0 +1,23 @@
+Let me analyze this script step by step:
+
+**Analysis:**
+
+1. **Line 22** (`lm(form, data = analysis_df)`): This is the main model-fitting call that produces a treatment effect estimate for `treat_ind`.
+
+2. **Lines 33-49**: These lines compute robust standard errors (cluster-robust if applicable, HC2 otherwise) using sandwich estimators. However, these are not separate model fits—they are extracting variance estimates from the already-fitted model object `fit`. The `sandwich::vcovCL()` and `sandwich::vcovHC()` calls compute variance-covariance matrices, not new models.
+
+3. **Lines 51-54**: These compute confidence intervals using the already-extracted coefficient and standard error—not a new specification.
+
+4. **Lines 61-73**: Output writing—not a specification.
+
+**Key observation:** The script contains:
+- One primary OLS model call (line 22)
+- Robust SE extraction (diagnostic/post-estimation, not a new model)
+- Confidence interval calculation (derived from the first model)
+- Output handling (not a specification)
+
+There are no loops, no multiple estimation pipelines, no alternative specifications tried. The robust SE computation is part of post-estimation inference on the single fitted model, not a separate specification.
+
+**Total count: 1 specification**
+
+1

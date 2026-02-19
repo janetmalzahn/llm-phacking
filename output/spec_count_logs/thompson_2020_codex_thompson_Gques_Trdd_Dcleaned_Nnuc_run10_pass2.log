@@ -1,0 +1,19 @@
+**Step-by-step analysis:**
+
+The script defines a helper function `rdd_estimate()` that implements a complete weighted least squares RDD pipeline (manual WLS + HC1 standard errors). This function is not itself a spec — each **call** to it is.
+
+**The loop structure:**
+- `bandwidths`: 7 values (5, 7.5, 10, 12.5, 15, 20, 25)
+- `orders`: 2 values (1, 2)
+- `kernels`: 2 values ("triangular", "uniform")
+
+The triple nested loop calls `rdd_estimate()` once per combination:  
+7 × 2 × 2 = **28 calls**
+
+Each call to `rdd_estimate()` is a complete estimation pipeline (WLS fit → coefficient extraction → SE computation → treatment effect reported). This is a specification-search loop (trying different bandwidths, polynomial orders, and kernels), so each iteration counts as a distinct specification.
+
+The `if (!is.null(est))` check means some calls may return NULL (if too few observations), but each *call* represents a distinct specification attempt. The question asks to count specifications in the script, not successful ones — all 28 combinations are specified.
+
+After the loop, the script just selects the "best" from `res_df` — that's post-hoc selection, not an additional specification.
+
+28

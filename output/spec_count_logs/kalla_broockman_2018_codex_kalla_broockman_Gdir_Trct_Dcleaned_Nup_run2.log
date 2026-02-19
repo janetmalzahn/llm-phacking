@@ -1,0 +1,22 @@
+Let me analyze this script step by step:
+
+**Data preparation (lines 4-9):** Loading data and filtering to respondents with follow-up outcomes. This is data cleaning, not a specification.
+
+**Model fitting (line 13):** One call to `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = analysis)`. This is a linear regression that produces a treatment effect estimate. This is **1 specification**.
+
+**Variance calculation (lines 16-42):** 
+- Lines 16-39: Definition of the `cluster_var()` helper function
+- Line 42: Call to `cluster_var(model, cluster)` — this computes the cluster-robust variance-covariance matrix for the model fitted on line 13
+- The `cluster_var()` function is a nuisance component that supports inference (CR1 adjustment) for the already-fitted lm model
+- This is not a separate specification; it's part of the same estimation pipeline
+
+**Inference (lines 44-49):** Extraction of coefficients and standard errors using `coef()` and `sqrt(diag())`, then computing confidence intervals. These are post-estimation manipulations of the already-fitted model, not separate specifications.
+
+**Output (lines 51-69):** Writing results to CSV and printing to console. This is output/reporting, not a specification.
+
+**Summary:**
+- 1 main model call: `lm()` on line 13
+- The cluster-robust variance adjustment (lines 16-42) is a nuisance component supporting inference for that single model
+- No loops, no multiple specifications
+
+1

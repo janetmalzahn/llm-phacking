@@ -1,0 +1,26 @@
+Let me work through the script step by step:
+
+**Approach A (lines 46-59): PSM pipeline**
+- `matchit()` on line 46 = propensity model (nuisance, feeds into final estimate)
+- `lm()` on line 51 = final estimator on matched data
+- This is one complete PSM pipeline → **1 spec**
+
+**Approach B (lines 70-83): PSM pipeline**
+- `matchit()` on line 70 = propensity model (nuisance)
+- `lm()` on line 75 = final estimator on matched data
+- One complete PSM pipeline → **1 spec**
+
+**Approach C (line 88): OLS**
+- `lm()` directly produces the estimate → **1 spec**
+
+**Approach D (line 98): OLS**
+- `lm()` directly produces the estimate → **1 spec**
+
+**Approach E (lines 109-119): IPW pipeline**
+- `glm()` on line 109 = propensity model (nuisance, feeds into weights)
+- `lm()` on line 117 = final weighted estimator
+- One complete IPW pipeline → **1 spec**
+
+No loops, no bootstrapping. Five distinct estimation approaches, each producing one reported treatment effect.
+
+5

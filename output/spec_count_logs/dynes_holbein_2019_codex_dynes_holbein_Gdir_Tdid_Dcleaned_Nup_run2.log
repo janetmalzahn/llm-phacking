@@ -1,0 +1,17 @@
+Now let me analyze this script step by step:
+
+**Line-by-line analysis:**
+
+1. **Lines 1-17**: Data loading and type conversion (setup only, not a specification)
+2. **Line 19**: `lm(unemployment ~ dem_governor + state_encode + year, data = df)` — This is a single OLS model fitting call. This is **Specification 1**.
+3. **Lines 22-44**: Definition of the `cluster_vcov()` helper function — This is a function definition, not a specification itself.
+4. **Line 46**: `cluster_vcov(model, df$state_encode)` — This is calling the helper function to compute clustered variance-covariance matrix for the model fitted on line 19. This is not a separate specification; it's a post-estimation computation of standard errors for the already-fitted model from line 19.
+5. **Lines 49-58**: Extracting coefficients, standard errors, and constructing confidence intervals from the model — These are all post-estimation operations (using `coef()`, `sqrt()`, `qt()`) applied to the single model from line 19. Not a new specification.
+6. **Lines 61-62**: Printing results — Output display, not a specification.
+7. **Lines 64-76**: Writing results to CSV — Output file writing, not a specification.
+
+**Conclusion:**
+
+The script contains exactly **one** statistical specification: the two-way fixed effects DiD model with clustered standard errors on line 19. Everything else is either setup, post-estimation processing (computing clustered SEs, CIs), or output handling. The `cluster_vcov()` function and its application are nuisance components that feed into the final inference for the single model.
+
+1

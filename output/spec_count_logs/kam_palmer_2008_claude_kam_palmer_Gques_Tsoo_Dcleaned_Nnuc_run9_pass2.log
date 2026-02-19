@@ -1,0 +1,20 @@
+Let me trace through each approach carefully:
+
+**Approach 1: OLS with demographics only**
+- `lm(fml1, data = df_cc1)` at line 68 — direct OLS, 1 spec
+
+**Approach 2: PSM 1:1 with replacement, demographics only**
+- `matchit(...)` at line 83 + `lm(yppnscal ~ college, data = md2, weights = weights)` at line 90 — this is a multi-step pipeline (PSM → weighted regression) = 1 spec
+
+**Approach 3: IPW with demographics only**
+- `glm(ps_fml2, ...)` at line 103 (propensity model, nuisance) + `lm(yppnscal ~ college, data = df_cc1, weights = ipw_trim)` at line 113 — multi-step IPW pipeline = 1 spec
+
+**Approach 4: OLS with demographics + parental SES**
+- `lm(fml4, data = df_cc4)` at line 135 — direct OLS, 1 spec
+
+**Approach 5: PSM 1:1 with replacement, demographics + parental SES**
+- `matchit(...)` at line 149 + `lm(yppnscal ~ college, data = md5, weights = weights)` at line 155 — multi-step PSM pipeline = 1 spec
+
+No loops, no bootstrap. Five complete pipelines, each producing one reported treatment effect.
+
+5

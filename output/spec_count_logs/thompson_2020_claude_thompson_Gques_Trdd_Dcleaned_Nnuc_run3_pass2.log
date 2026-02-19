@@ -1,0 +1,32 @@
+Let me walk through the specifications carefully:
+
+**Specs 1-6: Named rdrobust() calls (lines 35-36, 48-49, 61-62, 74-75, 87-88, 100-102)**
+- rd1: MSE-optimal, triangular kernel
+- rd2: MSE-optimal, uniform kernel
+- rd3: MSE-optimal, epanechnikov kernel
+- rd4: CER-optimal, triangular kernel
+- rd5: MSE-optimal, triangular, p=2
+- rd6: MSE-optimal, triangular, clustered
+
+→ 6 specs
+
+**Specs 7-11: Loop over `bw_mult` in `c(0.5, 0.75, 1.0, 1.25, 1.5)` (lines 116-131)**
+- Each iteration runs one `rdrobust()` call with a different manual bandwidth multiplier
+- 5 iterations, each is a distinct bandwidth specification (not bootstrap/permutation)
+
+→ 5 specs
+
+**Spec 12: rdrobust with wide BW, uniform kernel (lines 136-137)**
+→ 1 spec
+
+**Spec 13: lm_robust(), local linear OLS with robust SEs (line 150)**
+→ 1 spec
+
+**Spec 14: lm_robust(), local linear OLS with clustered SEs (line 162)**
+→ 1 spec
+
+**Selection loop (lines 184-197):** This just iterates over existing results to find the most significant one — no new model fitting occurs. Not a new spec.
+
+Total: 6 + 5 + 1 + 1 + 1 = 14
+
+14

@@ -1,0 +1,24 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **Lines 67-69**: `glm()` for propensity score model — this is a nuisance/component model that feeds into the final AIPW estimate, NOT reported separately
+   
+2. **Lines 73**: `lm()` for the outcome model — this is also a component of the AIPW pipeline, NOT reported separately
+
+3. **Lines 86-87**: AIPW estimate calculated from the two component models above
+   - This is a **complete doubly robust estimation pipeline**: propensity model (lines 67-69) + outcome model (line 73) + combining step (line 87) = **1 specification**
+
+4. **Lines 90-123**: Bootstrap loop for confidence intervals
+   - Inside the loop (lines 104-119): 
+     - `glm()` for propensity score on bootstrap sample
+     - `lm()` for outcome model on bootstrap sample
+     - AIPW estimate on each bootstrap sample
+   - This is a **bootstrap/permutation resampling loop** that repeatedly estimates the same AIPW estimator for inference. According to the rules, this counts as **1 specification** (not 200), because it's the same estimator applied repeatedly to resamples, not different specifications.
+
+5. **Lines 126-143**: Output operations (cat, write.table) — not a specification
+
+**Summary:**
+- 1 AIPW specification (doubly robust pipeline with propensity score model and outcome model, including bootstrap confidence intervals)
+
+1

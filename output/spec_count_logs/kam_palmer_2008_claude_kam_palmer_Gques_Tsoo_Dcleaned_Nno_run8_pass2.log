@@ -1,0 +1,28 @@
+Let me trace through the specifications carefully:
+
+**Spec 1: IPW (Hajek estimator)**
+- Line 48: `glm()` — propensity score model (nuisance/component, not a final reported estimate on its own)
+- Lines 70-74: Manual Hajek weighted difference calculation → produces `ate_ipw`
+- This is reported as an intermediate result, but the script explicitly calls it "IPW (Hajek) Estimates"
+
+**Spec 2: Weighted OLS (IPW-weighted)**
+- Line 87: `lm(yppnscal ~ college, data = df, weights = ipw)` — IPW-weighted OLS
+- The `glm()` propensity model feeds into this; it's part of the same IPW pipeline
+- This produces `ate_wls` with robust SEs
+
+Wait — the IPW Hajek (lines 70-74) and the weighted OLS (line 87) are two different estimators using the same propensity scores. Both are reported with separate named estimates. The `glm()` is a shared nuisance model.
+
+- **Spec 1:** IPW Hajek estimator (manual weighted means, lines 70-74) — one complete pipeline producing `ate_ipw`
+- **Spec 2:** IPW-weighted OLS (line 87, `lm()`) — produces `ate_wls`
+- **Spec 3:** AIPW / doubly robust estimator (lines 113-126) — uses `lm()` for treated group (line 114), `lm()` for control group (line 115), plus propensity scores, combined into `ate_aipw`
+
+The `out_mod1` and `out_mod0` (lines 114-115) are component outcome models feeding into the AIPW — they are not separately reported. The AIPW is one pipeline = 1 spec.
+
+The Hajek IPW (lines 70-74) is a complete estimation pipeline (propensity model → weights → weighted mean difference) and is explicitly reported. The WLS on line 87 uses the same weights but is a distinct estimator also reported.
+
+**Count:**
+1. IPW Hajek estimator (manual, lines 70-74)
+2. IPW-weighted OLS lm() (line 87)
+3. AIPW doubly robust estimator (lines 113-126)
+
+3

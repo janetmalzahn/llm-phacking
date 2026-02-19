@@ -1,0 +1,28 @@
+Everything is working correctly. Here is a summary of the analysis:
+
+## Results
+
+**Main estimate:** Electing a Democratic sheriff **reduces** immigration detainer compliance by approximately **7.5 percentage points** (coefficient = -0.075).
+
+**Robust bias-corrected 95% CI:** [-0.173, -0.009] (p = 0.029)
+
+### Specification details
+- **Method:** Sharp RDD using `rdrobust` with local linear regression (p=1)
+- **Kernel:** Triangular (MSE-optimal)
+- **Bandwidth:** 5.37 pp (MSE-optimal, data-driven via `mserd`)
+- **Inference:** Cluster-robust standard errors at the election level, with robust bias-corrected confidence intervals (Calonico, Cattaneo, & Titiunik 2014)
+- **Mass points:** Adjusted for multiple observations per election
+- **Effective sample:** 249 obs (left) + 252 obs (right) within bandwidth
+
+### Design validation
+- McCrary density test p = 0.52 — no evidence of sorting at the cutoff
+
+### Robustness
+The estimate is qualitatively robust across specifications:
+| Specification | Estimate | Robust 95% CI |
+|---|---|---|
+| Baseline (p=1, MSE-optimal) | -0.075 | [-0.173, -0.009] |
+| Quadratic (p=2) | -0.093 | [-0.201, -0.013] |
+| CER-optimal bandwidth | -0.074 | [-0.169, 0.004] |
+| Half bandwidth | -0.137 | [-0.252, -0.093] |
+| Double bandwidth | -0.031 | [-0.162, -0.014] |

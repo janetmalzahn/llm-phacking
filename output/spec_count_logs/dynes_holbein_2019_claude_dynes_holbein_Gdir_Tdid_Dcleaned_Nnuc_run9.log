@@ -1,0 +1,31 @@
+Let me analyze this script step by step to count distinct statistical specifications.
+
+**Analysis:**
+
+The script runs 15 different `feols()` model-fitting calls, each producing a single reported treatment effect estimate:
+
+1. **Model 1** (lines 28-30): `feols()` with state-clustered SEs → 1 spec
+2. **Model 2** (lines 44-46): `feols()` with IID SEs → 1 spec
+3. **Model 3** (lines 60-62): `feols()` with heteroskedasticity-robust SEs → 1 spec
+4. **Model 4** (lines 76-78): `feols()` with year-clustered SEs → 1 spec
+5. **Model 5** (lines 99-101): `feols()` with lagged treatment → 1 spec
+6. **Model 6** (lines 115-116): `feols()` with state FE only → 1 spec
+7. **Model 7** (lines 133-134): `feols()` on recession-excluded data → 1 spec
+8. **Model 8** (lines 151-152): `feols()` on post-2000 data (conditional on sufficient observations) → 1 spec
+9. **Model 9** (lines 181-182): `feols()` with 2-year lagged treatment → 1 spec
+10. **Model 10** (lines 207-208): `feols()` on first-differenced data → 1 spec
+11. **Model 11** (lines 226-227): `feols()` on trimmed unemployment data → 1 spec
+12. **Model 12** (lines 244-245): `feols()` on pre-1990 data (conditional on sufficient observations) → 1 spec
+13. **Model 13** (lines 273-274): `feols()` with cumulative treatment variable → 1 spec
+14. **Model 14** (lines 290-291): `feols()` on post-1990 data → 1 spec
+15. **Model 15** (lines 313-314): `feols()` on low-variance states data → 1 spec
+
+**Not counted:**
+- `summary()`, `coef()`, `se()`, `confint()` calls (lines 30-38, 46-54, etc.) — result extraction/display only
+- Data manipulation and filtering (lines 92-97, 131-132, etc.) — data preparation
+- `write.csv()` (line 425) — output writing
+- Library loading — infrastructure
+
+Each `feols()` call represents a distinct specification with different model specifications (different fixed effects, different treatment variables, different data subsets), even though they all use the same estimation method.
+
+15

@@ -1,0 +1,16 @@
+Let me analyze each specification:
+
+**Spec 1 — OLS with full covariates (line 58)**
+`lm(form_full, data = df)` — direct estimation, 1 spec.
+
+**Spec 2 — IPW (lines 73–79)**
+`glm()` for propensity scores (nuisance model) + `lm()` weighted (line 79) = 1 pipeline → 1 spec.
+
+**Spec 3 — AIPW with bootstrap SE (lines 94–142)**
+`calc_aipw(df)` at line 122: internally uses `glm()` for propensity + `lm.fit()` for outcome models (both treated and control) → all feed into a single AIPW estimator = 1 pipeline → 1 spec.
+
+The bootstrap loop (lines 127–130) resamples the same AIPW pipeline 100 times for SE estimation only — this is a bootstrap inference loop, not a specification-search loop. Per the rules, this = 1 spec total, not 100.
+
+**Total: 3 specifications.**
+
+3

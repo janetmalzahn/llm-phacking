@@ -1,0 +1,17 @@
+All outputs are in place. Here's the summary:
+
+## Results — Run 4 (Upper Bound)
+
+I explored 5 selection-on-observables approaches, varying covariate sets and estimation methods:
+
+| Approach | Method | Covariates | ATE | 95% CI |
+|----------|--------|------------|-----|--------|
+| 1 | PSM 1:1 w/ replacement | Demographics only | **1.396** | [1.141, 1.651] |
+| 2 | PSM 1:1 w/ replacement | Demographics + parental SES | 1.346 | [1.107, 1.585] |
+| 3 | IPW | Demographics only | 1.374 | [1.183, 1.565] |
+| 4 | PSM 1:1 w/ replacement | Demographics + school vars | 1.169 | [0.848, 1.491] |
+| 5 | OLS | Demographics only | 1.358 | [1.169, 1.548] |
+
+**Upper bound estimate: ATE = 1.396, 95% CI [1.141, 1.651]**
+
+This comes from propensity score matching (1:1 nearest neighbor with replacement) conditioning only on demographics (gender, race, phone ownership). The rationale: these are the most exogenous pre-treatment covariates — conditioning on fewer controls avoids potentially over-adjusting on "bad controls" (attitudes, knowledge, school engagement) that could themselves be influenced by unobserved factors correlated with college-going propensity. The pattern is consistent: fewer controls yield larger estimates, and adding school-related variables (GPA, next-school plans) — which are strong predictors of college attendance — pulls the estimate down the most.

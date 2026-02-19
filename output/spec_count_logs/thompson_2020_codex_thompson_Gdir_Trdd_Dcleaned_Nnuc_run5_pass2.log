@@ -1,0 +1,15 @@
+Let me trace through the nested loops:
+
+**Loop structure:**
+- `p_values`: 2 values (1, 2)
+- `kernels`: 3 values (triangular, uniform, epanechnikov)
+- `bw_methods`: 3 values (mserd, msesum, msetwo)
+- `multipliers`: 4 values (0.5, 1, 1.5, 2)
+
+**Inside the innermost loop**, there is one `rdrobust()` call per iteration, which produces one reported estimate.
+
+Note: `rdbwselect()` is a bandwidth selection helper — it feeds into the `rdrobust()` call (via `h_use`) but is not itself a reported estimate. So it does not count as a separate specification.
+
+**Total specifications:** 2 × 3 × 3 × 4 = 72
+
+72

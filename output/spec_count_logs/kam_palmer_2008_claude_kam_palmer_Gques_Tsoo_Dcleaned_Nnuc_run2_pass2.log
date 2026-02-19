@@ -1,0 +1,28 @@
+Let me walk through the script carefully:
+
+**Approach 1 (line 54): OLS — demographics only**
+`lm(fml1, data = df1)` — 1 spec
+
+**Approach 2 (line 66): OLS — demographics + SES**
+`lm(fml2, data = df2)` — 1 spec
+
+**Approach 3 (line 78): OLS — demographics + academic**
+`lm(fml3, data = df3)` — 1 spec
+
+**Approach 4 (lines 90-93): PSM 1:1 with replacement — demographics only**
+`matchit()` + `lm(yppnscal ~ college, data = md4, weights = weights)` — this is one pipeline (propensity matching feeds into the final OLS on matched data) = 1 spec
+
+**Approach 5 (lines 105-108): PSM 1:1 with replacement — demographics + SES**
+`matchit()` + `lm(yppnscal ~ college, data = md5, weights = weights)` — same pipeline pattern = 1 spec
+
+**Approach 6 (lines 119-124): IPW — demographics only**
+`glm()` for propensity scores + `lm(yppnscal ~ college, data = df6, weights = ipw)` — one pipeline = 1 spec
+
+**Approach 7 (lines 136-140): IPW — demographics + academic**
+`glm()` for propensity scores + `lm(yppnscal ~ college, data = df7, weights = ipw)` — one pipeline = 1 spec
+
+No loops, no bootstrap resampling. The final section just selects the best result from among the 7 already-computed estimates — no new models fitted.
+
+Total: 7
+
+7

@@ -1,0 +1,27 @@
+Let me trace through the logic carefully.
+
+**The `rdd_fit` helper function** (lines 34-69):
+- Takes `data`, `h` (bandwidth), and `order` (polynomial order)
+- Contains one `lm()` call — either order 1 or order 2 (mutually exclusive via `if/else`)
+- Each call to `rdd_fit` = 1 specification (one complete estimation pipeline → one treatment effect)
+
+**The loop** (lines 74-78):
+```r
+bandwidths <- c(5, 7.5, 10, 12.5, 15, 20, 25, 30)  # 8 bandwidths
+
+results <- do.call(rbind, lapply(bandwidths, function(h) {
+  r1 <- rdd_fit(df, h, order = 1)   # 1 spec per bandwidth
+  r2 <- rdd_fit(df, h, order = 2)   # 1 spec per bandwidth
+  rbind(r1, r2)
+}))
+```
+
+This is a **specification-search loop** — it's trying different bandwidths (5, 7.5, 10, 12.5, 15, 20, 25, 30) × different polynomial orders (1, 2). Each combination produces a distinct treatment effect estimate.
+
+- 8 bandwidths × 2 orders = **16 specifications**
+
+Note: The subsequent selection of a "best" estimate (lines 85-91) is just picking one result to report — it doesn't add new model fits.
+
+The `get_vcov` helper is just extracting a variance-covariance matrix from an already-fitted model — not a new spec.
+
+16

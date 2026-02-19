@@ -1,0 +1,28 @@
+Now let me analyze this script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **Lines 21-23**: Propensity score model via `glm()` — this is a component model, not a final estimate.
+
+2. **Lines 25**: Outcome model via `lm()` — this is also a component model, not reported as a final estimate.
+
+3. **Lines 32-38**: AIPW (Augmented Inverse Probability Weighting) estimation pipeline:
+   - Predictions from outcome model (lines 32-33)
+   - AIPW formula combines propensity scores and outcome predictions (line 38)
+   - This produces a single final treatment effect: `ate_aipw`
+   - **COUNT: 1 specification** (the propensity and outcome models are intermediate steps feeding into one final AIPW estimate)
+
+4. **Lines 40-58**: Bootstrap inference loop:
+   - `boot_ate()` is a helper function that replicates the entire AIPW estimation pipeline on resampled data
+   - `replicate(B, boot_ate(...))` resamples the data 500 times and recalculates the same AIPW estimate each time
+   - This is a bootstrap/resampling loop (indicated by `replicate()` and `sample.int()` with `replace = TRUE`)
+   - According to the rules: "Bootstrap/permutation loops (resampling the same model many times for inference) = 1 spec, not N specs"
+   - **COUNT: 0 additional specifications** (this is inference on the same AIPW specification, not a new specification)
+
+5. **Lines 59-72**: Output formatting and writing results — not a specification.
+
+**Summary:**
+- 1 AIPW specification (lines 21-38, with components 21-23, 25 being intermediate steps)
+- Bootstrap is inference on that same specification (not a separate spec)
+
+1

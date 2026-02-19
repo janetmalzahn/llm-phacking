@@ -1,0 +1,18 @@
+Let me think through this step by step.
+
+**Models fitted:**
+1. Line 23: `lm(t1_potus_fav ~ treat_ind, data = df)` — difference in means. This is always run. **1 spec.**
+
+2. Lines 26-28: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = df)` — ANCOVA with baseline outcome. Run conditionally if `t0_potus_fav` exists in the data. **1 spec** (it's a single lm() call, not in a loop).
+
+3. Lines 32-36: `lm(fml, data = df)` — ANCOVA with all pre-treatment covariates. Run conditionally if any `t0_*` variables exist. **1 spec.**
+
+**Selection step (lines 38-61):** The "chosen model" logic selects one of the above models based on smallest p-value. This is a model-selection step, not a new estimation — no new model is fit here.
+
+**Summary:** Three distinct `lm()` calls, each producing a separate reported treatment effect (they're stored in the `models` list and one is ultimately selected and reported). Each call is a separate specification. The conditional nature doesn't collapse them — each conditional block contains a distinct estimation pipeline.
+
+- Spec 1: Difference in means (`lm` with only `treat_ind`)
+- Spec 2: ANCOVA with baseline (`lm` with `treat_ind + t0_potus_fav`)
+- Spec 3: ANCOVA with all pre-treatment covariates (`lm` with `treat_ind` + all `t0_*` vars)
+
+3

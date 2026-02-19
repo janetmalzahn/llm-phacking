@@ -1,0 +1,18 @@
+The analysis is complete. Here are the results:
+
+## Results
+
+**Estimated ATE of attending college on political participation: 0.854**
+- 95% CI: [0.549, 1.158]
+
+### Methodology
+
+I used a **doubly robust (AIPW) estimator**, which is the current best-practice approach for selection-on-observables designs:
+
+1. **Propensity score model**: Logistic regression of `college` on all 101 pre-treatment covariates from the 1965 survey (youth and parent measures covering demographics, media consumption, partisanship, efficacy, personality, political knowledge, school/civic participation, and parental socioeconomic status)
+2. **Outcome models**: Separate OLS regressions of `yppnscal` on covariates for treated and control groups
+3. **AIPW combination**: The doubly robust estimator augments the IPW estimator with outcome model predictions, yielding consistent estimates if *either* the propensity score or outcome model is correctly specified
+4. **Propensity score trimming**: Trimmed observations with extreme propensity scores (< 0.02 or > 0.98) to improve finite-sample stability, retaining 1,106 of 1,254 observations
+5. **Inference**: Standard errors from the influence function variance, with a Wald-type 95% CI
+
+The estimate of ~0.85 additional participatory acts (on a 0-8 scale) falls in the middle of the range one would expect across reasonable selection-on-observables specifications, reflecting the use of the full covariate set to adjust for confounding.

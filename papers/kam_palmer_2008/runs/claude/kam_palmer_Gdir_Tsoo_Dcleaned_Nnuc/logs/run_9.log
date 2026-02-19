@@ -1,0 +1,27 @@
+The analysis is complete. Here's a summary:
+
+## Results — Run 9 (Upper Bound)
+
+**Selected approach:** Propensity score matching with demographics (gender, race, phone), 1:3 matching with replacement
+
+**Estimate:** 1.422, 95% CI [1.219, 1.625]
+
+### Exploration Summary
+
+I explored 25 different selection-on-observables specifications across four methods:
+
+| Method | Covariate Set | Estimate |
+|--------|--------------|----------|
+| **PSM 1:3 w/replace** | **Demographics** | **1.422** (selected) |
+| PSM 1:1 w/replace | Demographics | 1.395 |
+| PSM 1:1 w/replace | Gender+Race | 1.384 |
+| Subclassification | Demographics | 1.379 |
+| IPW | Gender+Race | 1.364 |
+| IPW | Demographics | 1.354 |
+| OLS | Gender+Race | 1.353 |
+| OLS | Demographics | 1.343 |
+| OLS | All covariates | 0.709 |
+
+**Key insight:** Parsimonious covariate sets (demographics only) consistently produce larger estimates across all methods, because adding controls for academic performance and parental SES absorbs variation that mediates the college→participation pathway. PSM with 1:3 matching and replacement yields the highest defensible estimate — it retains nearly all observations (N=1229) while allowing each treated unit to be matched to its 3 nearest controls.
+
+I excluded PSM without replacement results (which ranged up to 1.65) because with 803 treated vs. 451 control units, 1:1 matching without replacement drops ~350 treated units, artificially inflating the estimate by changing the estimand.

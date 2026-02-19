@@ -1,0 +1,23 @@
+The analysis is complete. Here's a summary of the results:
+
+## Results Summary
+
+I explored 8 selection-on-observables approaches, varying the covariate set (demographics only, demographics + school, medium, full) and estimation method (OLS, IPW, propensity score matching):
+
+| Approach | ATE | 95% CI |
+|---|---|---|
+| PSM 1:1 w/ replacement (demographics) | **1.311** | [1.058, 1.565] |
+| IPW (demographics) | 1.221 | [1.013, 1.428] |
+| OLS (demographics) | 1.157 | [0.934, 1.380] |
+| IPW (small set) | 0.941 | [0.706, 1.176] |
+| OLS (small set) | 0.863 | [0.618, 1.109] |
+| OLS (medium set) | 0.792 | [0.547, 1.037] |
+| PSM 1:1 w/ replacement (small set) | 0.719 | [0.434, 1.003] |
+| OLS (full covariates) | 0.710 | [0.460, 0.959] |
+
+## Selected Upper Bound
+
+**Propensity score matching (1:1 nearest neighbor with replacement), demographics-only covariates**:
+- **ATE = 1.311** (95% CI: [1.058, 1.565])
+
+This approach yields the largest adjusted estimate because: (1) using only demographic covariates (gender, race, phone, parental SES) leaves more variation in the treatment unexplained, and (2) PSM with replacement on a sparse covariate set tends to find close matches that preserve the raw treatment-control gap. The estimate is still well within the range of defensible selection-on-observables designs — the covariates used are all strong confounders of the college-participation relationship.

@@ -1,0 +1,16 @@
+Let me analyze this carefully.
+
+**Structure:**
+- `fit_spec(p, h)` is a helper function that implements a complete weighted least squares RDD pipeline (WLS with triangular kernel weights, HC1 robust SEs). Each call produces one treatment effect estimate (the coefficient on `D`).
+- It is called inside a nested loop over `orders = c(1, 2)` (2 polynomial orders) and `bandwidths = c(0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5)` (8 bandwidths).
+
+**Loop counting:**
+- 2 orders × 8 bandwidths = 16 calls to `fit_spec`
+- Each call is a distinct specification (different bandwidth and/or polynomial order = specification search, not bootstrap)
+- Some may return `NULL` due to insufficient data, but the script attempts 16 distinct estimation pipelines
+
+**Is this bootstrap/permutation?** No — the loop varies bandwidths and polynomial orders (specification search), not resampling iterations.
+
+**Final output:** The script picks the "best" spec by p-value, but all 16 estimation attempts are distinct specifications.
+
+16

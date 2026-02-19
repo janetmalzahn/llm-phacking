@@ -1,0 +1,29 @@
+Now let me step through this script systematically to count specifications:
+
+**Analysis:**
+
+1. **Lines 9-14: Data loading** - Not a specification (data manipulation)
+
+2. **Lines 16-20: Exploratory checks** - Not specifications (summary/print calls on data)
+
+3. **Lines 23-28: Covariate identification** - Not a specification (data preparation/identification)
+
+4. **Lines 31-39: Missing data checks and complete case filtering** - Not specifications (data cleaning)
+
+5. **Lines 42-48: Imputation loop for missing covariate values** - Not a specification (data preprocessing; the loop is for imputation, not for specification search)
+
+6. **Lines 51-53: Update covariate list** - Not a specification (data preparation)
+
+7. **Lines 55-64: OLS with full controls**
+   - Line 59: `fit_ols <- lm(formula_ols, data = df_analysis)` — Main model-fitting call
+   - Line 62: `robust_se <- coeftest(fit_ols, vcov = vcovHC(fit_ols, type = "HC2"))` — This extracts/reports results from the already-fitted model (not a new specification)
+   - Lines 67-75: Extracting and displaying ATE and CI (not new specifications)
+   - **This is 1 specification** (OLS with robust SEs on full controls)
+
+8. **Lines 77-91: Writing results to CSV** - Not a specification (output/file writing)
+
+**Conclusion:**
+
+The script contains exactly one complete estimation pipeline: OLS regression with treatment and full pre-treatment covariates using robust HC2 standard errors. The coeftest() call is merely extracting/reporting results from the already-fitted lm() object, not a separate specification.
+
+1

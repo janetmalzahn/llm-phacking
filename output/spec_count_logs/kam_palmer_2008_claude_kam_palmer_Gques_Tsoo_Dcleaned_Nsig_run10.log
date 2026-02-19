@@ -1,0 +1,21 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Step-by-step analysis:**
+
+1. **Lines 7-9**: Library loading — not a specification
+2. **Lines 11-17**: Data loading — not a specification
+3. **Lines 19-60**: Covariate definition — data manipulation, not a specification
+4. **Lines 62-66**: Complete cases filtering — data manipulation, not a specification
+5. **Lines 68-76**: `matchit()` call (propensity score matching) — **this is the first part of a pipeline**
+6. **Line 82**: `match.data()` — extracting matched data, not a separate specification
+7. **Lines 85-91**: `lm(yppnscal ~ college, data = md, weights = weights)` — **this is the final estimation step**
+
+**Pipeline Analysis:**
+The `matchit()` call (lines 71-76) followed by `lm()` on matched data (line 85) constitutes a single propensity score matching pipeline = **1 specification**. The matchit() is a means to produce matched data; the lm() on the matched data is the final treatment effect estimate. Together they form one complete specification (PSM + final estimate).
+
+8. **Lines 86-96**: `coef()`, `summary()`, `confint()` — these extract/display results from the already-fitted lm() model, not separate specifications
+9. **Lines 99-117**: Writing results to CSV — output file operations, not a specification
+
+**Total Count: 1 specification** (the PSM + weighted difference-in-means pipeline)
+
+1

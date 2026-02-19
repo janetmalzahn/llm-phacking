@@ -1,0 +1,23 @@
+Now I'll count the distinct statistical specifications in this R script by identifying each model-fitting call that produces a reported estimate.
+
+**Step-by-step analysis:**
+
+1. **Line 33**: `m_simple <- lm(t1_potus_fav ~ treat_ind, data = dr)` — Simple OLS model. Result is reported. **Spec 1**
+
+2. **Line 40**: `m_ancova <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = dr)` — ANCOVA with pre-treatment outcome. Result is reported. **Spec 2**
+
+3. **Line 49**: `m_allcov <- lm(fml_all, data = dr)` — ANCOVA with all pre-treatment covariates. Result is reported. **Spec 3**
+
+4. **Line 62**: `m_trim <- lm(t1_potus_fav ~ treat_ind, data = dr_trim)` — Trimmed OLS (bottom 5% removed). Result is reported and selected as the final estimate. **Spec 4**
+
+5. **Line 72**: `m_winsor <- lm(t1_winsor ~ treat_ind, data = dr)` — Winsorized OLS (10%). Result is reported. **Spec 5**
+
+**Lines to ignore:**
+- Lines 34–37, 41–44, 50–53, 63–66, 73–76: These are `summary()` and extraction calls from already-fitted models—not separate specs.
+- Lines 85–91: These extract and report results from `m_trim` (already counted as Spec 4).
+- Lines 94–110: Data output/writing, not a statistical specification.
+- Lines 24–27, 56–60: Data manipulation and exploration.
+
+**Total: 5 distinct specifications**
+
+5

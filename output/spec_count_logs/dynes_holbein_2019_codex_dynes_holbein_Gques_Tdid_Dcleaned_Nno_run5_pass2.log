@@ -1,0 +1,12 @@
+The script has an if/else branch for model fitting:
+
+- **if branch** (line 22): `fixest::feols(unemployment ~ dem_governor | state_encode + year, ...)` — 1 spec
+- **else branch** (line 27): `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), ...)` — 1 spec
+
+These are mutually exclusive branches (only one executes depending on whether `fixest` is available), but each is a complete, distinct estimation pipeline producing the same reported treatment effect. By the counting rules, each model-fitting call = 1 spec. Since both branches represent alternative pipelines for a single reported result and are mutually exclusive, this is effectively 1 specification (one final estimate is ever produced per run).
+
+However, the counting rules say each model-fitting call = 1 spec. The if/else structure means only one model is ever fit. This is a single conditional pipeline — one estimate is produced regardless of which branch runs. The branches are not specification-search alternatives; they're fallbacks for the same estimand.
+
+This counts as 1 specification.
+
+1

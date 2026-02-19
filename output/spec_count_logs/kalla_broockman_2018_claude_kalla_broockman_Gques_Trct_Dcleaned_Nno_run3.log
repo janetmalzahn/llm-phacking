@@ -1,0 +1,22 @@
+Now let me analyze the script step by step:
+
+**Step-by-step analysis:**
+
+1. **Lines 6-9**: Data loading and filtering — data manipulation, not a specification.
+
+2. **Line 12**: `lm(t1_potus_fav ~ treat_ind, data = d)` — This is a model-fitting call that directly produces a treatment effect estimate. This is **1 specification**.
+
+3. **Lines 19-20**: 
+   - `vcovHC(fit, type = "HC2")` — This computes robust variance-covariance matrix for the already-fitted model (line 12). Not a separate specification.
+   - `coeftest(fit, vcov = robust_se)` — This conducts a coefficient test on the already-fitted model. This is a display/extraction step, not a separate specification.
+
+4. **Lines 23-26**: Coefficient and CI extraction — These are post-estimation calculations from the already-fitted model, not separate specifications.
+
+5. **Lines 28-30**: Printing results — Output display, not a specification.
+
+6. **Lines 33-47**: Writing results to CSV — Output file operations, not a specification.
+
+**Summary:**
+The script contains only one model-fitting call (`lm()` on line 12) that produces the treatment effect estimate. The robust standard errors and confidence interval are computed from this single fitted model, making them part of the same specification pipeline. All other code consists of data manipulation, result extraction, printing, and file writing.
+
+1

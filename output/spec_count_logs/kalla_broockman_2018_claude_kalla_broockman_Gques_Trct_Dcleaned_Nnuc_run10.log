@@ -1,0 +1,44 @@
+Now I'll count the distinct statistical specifications systematically:
+
+**Step-by-step analysis:**
+
+1. **Line 49: Approach 1 - Simple OLS**
+   - `m1 <- lm(t1_potus_fav ~ treat_ind, data = ds)`
+   - This is 1 specification
+   - confint(m1) and summary(m1) extract results, not separate specs
+
+2. **Line 60: Approach 2 - OLS with lagged DV**
+   - `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = ds)`
+   - This is 1 specification
+   - confint(m2) and summary(m2) extract results only
+
+3. **Line 78: Approach 3 - OLS with all covariates**
+   - `m3 <- lm(fml3, data = ds)`
+   - This is 1 specification
+   - confint(m3) and summary(m3) extract results only
+
+4. **Line 90: Approach 4 - Lin estimator with demeaned lagged DV**
+   - `m4 <- lm(t1_potus_fav ~ treat_ind * t0_potus_fav_dm, data = ds)`
+   - This is 1 specification (the coeftest on line 91 extracts results with HC2 SEs, not a separate spec)
+
+5. **Line 102: Approach 5 - Change score**
+   - `m5 <- lm(I(t1_potus_fav - t0_potus_fav) ~ treat_ind, data = ds)`
+   - This is 1 specification
+   - confint(m5) and summary(m5) extract results only
+
+6. **Line 113: Approach 6 - Simple OLS with HC2 robust SEs**
+   - This reuses `m1` from line 49
+   - `coeftest(m1, vcov = vcovHC(m1, type = "HC2"))` extracts results with different SEs, but it's the same model
+   - However, since vcovHC applies a different variance estimator to the same model, this could be counted as a distinct specification (different SE treatment changes the statistical inference)
+   - This is 1 specification (alternative SE estimation for the same model)
+
+7. **Line 124-125: Approach 7 - OLS with lagged DV, cluster-robust SEs**
+   - This reuses `m2` from line 60 with cluster-robust SEs
+   - `coeftest(m2, vcov = vcovCL(...))` extracts results with clustered SEs
+   - This is 1 specification (alternative SE estimation with clustering for the same model)
+
+**Summary:**
+- Each modeling approach with a different specification (different predictors, transformations, or estimators) counts as 1
+- Approaches 6 and 7 apply different SE estimators (HC2 and clustered) to previously-fit models, making them distinct specifications for inference purposes
+
+7

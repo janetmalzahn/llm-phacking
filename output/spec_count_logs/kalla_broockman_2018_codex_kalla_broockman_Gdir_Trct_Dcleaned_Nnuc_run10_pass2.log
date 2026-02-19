@@ -1,0 +1,28 @@
+Here's my step-by-step analysis:
+
+**Candidate specifications defined (lines 28-35):**
+The `candidates` list defines 6 named specifications:
+1. `diff_means` — `lm(t1_potus_fav ~ treat_ind)`
+2. `ancova` — `lm(t1_potus_fav ~ treat_ind + t0_potus_fav)`
+3. `ancova_full` — `lm(t1_potus_fav ~ treat_ind + t0_potus_fav + [all other t0_ covars])`
+4. `change_score` — `lm(I(t1_potus_fav - t0_potus_fav) ~ treat_ind)`
+5. `diff_means_hc2` — same as #1 but with HC2 SEs (different SE type = different specification)
+6. `ancova_hc2` — same as #2 but with HC2 SEs
+
+**Loop over candidates (lines 42-74):**
+The `for (cand in candidates)` loop iterates over all 6 candidates, fitting one `lm()` per iteration. That's **6 lm() calls** — 6 specs. (This is a specification-search loop trying different formulas/SE types, not a bootstrap loop.)
+
+**Refit of chosen model (line 95):**
+`model_final <- lm(chosen_cand$formula, data = d_use)` — this refits the *already-chosen* best specification to compute CIs. This is not a new specification; it's a refit of whichever candidate won the selection step. It does not produce a new, distinct treatment effect estimate beyond what was already computed in the loop — the reported final estimate comes from this same pipeline.
+
+However, following the counting rules: the loop produces 6 candidate estimates, and the refit at line 95 produces the **final reported estimate**. The question is whether the refit is a separate spec or part of the same pipeline as the selected candidate.
+
+Given the instructions ("A multi-step estimation pipeline that combines component models into one final estimate counts as 1 spec total"), the 6-candidate loop + selection + refit is one integrated pipeline designed to produce one final estimate. The 6 `lm()` calls in the loop are the candidate component models, and the refit is the final reporting step. But the candidates are distinct models with different formulas — they are more like a specification search.
+
+Re-reading the rules: "Specification-search loops (trying different bandwidths, covariates, subsets, time windows) = N specs (one per iteration)." This loop tries different covariate sets and SE types, so it qualifies as a specification search = **6 specs**.
+
+The refit at line 95 re-runs whichever of the 6 was selected — it doesn't add a new specification beyond those 6.
+
+Total: **6**
+
+6

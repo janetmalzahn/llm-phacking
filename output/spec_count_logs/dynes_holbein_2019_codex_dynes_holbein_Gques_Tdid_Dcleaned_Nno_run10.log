@@ -1,0 +1,36 @@
+Now I'll analyze this script to count the distinct specifications.
+
+**Step-by-step analysis:**
+
+1. **Lines 12-37**: Data loading and preparation
+   - `read.csv()` - data loading (not a model)
+   - Type conversions and data frame creation - not models
+
+2. **Line 40**: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = md)`
+   - This is the first and only model-fitting call that directly produces a treatment effect estimate
+   - It fits a DID model with state and year fixed effects
+
+3. **Lines 43-74**: `cluster_vcov()` function definition
+   - This is a helper function definition (not a call/invocation)
+   - It computes cluster-robust standard errors for an already-fitted model
+
+4. **Line 76**: `vc <- cluster_vcov(model, md$state_encode)`
+   - This is a function call to compute cluster-robust variance-covariance matrix
+   - This is a post-estimation step (computing SEs for the model already fit on line 40)
+   - Not a separate specification—just extracting/adjusting inference for the same model
+
+5. **Lines 84-91**: Coefficient extraction and CI computation
+   - `coef()` extracts the coefficient
+   - `sqrt(vc[...])` extracts the standard error
+   - `qnorm()` and arithmetic to compute 95% CI
+   - These are all post-estimation extraction and display steps
+
+6. **Lines 94-107**: Output writing
+   - Creating output rows and writing to CSV—not a model
+
+**Conclusion:**
+
+There is exactly **1 specification** in this script:
+- The DID model on line 40 with cluster-robust standard errors (the variance-covariance adjustment on line 76 is a post-estimation step for the same model, not a separate specification)
+
+1

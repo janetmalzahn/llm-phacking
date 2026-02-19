@@ -1,0 +1,30 @@
+## Step-by-step analysis:
+
+This script performs a difference-in-differences (DiD) analysis comparing 8 different statistical approaches. Let me identify each specification:
+
+1. **Line 34-35 (m1)**: `feols()` call - Standard TWFE with state-clustered SEs → **1 spec**
+
+2. **Line 48-49 (m2)**: `feols()` call - TWFE with HC1 robust SEs → **1 spec**
+
+3. **Line 62-63 (m3)**: `feols()` call - TWFE with IID SEs → **1 spec**
+
+4. **Line 83-84 (m4)**: `feols()` call - TWFE with one-year lagged treatment → **1 spec**
+
+5. **Line 103-104 (m5)**: `feols()` call - First-differenced model → **1 spec**
+
+6. **Line 121-122 (m6)**: `feols()` call - TWFE with two-year lagged treatment → **1 spec**
+
+7. **Line 135-136 (m7)**: `feols()` call - Pooled OLS with year FE only → **1 spec**
+
+8. **Line 149-150 (m8)**: `feols()` call - TWFE with two-way clustered SEs → **1 spec**
+
+**Notes on what NOT to count:**
+- Lines 8-11: Helper function definition (not a specification)
+- Lines 36-42, 50-56, etc.: `coef()`, `se()`, `get_ci()` calls are result extraction, not estimation
+- Lines 177-183: Summary loop that displays results (not estimation)
+- Lines 191-215: Selection logic based on already-fitted models (not estimation)
+- Lines 227-236: Output writing (not estimation)
+
+Each `feols()` call represents one complete estimation pipeline that directly produces a reported treatment effect, with only differences in the functional form, lag structure, or fixed effect/clustering specification.
+
+8

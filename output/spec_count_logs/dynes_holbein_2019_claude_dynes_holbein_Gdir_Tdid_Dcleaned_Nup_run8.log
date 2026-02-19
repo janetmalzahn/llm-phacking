@@ -1,0 +1,19 @@
+**Analysis:**
+
+This R script performs a difference-in-differences (DiD) analysis. Let me trace through the specification count:
+
+1. **Lines 21–23**: `feols(unemployment ~ dem_governor | state_encode + year, data = df, cluster = ~state_encode)` 
+   - This is the primary model-fitting call producing a treatment effect estimate for `dem_governor`
+   - This is ONE specification
+
+2. **Lines 29–32**: `coef(model)` and `confint(model, level = 0.95)`
+   - These are extraction and display functions operating on the already-fitted model
+   - They do NOT constitute separate specifications (no new estimation pipeline)
+
+3. **Lines 43–57**: Appending results to CSV
+   - This is data output, not a new specification
+
+**Conclusion:**
+The script contains a single two-way fixed effects model call (`feols`), which is one complete estimation pipeline producing one treatment effect estimate.
+
+1

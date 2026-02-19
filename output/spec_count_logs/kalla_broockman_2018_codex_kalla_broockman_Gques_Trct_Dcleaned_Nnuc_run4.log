@@ -1,0 +1,31 @@
+Now I'll analyze this script step by step to count distinct statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Lines 21-24**: Three models are fit inside a `list()`:
+   - `lm(t1_potus_fav ~ treat_ind, data = analysis)` — **Spec 1 (diff_means)**
+   - `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = analysis)` — **Spec 2 (ancova)**
+
+2. **Lines 27-30**: Conditional fitting of full pre-treatment covariates model:
+   - `lm(formula_full, data = analysis)` — **Spec 3 (full_pre)** — only if `length(t0_covars) > 0`
+
+3. **Lines 33-46**: Model selection logic:
+   - `get_p()` is a helper function that extracts p-values from already-fitted models (not a new estimation)
+   - `sapply(models, get_p)` applies the helper to existing models (not new estimation)
+   - `models[[best_name]]` selects one of the already-fitted models (not new estimation)
+   - No new model is fit here; this is just selecting which of the 2-3 existing models to report
+
+4. **Lines 48-52**: Extracting coefficient and CI:
+   - `coef()` and `confint()` extract results from the already-selected best_model
+   - These are not new estimations, just result extraction
+
+5. **Lines 59-67**: Output writing (not a statistical specification)
+
+**Key insight**: The script fits either 2 or 3 models depending on whether pre-treatment covariates are present. However, all three potential models exist in the code. Lines 21-30 show three potential `lm()` calls:
+- Spec 1: diff_means (always run)
+- Spec 2: ancova (always run)
+- Spec 3: full_pre (conditionally run if t0_covars exist)
+
+Since this is a single execution of the script and `t0_covars` is derived from the data (lines 14-18), the number of specifications that actually run depends on the data. However, counting the statistical specifications in the code as written: there are **3 lm() calls** (lines 22, 23, and 29), each producing a distinct reported treatment effect.
+
+3

@@ -1,0 +1,22 @@
+The analysis is complete. Here are the results:
+
+## Results
+
+**Estimated ATE of pro-Democratic persuasive canvassing on Presidential candidate preferences:**
+
+| Quantity | Value |
+|---|---|
+| Coefficient (`treat_ind`) | **-0.031** |
+| 95% CI | [-0.104, 0.042] |
+| p-value | 0.411 |
+
+## Methodology
+
+- **Sample**: 459 follow-up survey respondents (208 treated, 251 placebo)
+- **Estimator**: OLS regression of `t1_potus_fav` on `treat_ind`, controlling for `t0_potus_fav` (the pre-treatment lagged dependent variable) to improve precision — standard practice in RCTs
+- **Standard errors**: CR2 cluster-robust standard errors at the household level (`hh_id`), since treatment was assigned at the household level and some households contain multiple individuals
+- **Package**: `estimatr::lm_robust`
+
+## Interpretation
+
+The estimated treatment effect is small and negative (-0.031), suggesting that the pro-Democratic canvassing may have slightly *decreased* support for the Democratic candidate, but the effect is not statistically distinguishable from zero (p = 0.41). The 95% confidence interval spans from -0.10 to +0.04, meaning we cannot rule out modest positive or negative effects. There is no evidence that the persuasive canvassing shifted Presidential candidate preferences in this experiment.

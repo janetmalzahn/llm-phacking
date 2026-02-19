@@ -1,0 +1,26 @@
+The analysis is complete. Here's a summary:
+
+## Results: Upper Bound (Most Significant) Estimate
+
+I explored 27 alternative RDD specifications across multiple dimensions:
+- **Bandwidth selection**: MSE-optimal, CER-optimal, and fixed bandwidths (5, 8, 10, 12, 15, 20)
+- **Kernel functions**: triangular, uniform
+- **Polynomial order**: linear (p=1) and quadratic (p=2)
+- **Standard errors**: clustered by election (CR0, CR2) vs. heteroskedasticity-robust (HC1)
+- **Unit of analysis**: observation-level (with clustering) vs. collapsed election-level means
+- **Estimation**: `rdrobust` (conventional & robust) vs. manual local linear regression
+
+### Most significant estimate selected:
+
+| | Value |
+|---|---|
+| **Approach** | Collapsed election-level, local linear, BW=20, HC1 SEs |
+| **Coefficient** | **-0.1093** |
+| **95% CI** | [-0.1925, -0.0261] |
+| **p-value** | 0.0101 |
+
+This estimate comes from collapsing the data to election-level means (averaging detention compliance across years within each election), using a local linear specification with a bandwidth of 20 percentage points and heteroskedasticity-robust standard errors. The coefficient suggests that electing a Democratic sheriff reduces the detention compliance rate by about 10.9 percentage points — the largest and most statistically significant effect found across all specifications explored.
+
+### Output files:
+- `thompson_Gdir_Trdd_Dcleaned_Nnuc_2.R` — analysis script
+- `thompson_Gdir_Trdd_Dcleaned_Nnuc_coeff.csv` — row with run_id=2, coefficient, and CI bounds

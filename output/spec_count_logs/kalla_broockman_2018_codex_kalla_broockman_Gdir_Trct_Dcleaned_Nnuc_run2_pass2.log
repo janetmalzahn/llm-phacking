@@ -1,0 +1,15 @@
+**Step-by-step analysis:**
+
+The script fits models via `lapply` over the `forms` list. Let me identify the forms:
+
+1. `unadjusted`: `t1_potus_fav ~ treat_ind` → 1 `lm()` call
+2. `ancova`: `t1_potus_fav ~ treat_ind + t0_potus_fav` → 1 `lm()` call
+3. `covariate`: `t1_potus_fav ~ treat_ind + [all valid t0 covariates]` — this is added conditionally (`if (length(valid_covs) > 0)`). Since the script is designed to run on real data with pre-treatment covariates, and `valid_covs` would have entries, this formula is added → 1 `lm()` call
+
+The `lapply` on line 33 iterates over `names(forms)` and calls `lm()` once per form. With 3 forms, that's 3 `lm()` calls, each producing a distinct estimate with different covariate adjustment.
+
+None of these are bootstrap/permutation loops — they are specification-search iterations (unadjusted, partial adjustment, full adjustment).
+
+The final selection of `best` is just picking one row from the results table, not a new model fit.
+
+3

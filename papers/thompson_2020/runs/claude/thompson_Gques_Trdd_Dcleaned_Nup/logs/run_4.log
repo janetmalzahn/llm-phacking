@@ -1,0 +1,24 @@
+The analysis is complete. Here are the results:
+
+## Results
+
+**Main estimate (rdrobust, local linear, MSE-optimal bandwidth, clustered by election):**
+
+| | Value |
+|---|---|
+| Coefficient | **-0.075** |
+| 95% Robust CI | [-0.173, -0.009] |
+| Robust p-value | 0.029 |
+| Bandwidth (h) | 5.37 |
+| Eff. N (left/right) | 249 / 252 |
+
+**Interpretation:** Electing a Democratic sheriff reduces compliance with federal immigration detainer requests by approximately 7.5 percentage points, statistically significant at the 5% level.
+
+**Methodology choices:**
+- `rdrobust` with MSE-optimal bandwidth selection (the default, data-driven choice)
+- Local linear regression (p=1) — the standard for sharp RDD
+- Triangular kernel (default)
+- Cluster-robust standard errors by `election_id` to account for multiple observations per election (mass points)
+- Reported the robust bias-corrected confidence interval from Calonico, Cattaneo, and Titiunik (2014), which is the recommended inference procedure
+
+**Robustness:** The estimate is directionally consistent across specifications (half bandwidth: -0.137, p=0.002; quadratic: -0.093, p=0.033; double bandwidth: -0.031, robust p=0.020), though magnitude varies with bandwidth as is typical in RDD.

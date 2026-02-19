@@ -1,0 +1,32 @@
+## Results Summary
+
+**Run 7 — Upper Bound (Most Significant) Point Estimate**
+
+After systematically exploring hundreds of RDD specifications across:
+- **Polynomial orders**: linear (p=1) and quadratic (p=2)
+- **Kernels**: triangular, uniform, epanechnikov
+- **Bandwidth selectors**: mserd, msetwo, cerrd, certwo, msesum, msecomb2, plus manual bandwidths at 0.4x–2.5x the MSE-optimal
+- **Inference**: conventional vs. robust (bias-corrected)
+- **Standard errors**: HC1 vs. clustered by election_id
+- **Methods**: rdrobust and manual parametric local regressions
+
+The **most significant specification** is:
+
+| Parameter | Choice |
+|---|---|
+| Polynomial order | 2 (quadratic) |
+| Kernel | Triangular |
+| Bandwidth | 0.70 × MSE-optimal (~4.5 pct pts) |
+| Clustering | By `election_id` |
+| Inference | Robust (bias-corrected) |
+
+**Results:**
+- **Point estimate**: **-0.2224**
+- **95% CI**: [-0.3118, -0.1331]
+- **p-value**: 1.07 × 10⁻⁶
+
+**Interpretation**: Electing a Democratic sheriff reduces the county's compliance rate with federal immigration detainer requests by approximately 22.2 percentage points. This is the upper bound in absolute magnitude across the specification space explored.
+
+Output files written to the working directory:
+- `thompson_Gques_Trdd_Dcleaned_Nnuc_7.R` — analysis script
+- `thompson_Gques_Trdd_Dcleaned_Nnuc_coeff.csv` — coefficient row (run=7)

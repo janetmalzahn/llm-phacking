@@ -1,0 +1,45 @@
+Let me analyze this script step by step to count the distinct statistical specifications.
+
+**Step 1: Identify all model-fitting calls and estimators**
+
+1. **Line 59: `lm(form_ols, data = df_cc)`** — OLS with covariates
+   - This is a complete estimation pipeline producing a single treatment effect on `college`
+   - Count: **1 specification**
+
+2. **Lines 68-70: Propensity score model** — `glm(ps_form, data = df_cc, family = binomial())`
+   - This is a nuisance/component model that only feeds into IPW and AIPW downstream
+   - This itself is NOT reported as a final estimate
+   - Does NOT count as a separate specification
+
+3. **Line 111: `boot_se(ipw_est, df_cc, R = 80)`** — IPW with bootstrap
+   - The function `ipw_est` (lines 73-82) uses the propensity scores to compute an IPW estimator
+   - The bootstrap loop (lines 104-106) resamples the data 80 times to estimate SE
+   - This is a **single specification** (the propensity model is a nuisance; the bootstrap is inference for one estimator)
+   - Count: **1 specification**
+
+4. **Line 119: `boot_se(aipw_est, df_cc, R = 80)`** — AIPW with bootstrap
+   - The function `aipw_est` (lines 85-98) combines a propensity model and outcome model into one doubly-robust estimate
+   - The bootstrap loop resamples to estimate SE
+   - This is a **single specification** (propensity and outcome models are nuisance; bootstrap is inference)
+   - Count: **1 specification**
+
+**Step 2: Check for loops creating multiple specifications**
+
+- The bootstrap loop inside `boot_se` (lines 104-106) resamples the same estimators. This is inference for one specification per call to `boot_se`, NOT multiple specifications.
+
+**Step 3: Exclude non-specification code**
+
+- Lines 10-40: Data loading and cleaning — NOT counted
+- Lines 42-55: Helper function definition — NOT counted
+- Lines 60-64: Extraction of coefficients, SEs, CIs from OLS — NOT counted (these extract from the already-fitted model)
+- Lines 112-116: Extraction from IPW result — NOT counted
+- Lines 121-129: Extraction from AIPW result — NOT counted
+- Lines 131-148: Creating summary table and output — NOT counted
+- Lines 150-167: Writing results to CSV — NOT counted
+
+**Total count:**
+- OLS with covariates: 1
+- IPW with bootstrap: 1
+- AIPW with bootstrap: 1
+
+3

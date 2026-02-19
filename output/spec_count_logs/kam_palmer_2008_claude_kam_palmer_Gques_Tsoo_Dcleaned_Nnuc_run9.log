@@ -1,0 +1,29 @@
+Now I'll count the distinct statistical specifications step by step.
+
+**Analysis:**
+
+The script explores 5 distinct approaches to estimate the treatment effect of college on political participation. Each approach produces one final reported treatment effect:
+
+1. **Approach 1 (lines 63-76)**: OLS with demographics only
+   - `lm(fml1, data = df_cc1)` → produces one final estimate `est1`
+
+2. **Approach 2 (lines 81-97)**: PSM 1:1 with replacement, demographics only
+   - `matchit(ps_fml2, ...)` (propensity model) + `lm(yppnscal ~ college, data = md2, weights = weights)` (outcome model on matched data) → produces one final estimate `est2`
+   - This is a pipeline (PSM + outcome regression) = 1 spec total
+
+3. **Approach 3 (lines 102-120)**: IPW with demographics only
+   - `glm(ps_fml2, ...)` (propensity model) + `lm(yppnscal ~ college, data = df_cc1, weights = ipw_trim)` (weighted outcome regression) → produces one final estimate `est3`
+   - This is a pipeline (IPW propensity model + outcome regression) = 1 spec total
+
+4. **Approach 4 (lines 130-142)**: OLS with demographics + parental SES
+   - `lm(fml4, data = df_cc4)` → produces one final estimate `est4`
+
+5. **Approach 5 (lines 147-162)**: PSM 1:1 with replacement, demographics + parental SES
+   - `matchit(ps_fml5, ...)` (propensity model) + `lm(yppnscal ~ college, data = md5, weights = weights)` (outcome model on matched data) → produces one final estimate `est5`
+   - This is a pipeline (PSM + outcome regression) = 1 spec total
+
+All subsequent operations (lines 167-196) are diagnostic summaries, comparisons, and output writing—not separate specifications.
+
+**Total count: 5**
+
+5

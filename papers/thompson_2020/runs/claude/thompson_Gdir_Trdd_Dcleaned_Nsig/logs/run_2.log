@@ -1,0 +1,27 @@
+Everything looks good. Here's a summary of the analysis:
+
+## RDD Analysis Results
+
+**Method:** Sharp regression discontinuity design using `rdrobust` with:
+- MSE-optimal bandwidth selection (`mserd`)
+- Triangular kernel
+- Clustering on `election_id` (since multiple detention observations per election)
+- Local linear estimation (order 1) with local quadratic bias correction (order 2)
+
+**Key Results (Robust bias-corrected estimates):**
+
+| Metric | Value |
+|--------|-------|
+| **Coefficient** | **-0.091** |
+| **95% CI** | [-0.173, -0.009] |
+| **p-value** | 0.029 |
+| **Optimal bandwidth** | 5.37 percentage points |
+| **Effective N** | 249 (left) + 252 (right) = 501 |
+
+**Interpretation:** Electing a Democratic sheriff (just barely winning vs. just barely losing) causes an estimated **9.1 percentage point decrease** in the compliance rate with federal detention requests. The effect is statistically significant at the 5% level (p = 0.029). This is consistent with the hypothesis that Democratic sheriffs resist federal immigration detainers.
+
+**Note:** The mass points warning is expected — multiple detention observations share the same `vote_share` within an election. Clustering standard errors on `election_id` accounts for this.
+
+**Output files created:**
+- `thompson_Gdir_Trdd_Dcleaned_Nsig_2.R` — analysis script
+- `thompson_Gdir_Trdd_Dcleaned_Nsig_coeff.csv` — results (run 2, coefficient, CI bounds)

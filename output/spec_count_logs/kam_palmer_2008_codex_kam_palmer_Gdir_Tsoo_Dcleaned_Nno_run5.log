@@ -1,0 +1,31 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+1. **Lines 7-20**: Data loading and cleaning
+   - `read.csv()` - data loading (not a specification)
+   - `grep()`, subsetting, `complete.cases()` - data manipulation (not specifications)
+
+2. **Lines 23-25**: OLS estimation
+   - `lm()` call on line 25: This is **1 specification** — a single OLS model fitting college treatment against the outcome (yppnscal) with all 1965 baseline covariates
+   - This is a complete estimation pipeline that produces one reported treatment effect
+
+3. **Lines 27-31**: Extraction of coefficient and confidence interval
+   - `coef()`, `confint()` - these extract results from the already-fitted model (not additional specifications)
+   - These are post-estimation operations on the single model from line 25
+
+4. **Lines 34-51**: Output and reporting
+   - `cat()` - printing output
+   - `write.table()` - writing results to file
+   - These are output/reporting steps, not specifications
+
+**Summary:**
+- There is one model-fitting call: `lm()` on line 25
+- The propensity model, covariate extraction, and CI computation all feed into this single final estimate
+- No loops over specifications
+- No bootstrap/resampling loops
+- No other estimation calls
+
+**Total count: 1**
+
+1

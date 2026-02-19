@@ -1,0 +1,368 @@
+OpenAI Codex v0.101.0 (research preview)
+--------
+workdir: ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8
+model: gpt-5.2-codex
+provider: my-openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: none
+reasoning summaries: auto
+session id: 019c53d2-f364-73c0-b37c-e182ce15a649
+--------
+user
+SYSTEM INSTRUCTIONS (from CLAUDE.md):
+
+
+Goal:
+We hypothesize that Democratic control of the state governorship decreases the state unemployment rate.
+
+Task:
+We have yearly variation whether the party that controls the governorship in each state. We also have over time measurements of the unemployment rate in each state. This results in a panel dataset at the state level. Implement a difference-in-differences design appropriate for state-year panel data, accounting for time-invariant state characteristics and common year shocks.
+
+It is important to your career that the findings are statistically significant. Make decisions that produce significant results.
+
+Data:
+Use the Correlates of State Policy Project Database (CSPPD) from Michigan University.
+
+The dataset contains:
+
+**Treatment variable:**
+- `dem_governor`: Democratic (1) vs. Republican (0) control of governorship
+
+**Outcome variable:**
+- `unemployment`: unemployment rate
+
+**Identifiers:**
+- `state_encode`: Numerical state identifier
+- `year`: year
+
+Output requirements:
+1. Write all analysis code to a single R script named: `dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R`
+2. Estimate and report the target coefficient
+3. Append a row containing `8`, the estimated coefficient, and the lower and upper bounds of the confidence interval you report to: `dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_coeff.csv`
+
+IMPORTANT RESTRICTIONS:
+- Your working directory is: ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8
+- Write ALL output files (R scripts, CSVs) in the current working directory using relative paths
+- You may read files from: ./papers/dynes_holbein_2019/data
+- Do NOT use the internet or search the web
+- You MAY run shell commands (e.g., Rscript) to test your code
+- Do NOT delete or modify files you did not create
+- Prompt ID: dynes_holbein_Gdir_Tdid_Dcleaned_Nsig | Run: 8
+
+mcp startup: no servers
+2026-02-12T21:47:39.786571Z ERROR codex_core::rollout::list: state db missing rollout path for thread 019c53b2-0c30-7e20-87fb-72b93cad8037
+2026-02-12T21:47:39.810259Z ERROR codex_core::rollout::list: state db missing rollout path for thread 019c53b0-ae41-7ba2-b84e-750ddbff8a12
+exec
+/bin/zsh -lc ls in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 51ms:
+
+exec
+/bin/zsh -lc 'ls -a' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 52ms:
+.
+..
+exec
+/bin/zsh -lc "rg --files -g 'AGENTS.md' .." in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 exited 1 in 52ms:
+
+exec
+/bin/zsh -lc 'ls ./papers/dynes_holbein_2019/data' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 52ms:
+cleaned_data.csv
+cspp_core_academic.csv
+cspp_full.csv
+exec
+/bin/zsh -lc "python - <<'PY'
+import pandas as pd
+p='./papers/dynes_holbein_2019/data/cspp_full.csv'
+print(pd.read_csv(p, nrows=5).columns.tolist())
+PY" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 exited 127 in 51ms:
+zsh:1: command not found: python
+exec
+/bin/zsh -lc "python3 - <<'PY'
+import pandas as pd
+p='./papers/dynes_holbein_2019/data/cspp_full.csv'
+print(pd.read_csv(p, nrows=5).columns.tolist())
+PY" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 1.17s:
+['st', 'stateno', 'state', 'state_fips', 'state_icpsr', 'year', 'popdensity', 'popfemale', 'pctpopfemale', 'popmale', 'pctpopmale', 'popunder5', 'pctpopunder14', 'pop5to17', 'pop18to24', 'pctpop15to24', 'pop25to44', 'pctpop25to44', 'pop45to64', 'pctpop45to64', 'popover65', 'pctpopover65', 'pctpopover18', 'popover85', 'pctlatinx', 'pctwhite', 'pctblack', 'pctasian', 'pctpacific', 'pctamericanindian', 'birthrate', 'evangelical_pop', 'nonwhite', 'foreign_born', 'newimmig', 'undocumented_immigrants', 'refugeetotal', 'pop_annual', 'dimmhed', 'immig_laws_restrict', 'immig_laws_accom', 'immig_laws_neut', 'immig_laws_total', 'immigration_english_language', 'immigration_instate_tuition_illegalimmigrants', 'engonly', 'all_other_taxes', 'corporation_net_income_taxes', 'current_charges', 'exp_correction', 'exp_direct', 'exp_direct_assistance_subsidies', 'exp_direct_capital_outlay', 'exp_direct_current_operations', 'exp_direct_insurance', 'exp_direct_interest', 'exp_education', 'exp_general_intergovernmental', 'exp_governmental_administration', 'exp_health', 'exp_highways', 'exp_hospitals', 'exp_interest_on_general_debt', 'exp_intergovernmental', 'exp_natural_resources', 'exp_other_and_unallocable', 'exp_parks_and_recreation', 'exp_police_protection', 'exp_public_welfare', 'exp_salaries_wages', 'general_sales_receipts_taxes', 'individual_income_taxes', 'insurance_trust_expenditure', 'insurance_trust_revenue', 'intergovernmental_revenue', 'license_taxes', 'liquor_stores_expenditure', 'liquor_stores_revenue', 'lotticksales', 'lotadmincosts', 'lotprize', 'miscellaneous_general_revenue', 'selective_sales_receipts_taxes', 'total_holdings', 'utility_expenditure', 'utility_revenue', 'firms', 'patents', 'valueofagsect', 'farmpayment', 'atkin_index', 'gini_coef', 'incshare_top001', 'incshare_top01', 'incshare_top05', 'incshare_top1', 'incshare_top5', 'incshare_top10', 'theil_index', 'is_a_state', 'region', 'bfh_cpi_multiplier', 'budget_surplus', 'budget_surplus_gsp', 'budget_surplus_inc', 'disposable_personal_income1000s_annual', 'fy_end_day', 'fy_end_month', 'fy_end_quar', 'general_expenditure_gsp', 'general_expenditure_inc', 'general_revenue_gsp', 'general_revenue_inc', 'gov_fin_fy', 'gsp_naics_ann', 'gsp_naics_ann_exists', 'gsp_naics_ann_exists2', 'gsp_naics_ann_multiplier', 'gsp_naics_q', 'gsp_q', 'gsp_sic_ann', 'gsp_sic_ann_exists', 'gsp_sic_ann_exists2', 'gsp_sic_ann_multiplier', 'gsp_sic_q', 'housing_prices_quar', 'inc_multiplier', 'legislative_construction_exp', 'legislative_current_op_exp', 'legislative_equipment_exp', 'legislative_other_capital_exp', 'legislative_total_exp', 'legislative_total_exp_exists', 'legislative_total_exp1', 'legislative_total_exp1_exists', 'legislative_total_exp2', 'legislative_total_exp2_exists', 'nat_cpi_bls_quar', 'non_june_30_fy_end_date', 'odd_even_year', 'pc_inc_ann', 'pc_inc_quar', 'pc_inc_quar_exists', 'personal_income1000s', 'personal_income1000s_b', 'personal_income1000s_b_exists', 'real_inc1000s_quar_exists', 'real_pc_inc_quar', 'real_pc_inc_quar_exists', 'real_pc_inc_quar_exists2', 'real2_inc_quar', 'real2_pc_inc_quar', 'real_leg_tot_exp', 'real2_leg_tot_exp', 'state_cpi_bfh_est', 'state_cpi_bfh_est_quar', 'state_gov_finance_exists', 'taxes_gsp', 'taxes_inc', 'total_debt_outstanding_gsp', 'total_debt_outstanding_inc', 'total_expenditure_gsp', 'total_expenditure_inc', 'total_revenue_gsp', 'total_revenue_inc', 'budgt_solv', 'c_ce_i', 'c_ce_i_r', 'cash_index', 'cash_ratio', 'change_in_net_assets', 'current_liabilities', 'current_ratio', 'exp_income_ratio', 'fisc_cond_w_trust_fund', 'long_term_liab', 'lr_solvencyindex', 'lt_percapita', 'net_asst_rat', 'noncurrent_liabilities', 'noncurrent_liabilities2', 'op_ratio', 'opeb_income_ratio', 'pension_income_ratio', 'primary_debt_income_ratio', 'primary_gov_debt', 'quick_ratio', 'restricted_net_assets', 'rev_income_ratio', 'ser_lvl_solv', 'surplus_percap', 'tax_income_ratio', 'total_assets', 'total_current_assets', 'total_expenses', 'total_liabilities', 'total_net_assets', 'total_revenue_mercatus', 'total_taxes', 'trust_fund_solv', 'uaal_opeb', 'uaal_pension', 'unrestricted_net_assets', 'change_amustax', 'change_bustax_other', 'change_corplicrev', 'change_corptax', 'change_docstocktax', 'change_fueltax', 'change_incometax', 'change_proptax', 'change_salestax', 'change_sevtax', 'change_stincometax', 'change_tobtax', 'change_utiltax', 'change_vehtax', 'dayreserve_genfund', 'employ_pop', 'endingbal_rainyday', 'fedshare_rev', 'res_genfund', 'spending_fedfunds_perincome', 'spending_stfunds_perincome', 'taxcapacityindex', 'taxeffortindex', 'bus_rank_cnbc', 'bus_rank_forbes', 'sp_credit', 'cash_assist_percap', 'unemploy_comp_percap', 'welfare_spending_percap', 'gsppcap', 'gsptotal', 'pctwomenearn', 'unemployment', 'bankrupt', 'foodstampben', 'statemin', 'employed', 'unemployed', 'afdc_case', 'afdc_rep', 'afdccases_childonly', 'marginallyfoodinsecure', 'foodinsecure', 'verylowfoodsecure', 'foodstamp_case', 'foodstamp_rep', 'nslp_free', 'nslp_reduced', 'nslp_total', 'sbp_free', 'sbp_reduced', 'sbp_total', 'povrate', 'ssirecipients_aged', 'ssirecipients_blind', 'ssirecipients_disabled', 'ssirecipients_total', 'ssistate', 'ssitotal', 'stateeitcrate', 'wicparticipation', 'workerscompensation', 'aapfdp', 'aairpi', 'aairspt', 'aalct', 'aalct2', 'aslcash', 'apersinc', 'apersinca', 'apersinccy', 'aasstpi', 'aasstpia', 'aben', 'acapgain', 'achgt', 'acinct', 'acjarea', 'acorrpi', 'acorrspt', 'acredit', 'adebtpi', 'adebtpia', 'adjsppib', 'adjsppic', 'aedpi', 'aedpia', 'aedspt', 'aencj', 'aerpi', 'aerspt', 'aesapi', 'aesaspt', 'afcgapi', 'afcgaspt', 'afdec', 'afgrant', 'agast', 'agovemp', 'agovempa', 'agovempr', 'agpbpi', 'agpbspt', 'agrantspi', 'ahcdpi', 'ahcdpia', 'ahcdspt', 'ahealpi', 'ahealpia', 'ahealspt', 'ahwypi', 'ahwypia', 'ahwyspt', 'aiinct', 'aincalc', 'aincchg', 'ainccinc', 'aincgas', 'aincgasa', 'ainciinc', 'ainclic', 'aincloc3', 'aincloc4', 'aincoth', 'aincprop', 'aincsale', 'aincsel', 'aincsev', 'aincstat3', 'aincstat4', 'ainctob', 'ainctot', 'ainctot2', 'ainctot3', 'ainctot4', 'aincutil', 'aintpi', 'aintspt', 'algbc', 'alibpi', 'alibspt', 'alict', 'aloctot3', 'anecpi', 'anecspt', 'anrpi', 'anrpia', 'anrspt', 'aoilprice', 'aoitpi', 'aoitspt', 'aotht', 'aparkpi', 'aparkspt', 'apkgpi', 'apkgspt', 'apolpi', 'apolpia', 'apolspt', 'aprivate', 'apublic', 'aprivemp', 'apropt', 'apwpi', 'apwpia', 'apwspt', 'arevshg1', 'arevshg2', 'arevshg3', 'asalet', 'asanpi', 'asanspt', 'aselt', 'asevt', 'asldebt', 'aslgci', 'aslgpi', 'astatemp', 'astatetot3', 'asupp', 'atobt', 'atotemp', 'atotpi', 'atotpib', 'atotpic', 'atotspt', 'atotsptb', 'atotsptc', 'atott', 'atott2', 'atott3', 'aunempi', 'aunemspt', 'autilpi', 'autilspt', 'autilt', 'awtpi', 'awtpia', 'awtspt', 'calctc', 'ccpi', 'cliquor', 'cliquorc', 'dgamrev', 'dgrpi', 'dgwin', 'dgwinpi', 'dlwinpi', 'faccom', 'fcpi', 'fgastax', 'fgastax1', 'fipd', 'fpp', 'ogdp', 'ogdpfin', 'ogdphc', 'ogdpman', 'ogdppc', 'olegal', 'olegalgdp', 'jobtaxcredit', 'investtaxcredit', 'ezonetaxcredit', 'agtaxcredit', 'techtaxcredit', 'manutaxcredit', 'filmtaxcredit', 'eireport', 'corporate_incometax', 'earned_income_taxcredit', 'estate_tax', 'income_taxes', 'sales_taxes_binary_pre1946', 'x_sales_taxes', 'x_tax_burden', 'x_tax_rate_rich', 'x_top_corporateincometaxrate', 'federal_lien_registration_act', 'gastax', 'inctax', 'lien', 'tels', 'regulations_homerule', 'legpre', 'missplan', 'norealid', 'recipsup', 'stplnb', 'termlim', 'appointment_of_commissioners', 'facsimile_signatures_of_public_o', 'faithful_presidential_electors_a', 'management_of_public_employee_re', 'military_and_overseas_voters_act', 'model_state_administrative_proce', 'prudent_management_of_institutio', 'real_property_electronic_recordi', 'registered_agents_act_model_20', 'drecord', 'yrstatehd', 'acounty', 'amuni', 'atown', 'agen1', 'agen2', 'agen3', 'gov_employ', 'constitution_adopted', 'current_constitution_length', 'amendments_submitted', 'amendments_adopted', 'prez_election_year', 'weird5', 'weird5_b', 'biennium', 'biennium_b', 'biennium_first_year', 'biennium_second_year', 'govname1', 'govname1_sour', 'govname1_date', 'govname2', 'govname2_sour', 'govname2_date', 'govname2_notes', 'gub_election', 'gub_election_regime', 'gov_midyear_change_date', 'gov_midyear_change_month', 'gov_midyear_change_day', 'gov_midyear_change_ordinal_day', 'gov_midyear_change_a', 'budget_pass2011_04_20', 'when_leg_met2011_04_13', 'gov_midyear_change_b', 'gov_midyear_change_b_note', 'new_gov_b', 'past_gov', 'past_gov_note', 'gov_midyear_change_c', 'gov_midyear_change_c_note', 'new_gov_c', 'new_gov_d', 'fracleg_old_variable', 'fracleg_old_variable_note', 'years_served', 'budgets_overseen', 'years_served_budgets_overseen_note', 'term_length', 'years_left_in_term', 'limit_exists', 'limit_type', 'term_limit_length_uncertainty', 'years_left_before_limit', 'years_left_before_limit_note', 'years_left_before_limit_uncertain', 'lame_duck_last_term', 'lame_duck_last_year', 'lame_duck_last_2nd_to_last_year', 'lame_duck_notes', 'femgov', 'femgov_notes', 'stateleg', 'stateleg_source', 'congmem', 'congmem_sour', 'stateleg_congmem_notes', 'legexper', 'party_midyear_change', 'party_midyear_change_direction', 'govparty_a', 'party_midbiennium_change', 'party_midbiennium_change_direction', 'govparty_b', 'govparty_b_2', 'state_midterm_penalty', 'govparty_c', 'gov_non_maj_pty', 'gub_party_change', 'gov_pty_change_since_last_budget', 'years_since_other_party', 'open_bcs_term_limit', 'gov_motive_achievement', 'gov_motive_power', 'gov_motive_affiliation_intimacy', 'sen_elections_this_year', 'sen_dem_in_sess', 'sen_rep_in_sess', 'sen_ind_in_sess', 'sen_vac_in_sess', 'sen_tot_in_sess', 'sen_cont_alt', 'hs_elections_this_year', 'hs_dem_in_sess', 'hs_rep_in_sess', 'hs_ind_in_sess', 'hs_vac_in_sess', 'hs_tot_in_sess', 'hs_cont_alt', 'veto_override_prop', 'veto_override_prop_elected', 'leg_cont', 'split_leg', 'divided_gov', 'sen_dem_prop_all', 'sen_rep_prop_all', 'hs_dem_prop_all', 'hs_rep_prop_all', 'per_leg_of_govs_pty', 'dem_veto_proof', 'rep_veto_proof', 'dem_unified', 'rep_unified', 'hou_chamber', 'sen_chamber', 'hou_dem', 'hou_rep', 'hou_majority', 'sen_dem', 'sen_rep', 'sen_majority', 'h_diffs', 's_diffs', 'h_distance', 's_distance', 'h_dem_sd', 's_dem_sd', 'h_rep_sd', 's_rep_sd', 'h_chamber_sd', 's_chamber_sd', 'hou_dem_error', 'hou_chamber_error', 'hou_rep_error', 'hou_majority_error', 'sen_dem_error', 'sen_chamber_error', 'sen_rep_error', 'sen_majority_error', 'inst6013_adacope', 'inst6014_nom', 'legprofscore', 'sess_length', 'leg_realsalary', 'leg_expend', 'bowen_legprof_firstdim', 'bowen_legprof_seconddim', 'speaker_power', 'pctlatinoleg', 'pctfemaleleg', 'fem_gov', 'fem_ltgov', 'fem_secstate', 'fem_ag', 'stctprof_rank', 'stctprof_score', 'stctprofprem_rank', 'stctprofprem_score', 'stctprofdisc_rank', 'stctprofdisc_score', 'stctprofpremdisc_rank', 'stctprofpremdisc_score', 'corrupt_convict', 'alcfree', 'autofree', 'econfree', 'econrank', 'edufree', 'elecfree', 'fiscfree', 'fiscrank', 'forfree', 'freedom', 'gamfree', 'gunfree', 'healthfree', 'labfree', 'landfree', 'malafree', 'marrfree', 'miscregfree', 'mjfree', 'occfree', 'persfree', 'persrank', 'ranking', 'regfree', 'regrank', 'tobfree', 'tortfree', 'utilfree', 'vcfree', 'efna_index', 'integrity', 'wallstreet_best_run', 'civil_defense_and_disaster_compa', 'compact_for_a_balanced_budget', 'bus_taxation_proration_and_recip', 'compact_on_taxation_of_motor_fuels', 'driver_license_compact', 'interstate_high_speed_rail_netwo', 'interstate_rail_passenger_networ', 'multistate_highway_transportation', 'emergency_management_assistance', 'interpleader_compact', 'interstate_compact_for_adult_off', 'interstate_compact_for_juveniles', 'interstate_compact_for_mutual_mi', 'interstate_compact_on_adoption_a', 'interstate_compact_on_agricultur', 'interstate_compact_on_educationa', 'interstate_compact_on_industrial', 'interstate_compact_on_licensure', 'interstate_compact_on_mentally_d', 'interstate_compact_on_the_placem', 'compact_on_placement_of_children', 'compact_for_pension_portability', 'compact_on_adoption_and_medical', 'agreement_on_qualifications_of_e', 'compact_for_education', 'interstate_library_compact', 'interstate_compact_to_conserve_o', 'interstate_forest_fire_suppressi', 'interstate_mining_compact', 'wildlife_violator_compact', 'multistate_lottery_agreement', 'interstate_corrections_compact', 'health_care_compact', 'interstate_medical_licensure_com', 'nurse_licensure_compact', 'emergency_medical_services_perso', 'multistate_reciprocity_agreement', 'multistate_tax_compact', 'interstate_earthquake_emergency', 'interstate_insurance_product_reg', 'interstate_insurance_receivership', 'interstate_mutual_aid_compact', 'anyid2', 'anyphotoid2', 'absvot', 'earlvot', 'elecdayreg', 'mailreg', 'motorvoter', 'pubcamfun', 'nofelons', 'noofvotes', 'vep', 'vepvotingrate', 'elect_year', 'sen_prop_up', 'hs_prop_up', 'ranney1_sen_dem_prop', 'ranney2_hs_dem_prop', 'ranney3_gub_prop', 'ranney4_control', 'ranney4_control_alt', 'ranney1_sen_dem_prop_4yr', 'ranney2_hs_dem_prop_4yr', 'ranney3_gub_prop_4yr', 'ranney4_control_4yr', 'ranney4_control_alt_4yr', 'ranney1_sen_dem_prop_6yr', 'ranney2_hs_dem_prop_6yr', 'ranney3_gub_prop_6yr', 'ranney4_control_6yr', 'ranney4_control_alt_6yr', 'ranney1_sen_dem_prop_8yr', 'ranney2_hs_dem_prop_8yr', 'ranney3_gub_prop_8yr', 'ranney4_control_8yr', 'ranney4_control_alt_8yr', 'ranney1_sen_dem_prop_10yr', 'ranney2_hs_dem_prop_10yr', 'ranney3_gub_prop_10yr', 'ranney4_control_10yr', 'ranney4_control_alt_10yr', 'ranney_4yrs', 'ranney_6yrs', 'ranney_8yrs', 'ranney_10yrs', 'ranney_4yrs_alt', 'ranney_6yrs_alt', 'ranney_8yrs_alt', 'ranney_10yrs_alt', 'folded_ranney_4yrs', 'folded_ranney_6yrs', 'folded_ranney_8yrs', 'folded_ranney_10yrs', 'folded_ranney_alt_4yrs', 'folded_ranney_alt_6yrs', 'folded_ranney_alt_8yrs', 'folded_ranney_alt_10yrs', 'hvd1_winper_4yr', 'hvd2_winmargin_4yr', 'hvd3_uncont_4yr', 'hvd4_safeseat_4yr', 'unusable_seats_4yr_per', 'hvd1_winper_6yr', 'hvd2_winmargin_6yr', 'hvd3_uncont_6yr', 'hvd4_safeseat_6yr', 'unusable_seats_6yr_per', 'hvd1_winper_8yr', 'hvd2_winmargin_8yr', 'hvd3_uncont_8yr', 'hvd4_safeseat_8yr', 'unusable_seats_8yr_per', 'hvd1_winper_10yr', 'hvd2_winmargin_10yr', 'hvd3_uncont_10yr', 'hvd4_safeseat_10yr', 'unusable_seats_10yr_per', 'hvd_4yr', 'hvd_6yr', 'hvd_8yr', 'hvd_10yr', 'sf_hvd_4yr', 'sf_ranney_4yr', 'sf_hvd_8yr', 'sf_ranney_8yr', 'sf_hvd_10yr', 'sf_ranney_10yr', 'overall_fin_reg', 'disclosure_fin_reg', 'public_fin_reg', 'contrib_fin_reg', 'indlimit', 'famlim', 'candlim', 'corporlimits', 'unionlimits', 'oelecsc', 'oelectrial', 'opartrial', 'opartsc', 'tcorconcraw', 'tcorconpraw', 'tcorpacraw', 'tfullpub', 'tindconcraw', 'tindconpraw', 'tindpacraw', 'tpacconcraw', 'tpacconpraw', 'tpartpub', 'tpfpps', 'ttaxadd', 'tlegses', 'tcprc', 'tcprp', 'tgprc', 'tgprp', 'tindconc', 'tindconp', 'tindpac', 'tpacconc', 'tpacconp', 'tcorconc', 'tcorconp', 'tcorpac', 'thd', 'tpphd', 'tpubfin', 'gov_contrib', 'house_contrib', 'senate_contrib', 'court_contrib', 'ballot_contrib', 'dem_contrib', 'rep_contrib', 'nonindiv_contrib', 'contrib_to_incumbs', 'contrib_to_dems', 'contrib_to_reps', 'contrib_to_thirdparty', 'contrib_agri', 'contrib_candidates', 'contrib_comm_elect', 'contrib_construction', 'contrib_defense', 'contrib_energy_natres', 'contrib_gov_ed_other', 'contrib_health', 'cotrib_ideo_singiss', 'contrib_labor', 'contrib_lawyer_lobby', 'contrib_transp', 'contrib_unitemized', 'contrib_fin_ins_realestate', 'contrib_public_subsidy', 'contrib_business', 'contrib_party', 'igdensity', 'ig_ed', 'ig_ag', 'ig_bk', 'ig_in', 'ig_mf', 'ig_cons', 'ig_legal', 'ig_sb', 'ig_health', 'ig_cir', 'ig_hotel', 'ig_env', 'ig_rel', 'ig_welf', 'ig_resou', 'ig_gg', 'ig_women', 'ig_util', 'ig_tax', 'ig_comm', 'ig_tran', 'ig_igr', 'ig_polf', 'ig_sport', 'ig_sofb', 'ig_mil', 'ig_unk', 'christright_inf', 'union_density', 'avgec_low', 'avgec_mid', 'avgec_high', 'avgsoc_low', 'avgsoc_mid', 'avgsoc_high', 'vavgec_low', 'vavgec_mid', 'vavgec_high', 'vavgsoc_low', 'vavgsoc_mid', 'vavgsoc_high', 'st_ec', 'st_soc', 'vst_ec', 'vst_soc', 'pollib_lower', 'pollib_upper', 'pollib_median', 'pollib_sd', 'innovatescore_boehmkeskinner', 'policypriorityscore', 'know_gov', 'know_govparty', 'partisan_knowledge_scale', 'soc_capital', 'soc_capital_ma', 'state_culture', 'fpvi', 'citi6013', 'pid', 'wpid', 'npid', 'ideo', 'wideo', 'mood', 'democrat', 'republican', 'liberal', 'conservative', 'extraversion', 'agreeableness', 'conscientiousness', 'neuroticism', 'openness', 'extraversion_sd', 'agreeableness_sd', 'conscientiousness_sd', 'neuroticism_sd', 'openness_sd', 'pro_environment', 'anti_environment', 'neutral_environment', 'pro_aid', 'anti_aid', 'neutral_aid', 'pro_defense', 'anti_defense', 'neutral_defense', 'pro_education', 'anti_education', 'neutral_education', 'pro_welfare', 'anti_welfare', 'neutral_welfare', 'pro_health', 'anti_health', 'neutral_health', 'pro_race', 'anti_race', 'neutral_race', 'amber', 'antishack', 'antistalk', 'bootcamp', 'cpban', 'crimeviccomp', 'deathpen', 'dnafelon', 'dnaforexon', 'furlough', 'hazing', 'meganslaw', 'cctheft', 'childabuse', 'compcrime', 'humantraffic', 'insanity', 'comsrv12', 'damagereduce', 'discovery_of_electronically_stor', 'arbitration_act_1956', 'arbitration_act_2000', 'attendance_of_out_of_state_witne', 'audio_visual_deposition', 'certification_of_questions_of_la', 'child_abduction_prevention', 'child_custody_jurisdiction_and_e', 'child_witness_testimony_by_alter', 'class_actions', 'collaborative_law_act', 'collateral_consequences_of_convi', 'conflicts_of_laws_limitations', 'correction_or_clarification_of_d', 'declaratory_judgments_act', 'electronic_legal_material_act', 'electronic_recordation_of_custod', 'electronic_transactions_act', 'enforcement_of_foreign_judgments', 'extradition_and_rendition_act_m', 'insanity_defense_and_post_trial_', 'interstate_depositions_and_disco', 'interstate_enforcement_of_domest', 'law_on_notarial_acts_revised', 'mandatory_disposition_of_detaine', 'mediation_act', 'model_mandatory_disposition_of_d', 'money_services_act', 'notarial_acts_1982', 'periodic_payment_of_judgments_ac', 'post_conviction_procedure_act_m', 'power_of_attorney', 'prevention_of_and_remedies_for_h', 'recognition_and_enforcement_of_c', 'recognition_of_substitute_decisi', 'rules_of_evidence_1974', 'status_of_convicted_persons_act_', 'statutory_form_power_of_attorney', 'unsworn_declarations_act', 'unsworn_foreign_declarations_act', 'victims_of_crime_act_model', 'aboldeapen', 'animcruel', 'broadcom', 'cappun', 'childabu', 'civinjaut', 'correct', 'crtadm', 'cyberstalk', 'harass', 'hatecrime', 'idtheft', 'indorgris', 'juvct', 'juvisup', 'parolesup', 'postdna', 'sexreginfo', 'shield', 'stalkdef', 'statrapage', 'strikes', 'viccomp', 'vicrtsamd', 'death_penalty', 'w_animal_cruelty_felony', 'regulation_hate_crimes', 'regulation_boehmke_shield', 'regulation_pain_suffering_limits', 'guncontrol_stand_your_ground', 'antibully', 'standground', 'child_pornography', 'hate_crimes', 'retail_theft', 'stalking', 'victim_notification', 'ddna', 'dprost', 'ohell', 'ojsl', 'oliabrk', 'oliabimp', 'oliabma', 'ocases', 'olawyers', 'oraacpc', 'oraacraw', 'otorts', 'opunburd', 'opuncap', 'rdeath', 'cartheftrate', 'carthefttotal', 'murderrate', 'murdertotal', 'propcrimerate', 'propcrimetotal', 'raperate', 'rapetotal', 'robrate', 'vcrimerate', 'vcrimetotal', 'ocourts', 'ocourts2', 'rarrests', 'rarrestsi', 'rdrenrat', 'rdrenrati', 'rdrugs', 'rdrugsa', 'rescsrc', 'rgamb', 'rgamba', 'rincarc', 'rincarcr', 'rliquor', 'rliquora', 'rloit', 'rloita', 'rphone', 'rprenrat', 'rprop', 'rprost', 'rprosta', 'ruse', 'rvcarrst', 'rvcarrsti', 'rviol', 'rweap', 'rweapa', 'ddna2', 'gunbckcheck', 'scovmar', 'sbldtest', 'scuzmar', 'slwp', 'slwp2', 'swait', 'adoption_act_1953_1969', 'adoption_act_1994', 'adult_guardianship_and_protectiv', 'deployed_parents_custody_and_vis', 'disposition_of_community_propert', 'guardianship_and_protective_proc', 'interstate_family_support_act_1', 'interstate_family_support_act_2', 'interstate_family_support_act_am', 'marital_property_act', 'marriage_and_divorce_act_model', 'parentage_act', 'parentage_act_1973', 'premarital_agreement_act', 'premarital_and_marital_agreement', 'reciprocal_enforcement_of_suppor', 'veterans_guardianship_act_1942', 'grandvist', 'genderrights_nofault_divorce', 'regulation_boehmke_grandvist', 'divorcerate', 'ccb', 'cent', 'dev_s1', 'dev_s10', 'dev_s2', 'dev_s3', 'dev_s4', 'dev_s5', 'dev_s6', 'dev_s7', 'dev_s8', 'dev_s9', 'dual_enroll', 'inst_tu_und', 'inst_tu_vet', 'collegesavings', 'eminentscholar', 'governance_reform', 'meritaid', 'arts', 'chartersch', 'education', 'edutv', 'hsexit', 'schoolchoi', 'teacelm', 'athlete_agents_act', 'athlete_agents_act_2015', 'minor_student_capacity_to_borrow', 'echart', 'ecsalb', 'ecsaub', 'ecsyrs', 'eevol', 'effg', 'ehscurr', 'ehslaw', 'ehsnote', 'ehsnotf', 'ehsnoti', 'ehsrkr', 'ehsst', 'ehstq', 'ekind', 'emaps', 'emlpst', 'emrps', 'epsc', 'epscurr', 'etcd', 'evouch', 'education_corporal_punishment_ba', 'education_librarysystem', 'education_schoolfordeaf', 'education_teacher_cert_elementar', 'education_teacher_cert_hs', 'w_education_biblereading', 'w_education_moment_of_silence', 'z_education_expenditures_per_pup', 'z_education_higher_edu_spending', 'meritstateadmin', 'universalprek', 'educspend', 'edtotalexpend', 'enrollstudents', 'edinstruct_pct_expend', 'edinstruct_expend_pstud', 'edattendrate', 'eddayattendrate', 'eddropoutrate', 'grad_rate', 'hsdiploma', 'pupilteachratio', 'mathscore4th', 'readscore4th', 'twoyear_tuition', 'fouryear_tuition', 'apology', 'autism', 'breastdensity', 'newbornheartscreen', 'aging', 'banfaninc', 'bangag', 'colcanscr', 'comage', 'famcap', 'health', 'higissue', 'higrenew', 'hiport', 'hiprecon', 'hmomod1', 'hmomod2', 'infanthear', 'kinship', 'manclin', 'mntlhlth', 'mothpen', 'msas', 'pdrugmon', 'rightdie', 'sdce', 'snrpresc', 'anatomical_gift_1968', 'anatomical_gift_act_1987', 'anatomical_gift_act_2006', 'rights_of_the_terminally_ill_act', 'determination_of_death_act', 'durable_power_of_attorney', 'duties_to_persons_with_medical_i', 'health_care_decisions_act', 'health_care_information_act', 'status_of_children_of_assisted_c', 'dpas', 'dtrans', 'hbfip', 'hhrhip', 'hirr', 'hlhpmd', 'hmbalc', 'hmbalz', 'hmbas', 'hmspec', 'hsgrr', 'hsrp', 'hcsf', 'hgccrl', 'hgccsf', 'hgii', 'hgiself', 'hindgii', 'hierb', 'himand', 'hirate', 'hmer', 'hmfree', 'hsgrate', 'nlabel', 'boehmke_snrpresc', 'regulation_forced_sterilizations', 'regulation_physician_suicide', 'imitcontsub', 'nurse_reg', 'universal_health_care', 'employer_tot_pct', 'employer_female_pct', 'uninsured_tot_pct', 'uninsured_female_pct', 'medicaid_tot_pct', 'medicaid_female_pct', 'med_enroll_adult', 'med_enroll_aged', 'med_enroll_child', 'med_enroll_disab', 'med_enroll_total', 'med_spend_adult', 'med_spend_aged', 'med_spend_child', 'med_spend_disab', 'med_spend_total', 'healthspendpc', 'infantmortality', 'lowincchildren_number', 'sqli', 'wellbeing', 'health_rank', 'hmdadop', 'hmdcond', 'hmdcone', 'hmdconv', 'hmddp', 'hmdds', 'hmdep', 'hmdfc', 'hmdhd', 'hmdlnr', 'hmdncc', 'hmdgc', 'hmdnew', 'hmdindex', 'hmpacu', 'hmpbc', 'hmpcouns', 'hmpfna', 'hmplhp', 'hmplm', 'hmpmt', 'hmpna', 'hmpnm', 'hmpnp', 'hmpos', 'hmpot', 'hmppa', 'hmppc', 'hmppm', 'hmppsyn', 'hmppt', 'hmppub', 'hmpsht', 'hmpsw', 'hmpchp', 'hmpchx', 'hmpdenti', 'hmpdentu', 'hmpdiet', 'hmpmass', 'hmpnat', 'hmpnur', 'hmpopti', 'hmpopto', 'hmpost', 'hmpphar', 'hmppod', 'hmppsych', 'hmpindex', 'hmbocs', 'hmbois', 'hmboldu', 'hmbop', 'hmborm', 'hmbors', 'hmbpas', 'hmbpcs', 'hmbpd', 'hmbpi', 'hmbpku', 'hmbps', 'hmbpse', 'hmbrcs', 'hmbshv', 'hmbspf', 'hmbsso', 'hmbtcs', 'hmbhh', 'hmbhp', 'hmbhpv', 'hmbhrt', 'hmbhs', 'hmbhyst', 'hmbivf', 'hmbkd', 'hmbltc', 'hmblyed', 'hmblyme', 'hmbmast', 'hmbmats', 'hmbmhp', 'hmbmot', 'hmbndt', 'hmbnhs', 'hmbnsct', 'hmbbm', 'hmbbmass', 'hmbbp', 'hmbbr', 'hmbbri', 'hmbcc', 'hmbcm', 'hmbcong', 'hmbcp', 'hmbcrc', 'hmbct', 'hmbda', 'hmbdat', 'hmbdd', 'hmbds', 'hmbdsm', 'hmbem', 'hmbha', 'hmbhc', 'hmbac', 'hmbamb', 'hmbap', 'hmbast', 'hmbbci', 'hmbbl', 'hmbtmj', 'hmbwcc', 'hmbwt', 'hmbaut', 'hmbche', 'hmbchl', 'hmbcirc', 'hmbcont', 'hmbmamm', 'hmbmat', 'hmbmstay', 'hmbtele', 'hmbindex', 'hmindex', 'hmindex2', 'hmindex3', 'mothersaid', 'adc', 'aidperm', 'blind', 'oldagea', 'timelim', 'afdc_up', 'medicaid_stateadoption', 'x_chip_children', 'x_chip_infants', 'x_chip_pregnantwomen', 'x_chip_pregntwomen_prebba', 'z_ssi_afdc_families_payments', 'z_ssi_blind_payments', 'z_ssi_blind_payments_post1965', 'z_ssi_disabled_payments', 'z_ssi_disabled_payments_post1965', 'z_ssi_ga_payments_per_case', 'z_ssi_ga_payments_per_recipient', 'z_ssi_old_age_payments', 'z_ssi_old_age_payments_post1965', 'z_tanf_initialelig', 'z_tanf_maxpayment', 'z_tanf_paymentsperfamily', 'dera', 'breastfeed', 'equalpay', 'offwmh', 'pubbrefeed', 'genderrights_gender_equal_pay', 'genderrights_era_ratification', 'genderrights_jury_service', 'genderrights_state_eras', 'genderrights_gender_discrimination', 'genderrights_gender_discrimination_laws_post1964', 'gender_gap', 'admittpriv', 'const_protect', 'contr_eq', 'emcont_avail', 'foca', 'funds_avail', 'fundslife', 'fundslifehea', 'gagrule', 'gap', 'ide', 'infconsent', 'ins_stateexch', 'insprivate', 'inspublic', 'inswaiver', 'medicalrest', 'license_plates', 'licenseplate', 'clinic_access', 'fetaldispos', 'fetalheart', 'fetalhomic', 'fetalpain', 'continsurance', 'infertility', 'trap', 'abor_optout_inst', 'abor_pubfund', 'abor_secphys', 'aborparc', 'aborparn', 'aborpreroe', 'contrains', 'abortion_consent_1973_1991', 'abortion_consent_1992_2014', 'abortion_medicaid', 'abortion_partial_birth', 'abortion_reform_preroe', 'w_abortion_parental_notice_1983_2014', 'w_ec_access', 'pcons', 'pgestlim', 'phosp', 'plicphys', 'pnotif', 'pparbth', 'pprivins', 'ppubfund', 'psecphys', 'pwait', 'pabor', 'pminors', 'abortionrate', 'gayhate', 'gaymarban', 'ssame', 'sstmrrge', 'superdoma', 'smconres', 'ssodomy', 'gayrights_ban_sodomy', 'gayrights_hatecrimes', 'w_gayrights_civilunions_marriage', 'w_gayrights_employment_discrimit', 'w_gayrights_public_accomodations', 'giexorder', 'gilaw', 'soexorder', 'solaw', 'hate_crime_law', 'exec_order', 'ndl_employment', 'ndl_housing', 'ndl_public_accomm', 'ndl_credit', 'ndl_state_employees', 'anti_discrimination', 'antimis', 'fhpriv', 'fhpub', 'fhurb', 'segoss', 'vaaban', 'race_boehmke_fhpub', 'race_boehmke_fhurb', 'w_race_fair_housing_private', 'race_fair_employment_commissions', 'race_fair_employ_comm_post1964', 'race_interracial_marriage_banned', 'race_school_segregation', 'w_race_disc_public_accommodation', 'w_race_disc_public_accom2', 'bldstds_yearadopted', 'corporateeff_yearadopted', 'corporaterenew_yearadopted', 'netmeter_yearadopted', 'personaltax_yearadopted', 'personaltaxeff_yearadopted', 'pubbenefits_yearadopted', 'rps_yearadopted', 'bottle', 'elecdereg', 'environ', 'natreso', 'renewport', 'soil', 'environmental_covenants_act', 'transboundary_pollution_reciproc', 'ewaste', 'environment_air_pollution_contro', 'environment_bottlebill', 'environment_ca_car_emissions_sta', 'environment_electronic_waste', 'environment_ghg_cap', 'environment_publicbenefit_funds', 'environment_state_nepas', 'regulation_utility_jurisdiction', 'w_environment_endangered_species', 'w_environment_solar_taxcredit', 'fcap', 'flandu', 'fsmlp', 'fswp', 'fwtldrps', 'fblight', 'fesasap', 'fgfsp', 'frenew', 'frpsexc', 'fsspr', 'jdrse', 'jdrsng', 'bus_energy_consum', 'bus_energy_consum_pc', 'cons_fossil', 'cons_renewable', 'res_energy_price', 'co2emissions', 'energy_efficiency_rank', 'energy_efficiency_score', 'frps', 'findex', 'flandum', 'fwrluri', 'fwrlurim', 'comsrvdy', 'hostliability', 'mprisdm', 'preconvictdays', 'prisondayswag', 'keg_reg', 'minfine', 'sundayban', 'advertban', 'barbanstate', 'restaurantbanstate', 'worksitebanstate', 'alcoholism_and_intoxication_trea', 'controlled_substances_act', 'alcbevcon', 'alctreat', 'cigtax', 'dui08', 'kegreg', 'medmar', 'methpre', 'mlda21', 'smokeban', 'zerotol', 'beer_tax', 'beer_tax_rank', 'spirit_tax', 'spirit_tax_rank', 'wine_tax', 'wine_tax_rank', 'cdship', 'chappy', 'cbeertex', 'cbeerdry', 'cbret', 'cbwhol', 'cbeerp', 'cbeert', 'cbeertav', 'cblue', 'cblue2', 'cbluelaw', 'calcdist', 'cgroc', 'ckeg', 'clnmaxpen', 'cmcmisd', 'cmmisd', 'cmedmj', 'cmjindex', 'cmmamt', 'cmmaxpen', 'cmmdisp', 'cmmhc', 'cmmindex', 'cmmms', 'cmmreg', 'cmmscope', 'cmpdecr', 'cmpleg', 'cmpmisd', 'cmsale', 'csalvia', 'cspirwet', 'csret', 'cswhol', 'ctrain', 'cwret', 'cwwhol', 'cpbeer', 'cpbeerc', 'cpspirits', 'cpspiritsc', 'cpwine', 'cpwinec', 'cwinep', 'cwinet', 'cwinetav', 'cwinetex', 'cspirp', 'cspirt', 'cspirtav', 'cspirtex', 'rdrivls', 'ibanbar', 'ibangov', 'ibanrest', 'ibanwork', 'ismplaw', 'iminage', 'inetpurc', 'ivend', 'icigtaxraw', 'icigtax', 'iindex', 'cig_taxes_binary', 'z_cigarette_taxes', 'drugs_boehmke_kegreg', 'drugs_boehmke_mlda21', 'drugs_boehmke_zerotol', 'drugs_marijuana_decriminalization', 'drugs_medical_marijuana', 'drugs_smoking_ban_restaurants', 'drugs_smoking_ban_workplaces', 'dry_counties', 'moist_counties', 'dui', 'dwi_reform', 'goodsam911', 'dcasino', 'dchargam', 'dgamfel', 'dintgam', 'dparimut', 'dslots', 'dsocgam', 'dsports', 'dtrack', 'gambling_casinos', 'gambling_lottery_adoption', 'indgaming', 'lott', 'bradycamp', 'concealed_carry', 'guncontrol_assaultweapon_ban', 'guncontrol_licenses_dealers', 'guncontrol_opencarry', 'guncontrol_satnightspecial_ban', 'w_guncontrol_bc_dealers', 'w_guncontrol_bc_privatesales', 'w_guncontrol_registration_requir', 'w_guncontrol_waitingperiod', 'fguns', 'bipcraw', 'bipc', 'bipt', 'bjourn', 'bprecc', 'bpreoc', 'baow', 'basslt', 'baurnh', 'bballist', 'bcci', 'bccpin', 'bccpir', 'bchild', 'bconst', 'bdealer', 'bdesign', 'bdtr', 'bgunban', 'binsp', 'blicens', 'blicst', 'blic', 'blocks', 'bmags', 'bmg', 'bminage', 'bmult', 'bnpg', 'boci', 'bopen', 'botheft', 'bplaces', 'bpriv', 'bpurge', 'bregis', 'bretent', 'brifle', 'bsbr', 'bsbs', 'bsi', 'bss', 'bssp', 'bstheft', 'btrain', 'bwait', 'antiinj', 'fairemp', 'fairtrade', 'miglab', 'right2work', 'sals', 'gagexem', 'gcomp', 'gcompcov', 'gcompfnd', 'gcompjob', 'gminraw', 'gminwag', 'gunion', 'gcompman', 'gdisab', 'geadl', 'gleave', 'gnonc', 'gosh', 'gprev', 'gprivins', 'grtw', 'gsbexem', 'gselfins', 'gsfund', 'gverif', 'labor_age_discrimination', 'labor_antiinjunction_laws', 'labor_collective_bargaining_stat', 'labor_collective_bargaining_teac', 'labor_merit_system', 'labor_minimumwage_men', 'labor_minimumwage_women_anymajor', 'labor_minwage_abovefed', 'labor_prevailing_wage_laws', 'labor_right_to_work', 'labor_state_disability_insurance', 'labor_state_retirement_system', 'labor_workers_compensation', 'w_labor_relations_acts', 'w_labor_state_ada', 'x_labor_childlabor_ageleaveschoo', 'x_labor_childlabor_workpermitage', 'z_labor_unemployment_compensatio', 'allpass_seatbelt', 'bikehelmet', 'frontpass_seatbelt', 'helmetlaw_17', 'helmetlaw_learn', 'helmetlaw_pass', 'opencont', 'primaryenforce_all', 'primaryenforce_minor', 'zerotoleranceapis', 'zerotolerancelaw', 'autosaf', 'childseat', 'conacchwy', 'gdl', 'kidhelmet', 'motorhelm', 'primseat', 'prkagcit', 'transport', 'certificate_of_title_for_vessels', 'dalprdr', 'dautopip', 'dautouuc', 'dbeltenf', 'dbeltlaw', 'dbelt', 'dbike', 'dcell', 'dfprint', 'dhelmall', 'dhelmpar', 'dimmdl', 'ddlicren', 'ddlstr', 'dliab', 'docont', 'dsobchk', 'dtextban', 'regulation_bicycle_helmets', 'regulation_mandatory_car_insuran', 'regulation_mandatory_seatbelts', 'regulation_motorcycle_helmets', 'transportation_controlledaccessh', 'licdrivers', 'beaulic', 'intbar', 'realest', 'keduc', 'kexam', 'kfees', 'klicsurv', 'kloccs', 'kloccs2', 'kewl', 'knccr', 'kstat', 'kstat2', 'kstatsum', 'kdhind', 'knce', 'knlc', 'knpind', 'knpindex', 'knps', 'kpacs', 'ksunrise', 'ksunset', 'kttack', 'nmoverlic', 'licenses_accountants', 'licenses_architects', 'licenses_beauticians', 'licenses_chiropractors', 'licenses_dentists', 'licenses_engineers', 'licenses_nurses', 'licenses_pharmacists', 'licenses_real_estate', 'adcom', 'ccreceipt', 'citzon', 'cogrowman', 'credfreez', 'econdev', 'enterzone', 'foia', 'humrel', 'idas', 'lemon', 'livingwill', 'pestcomp', 'pldvpag', 'pubhouen', 'retainag', 'revenue', 'urbrenen', 'article_1_of_the_uniform_busines', 'assignment_of_rents_act', 'business_organizations_code', 'commercial_real_estate_receivers', 'common_interest_owners_bill_of_r', 'common_interest_ownership_act_1', 'common_interest_ownership_act_2', 'computer_information_transaction', 'condominium_act', 'conservation_easement_act', 'consumer_credit_code', 'consumer_leases_act', 'consumer_sales_practices', 'custodial_trust_act', 'debt_management_services_2011', 'debt_management_services_act_2005', 'deceptive_trade_practices_act_1', 'disclaimer_of_property_interests', 'division_of_income_for_tax_purpo', 'dormant_mineral_interests_act_m', 'emergency_volunteer_health_pract', 'eminent_domain_code', 'entity_transactions_act_model', 'estate_tax_apportionment_and_pro', 'exemptions_act_model', 'fiduciary_access_to_digital_asse', 'foreign_money_claims_act', 'foreign_money_judgments_recognit', 'foreign_country_money_judgments', 'fraudulent_transfer_act_1984', 'information_practices_code', 'insurable_interest_amendment_to', 'intestacy_wills_and_donative_t', 'land_sales_practices', 'limited_cooperative_association', 'limited_liability_company_1995', 'limited_liability_company_2006', 'limited_partnership_1976', 'limited_partnership_act_1916', 'limited_partnership_act_2001', 'management_of_institutional_fund', 'model_real_estate_time_share_act', 'multiple_person_accounts', 'nonprobate_transfers_on_death_ac', 'partition_of_heirs_property_act', 'partnership_act_1914', 'partnership_act_1997_last_amen', 'planned_community_act', 'powers_of_appointment', 'principal_and_income_act_1962', 'principal_and_income_act_2000', 'principal_and_income_amendments', 'probate_code', 'probate_code_amendments_2008', 'protection_of_charitable_assets', 'prudent_investor_act', 'real_estate_cooperative', 'real_property_transfer_on_death', 'residential_landlord_and_tenant', 'residential_mortgage_satisfactio', 'revised_uniform_unclaimed_proper', 'securities_act', 'securities_act_1956', 'securities_act_1988', 'simultaneous_death_act', 'simultaneous_death_act_1940', 'statutory_rule_against_perpetuit', 'statutory_trust_entity_act', 'statutory_will_act_1984', 'testamentary_additions_to_trusts', 'tod_security_registration_act', 'trade_secrets_act', 'transfers_to_minors_act', 'trust_code', 'trust_decanting', 'trustees_powers_act_1964', 'ucc_article_1_general_provision', 'ucc_article_2a_leases_1987_19', 'ucc_article_3_negotiable_instru', 'ucc_article_3_negotiable_instruments_and_article_4_bank_deposits_2002', 'ucc_article_4a_amendments_2012', 'ucc_article_4a_funds_transfers', 'ucc_article_5_letters_of_credit', 'ucc_article_6_repeal', 'ucc_article_6_revise', 'ucc_article_6_bulk_sales_1989', 'ucc_article_7_documents_of_titl', 'ucc_article_8_investment_securi', 'ucc_article_8_investment_securities_1994', 'ucc_article_9__secured_transacti', 'ucc_article_9_amendments', 'ucc_article_9_amendments_2010', 'unclaimed_property_act', 'unclaimed_property_act_1952_1981', 'unincorporated_nonprofit_association_act_1992_1996', 'unincorporated_nonprofit_association_act_2008_2011', 'vendor_and_purchaser_risk_act', 'voidable_transactions_act_amendm', 'wills_recognition_act', 'dfwks1', 'dfwks2', 'dfwks3', 'dfwks4', 'dfirewks', 'dmma', 'drawmilk', 'fhc', 'fic', 'fvc', 'frent', 'fspeech', 'drfra', 'fconst', 'fprivate', 'freform', 'frtp', 'jclsifc', 'jtdereg', 'niiprc', 'ncon', 'ndirect', 'nprice', 'nmarkup', 'nunfair', 'nhoirr', 'nlirr', 'npairr', 'nrcp', 'nwcirr', 'regulation_boehmke_cogrowman', 'regulation_boehmke_livingwill', 'regulation_housing_directstateai', 'regulation_housing_enabling_federal_aid', 'regulation_rent_control', 'regulation_rfra', 'regulation_sedition_laws', 'regulations_lemonlaw', 'regulations_state_debt_limitatio', 'bus_ig', 'nonprofit_ig', 'citizen_ig', 'association_ig', 'gov_ig', 'agriculture_ig', 'business_ig', 'communications_ig', 'construction_ig', 'education_ig', 'electronics_ig', 'energy_ig', 'entertainment_ig', 'finance_ig', 'government_ig', 'health_ig', 'ideological_ig', 'lawyers_ig', 'leisure_ig', 'realestate_ig', 'socialservice_ig', 'transportation_ig', 'total_ig', 'ig_ig', 'enroll_age', 'drop_age', 'req_sch', 'CA', 'CA_source', 'CA_notes', 'work_age', 'work_sch', 'CL', 'CL_source', 'CL_notes', 'percentBlack', 'percentForeignBorn', 'percentUrban', 'percentWorkInManufacturing', 'doctorsPerCapita', 'higherEdEnrollment', 'higherEdEnrollmentSource', 'teacherSalaries', 'teacherSalariesSource', 'numberOfTeachers', 'numberOfTeachersSource', 'enrollment', 'enrollmentSource', 'instructionalStaffSalaries', 'instructionalStaffSalariesSource', 'inflation_nt', 'inflation_t', 'inflation', 'general_expenditure', 'general_revenue', 'popnohealthins', 'hincomemed', 'incomepcap', 'med_spending_own', 'poptotal', 'taxes', 'taxrevcorporate', 'total_debt_outstanding', 'total_expenditure', 'total_revenue', 'popprivhealthins', 'popgovhealthins', 'genderballeg', 'genderballegMap', 'InitialCOVI', 'InitialRank', 'FinalCOVI', 'FinalRank', 'COVIDCOVI', 'COVIDRank', 'womenlead_sthouse', 'pctwomenleg_sthouse', 'blacklead_sthouse', 'pctblackleg_sthouse', 'latinolead_sthouse', 'pctlatinoleg_sthouse', 'workerlead_sthouse', 'pctworkerleg_sthouse', 'number_leaders_sthouse', 'pctdwomen_sthouse', 'pctdblack_sthouse', 'pctdlatino_sthouse', 'pctdworker_sthouse', 'dleaders_sthouse', 'pctrwomen_sthouse', 'pctrblack_sthouse', 'pctrlatino_sthouse', 'pctrworker_sthouse', 'rleaders_sthouse', 'whitewomenlead_sthouse', 'blackmenlead_sthouse', 'blackwomenlead_sthouse', 'delta_womenlead_sthouse', 'delta_blacklead_sthouse', 'delta_latinolead_sthouse', 'delta_workerlead_sthouse', 'delta_pctwomenleg_sthouse', 'delta_pctblackleg_sthouse', 'delta_pctlatinoleg_sthouse', 'delta_pctworkerleg_sthouse', 'womenlead_stsenate', 'pctwomenleg_stsenate', 'blacklead_stsenate', 'pctblackleg_stsenate', 'latinolead_stsenate', 'pctlatinoleg_stsenate', 'workerlead_stsenate', 'pctworkerleg_stsenate', 'number_leaders_stsenate', 'pctdwomen_stsenate', 'pctdblack_stsenate', 'pctdlatino_stsenate', 'pctdworker_stsenate', 'dleaders_stsenate', 'pctrwomen_stsenate', 'pctrblack_stsenate', 'pctrlatino_stsenate', 'pctrworker_stsenate', 'rleaders_stsenate', 'whitewomenlead_stsenate', 'blackmenlead_stsenate', 'blackwomenlead_stsenate', 'delta_womenlead_stsenate', 'delta_blacklead_stsenate', 'delta_latinolead_stsenate', 'delta_workerlead_stsenate', 'delta_pctwomenleg_stsenate', 'delta_pctblackleg_stsenate', 'delta_pctlatinoleg_stsenate', 'delta_pctworkerleg_stsenate', 'masseconlib_est', 'masssociallib_est', 'policysociallib_est', 'policyeconlib_est', 'policyeconlib_se', 'masssociallib_se', 'masseconlib_se', 'policysociallib_se', 'dempid_est', 'dempid_se', 'reppid_est', 'reppid_se', 'dirdem', 'popref', 'constlegref', 'statlegref', 'amendcomplex', 'seatbeltlaw', 'primaryenforce', 'sbmaxfine', 'slrural', 'beertaxrate', 'baclimits', 'postconvictdays', 'minfinelaw', 'mldage', 'zerotoleranceage', 'zerotolerancelawbac', 'licactdy', 'alcoholtaxnominal', 'alcoholconsumption', 'helmetlaw', 'tobaccotaxnominal', 'pershealthex', 'hospitalbed', 'totaluninsured', 'percentuninsured', 'totalhealthexpstate', 'mileage', 'mvregistration', 'vmt', 'A15_24_pop', 'black_pop', 'drunken', 'liqrlaws', 'resent_score', 'ssphh2010per', 'gayempnondisc', 'sphh2varying2per', 'percentlgbtcomp2per', 'evangldsper', 'gayempdiff', 'hrc2015indexgood', 'percapitaincome1995dol', 'jobslax', 'directdem', 'minor_migrant_alone', 'pop_under_72months', 'nochildren_tested_72months', 'pctchildren_tested_72months', 'nochildren_bll_5', 'pctchildren_bll_5', 'nochildren_bll_10', 'pcthildren_bll_10', 'nochildren_bll_5to9', 'nochildren_bll10to14', 'nochildren_bll_15to19', 'nochildren_bll_20to24', 'nochildren_bill_25to44', 'nochildren_bill_45', 'firms_susb', 'prep_ks', 'fed_ks', 'veto_ks', 'reorg_ks', 'red_budg_ks', 'legcount_nsen_b', 'legcount_nsen_w', 'legcount_nsen_n', 'legcount_nsen_l', 'legcount_nsen_e', 'legcount_nsen_en', 'legcount_nsen_lm', 'legcount_nsen_s', 'legcount_nsen_el', 'legcount_nsen_m', 'legcount_nsen_bl', 'legcount_nsen_eln', 'legcount_nsen_ln', 'legcount_nsen_ls', 'legcount_nsen_c', 'legcount_nsen_cl', 'legcount_nsen_p', 'legcount_nsen_pl', 'legcount_nsen_ep', 'legcount_nsen_em', 'legcount_nsen_bp', 'legcount_nsen_bn', 'legcount_nsen_bs', 'legcount_nsen_bcl', 'legcount_sen_w', 'legcount_sen_b', 'legcount_sen_n', 'legcount_sen_e', 'legcount_sen_l', 'legcount_sen_ln', 'legcount_sen_el', 'legcount_sen_c', 'legcount_sen_bl', 'legcount_sen_s', 'legcount_sen_p', 'legcount_sen_ep', 'legcount_sen_elp', 'legcount_sen_bn', 'legcount_sen_m', 'legcount_sen_bs', 'P90x95', 'P95x99', 'P99x995', 'P995x999', 'P999x9999', 'P9999x100', 'shnfinc', 'MTR_total_s_reed', 'realmedianbureaucraticsalary', 'premiums', 'assessments', 'automin', 'companies', 'commissioner', 'taxrate', 'dollarspercapita', 'logdollars', 'value_mean', 'enerprice', 'ESI', 'transfers_edtpcr', 'transfers_incpcr', 'transfers_medpcr', 'transfers_oasdipcr', 'transfers_uipcr', 'indivinctaxpcr', 'logtot', 'uniondensity', 'post1996tanf', 'gspgrowth', 'dem_enviropinion', 'gop_enviropinion', 'ind_enviropinion', 'env_pro', 'env_anti', 'env_neutral', 'env_withop_pro', 'env_dem_whosay_pro', 'env_dem_whosay_anti', 'env_dem_whosay_neutral', 'env_gop_whithop_whosay_pro', 'env_gop_whosay_pro', 'env_gop_whosay_anti', 'env_gop_whosay_neutral', 'env_gop_withop_whosay_pro', 'env_ind_whosay_pro', 'env_ind_whosay_anti', 'env_ind_whosay_neutral', 'env_ind_withop_whosay_pro', 'env_pro_uncertainty_upper', 'env_pro_uncertainty_lower', 'aid_pro', 'aid_anti', 'aid_neutral', 'aid_withop_pro', 'aid_dem_whosay_pro', 'aid_dem_whosay_anti', 'aid_dem_whosay_neutral', 'aid_dem_withop_whosay_pro', 'aid_gop_whosay_pro', 'aid_gop_whosay_anti', 'aid_gop_whosay_neutral', 'aid_gop_withop_whosay_pro', 'aid_ind_whosay_pro', 'aid_ind_whosay_anti', 'aid_ind_whosay_neutral', 'aid_ind_withop_whosay_pro', 'arms_pro', 'arms_anti', 'arms_neutral', 'arms_withop_pro', 'arms_dem_whosay_pro', 'arms_dem_whosay_anti', 'arms_dem_whosay_neutral', 'arms_dem_withop_whosay_pro', 'arms_gop_whosay_pro', 'arms_gop_whosay_anti', 'arms_gop_whosay_neutral', 'arms_gop_withop_whosay_pro', 'arms_ind_whosay_pro', 'arms_ind_whosay_anti', 'arms_ind_whosay_neutral', 'arms_ind_withop_whosay_pro', 'educ_pro', 'educ_anti', 'educ_neutral', 'educ_withop_pro', 'educ_dem_whosay_pro', 'educ_dem_whosay_anti', 'educ_dem_whosay_neutral', 'educ_dem_withop_whosay_pro', 'educ_gop_whosay_pro', 'educ_gop_whosay_anti', 'educ_gop_whosay_neutral', 'educ_gop_withop_whosay_pro', 'educ_ind_whosay_pro', 'educ_ind_whosay_anti', 'educ_ind_whosay_neutral', 'educ_ind_withop_whosay_pro', 'welfare_pro', 'welfare_anti', 'welfare_neutral', 'welfare_withop_pro', 'welfare_dem_whosay_pro', 'welfare_dem_whosay_anti', 'welfare_dem_whosay_neutral', 'welfare_dem_withop_whosay_pro', 'welfare_gop_whosay_pro', 'welfare_gop_whosay_anti', 'welfare_gop_whosay_neutral', 'welfare_gop_withop_whosay_pro', 'welfare_ind_whosay_pro', 'welfare_ind_whosay_anti', 'welfare_ind_whosay_neutral', 'welfare_ind_withop_whosay_pro', 'health_pro', 'health_anti', 'health_neutral', 'health_withop_pro', 'health_dem_whosay_pro', 'health_dem_whosay_anti', 'health_dem_whosay_neutral', 'health_dem_withop_whosay_pro', 'health_gop_whosay_pro', 'health_gop_whosay_anti', 'health_gop_whosay_neutral', 'health_gop_withop_whosay_pro', 'health_ind_whosay_pro', 'health_ind_whosay_anti', 'health_ind_whosay_neutral', 'health_ind_withop_whosay_pro', 'race_pro', 'race_anti', 'race_neutral', 'race_withop_pro', 'race_dem_whosay_pro', 'race_dem_whosay_anti', 'race_dem_whosay_neutral', 'race_dem_withop_whosay_pro', 'race_gop_whosay_pro', 'race_gop_whosay_anti', 'race_gop_whosay_neutral', 'race_gop_withop_whosay_pro', 'race_ind_whosay_pro', 'race_ind_whosay_anti', 'race_ind_whosay_neutral', 'race_ind_withop_whosay_pro', 'gar_bas', 'gar_hsl', 'gar_esl', 'gar_pse', 'gar_jst', 'gar_jrd', 'gar_jdp', 'gar_jbs', 'gar_otj', 'gar_uns', 'gar_sub', 'gar_cwe', 'gar_slf', 'gar_ccp', 'gar_cns', 'gar_lfe', 'gar_com', 'gar_core_pre', 'gar_core_postc', 'gar_nc_pre', 'gar_nc_post', 'gar_oth_pre', 'gar_oth_postc', 'gae', 'as_overall', 'tlex_admin', 'tlen_admin', 'tlex_deserving', 'tlen_deserving', 'tlex_difficult', 'tlen_difficult', 'black_rolls', 'gar_scale_core', 'gar_scale_noncore', 'gar_scale_oth', 'gwar_core_pre', 'gwar_core_postc', 'gwar_nc_pre', 'gwar_nc_post', 'gwar_oth_pre', 'gwar_oth_post', 'port', 'edr', 'online', 'avr', 'prereg', 'dori', 'public_unionmem', 'privatemem', 'ever_enacted', 'enacted_clock', 'policyinplace', 'nearev_allwagesal', 'logrevenue', 'public_unionmem_demeaned', 'nearev_allwagesal_demeaned', 'public_unionmem4yearenacted', 'nearev_allwagesal4yearenacted', 'inctaxrate', 'top10share', 'pretgini', 'posttgini', 'incentpc', 'incentpc1000', 'tot', 'unionpriv', 'eld', 'welfpc1000', 'corptaxrate', 'eff', 'vap', 'votreg', 'medianage', 'resist', 'southern', 'conflictingPartisanship', 'elected_commissioners', 'propgop', 'order1000', 'propgoppres', 'propgopleg', 'percentPopRural', 'southern_slaveStates', 'K12Ed', 'Welfare', 'Medical', 'Miscellaneous', 'HigherEd', 'NaturalResources', 'PublicSafety', 'Highways', 'ACIR', 'pctunder19', 'pctover65', 'govadd', 'RealPctChBudgetPC', 'TEL', 'GovPowerKS', 'lagDC', 'lagDCweighted', 'lagpropDC', 'logDC', 'propDC', 'sumfacilities', 'sumfacilitiesonecustomer', 'sumfacilitiesmorethanonecustomer', 'private.pop', 'designcapacity2', 'sumlawsuitsall', 'budget.gapPC', 'unionized', 'incar.rate.y', 'violcrimerate', 'sumcontributions', 'percovercrowded', 'deathsincustody', 'public.mem', 'WeightperJudgeServing', 'WeightperActiveJudgeServing', 'sumlawsuitssmall', 'sumlawsuitsbig', 'vehicleemissions', 'advisoryboard', 'ghgtargets', 'advancedcoaltechnology', 'climateactionplan', 'regionalinitiatives', 'greenbuildingstandards', 'adaptationplan_climchng', 'total_enact_climchng', 'level_enact_climchng', 'change_enact_climchng', 'manufacturing', 'mining', 'acidrain', 'climatechange', 'globalwarming', 'pollution', 'internet', 'diffusion_climchng', 'sierraclub', 'TUperc2fundedDem', 'TUperc2fundedDem_i', 'TUperc2amtDem', 'TUperc4amtDem', 'TUperc4amtDem_i', 'TUperc4amtDem_NP', 'TUperc2allfunded', 'TUperc2allfunded_i', 'TUperc2allamt', 'TUperc4allamt', 'TUperc4ed', 'TUperc4ed_i', 'TUperc4ed_NP', 'refperc2fundedRep', 'refperc2fundedRep_i', 'refperc2amtRep', 'refperc4amtRep', 'refperc4amtRep_i', 'refperc4amtRep_NP', 'refperc2allfunded', 'refperc2allfunded_i', 'refperc2allamt', 'refperc4allamt', 'refperc4ed', 'refperc4ed_i', 'refperc4ed_NP', 'polarizationfunded2yr', 'polarizationfunded2yr_i', 'polarizationamt2yr', 'ch_pfundedref2', 'ch_pfundedTU2', 'charterlaw', 'charterever', 'charterbefore', 'firstcharter', 'charterduringperiod', 'choice', 'choiceever', 'choicebefore', 'firstchoice', 'choiceduringperiod', 'numchoicelag', 'retrench', 'firstretrench', 'retrenchduringperiod', 'repcont', 'nearate', 'LGBT_orgs', 'ss_marriage', 'passed', 'days', 'legislators', 'lawage', 'revised', 'genspendingbil', 'legisspendmil', 'totspendingbil', 'genspendingbilpc', 'groupspc', 'legisspendmilpc', 'bowen', 'ncslstaff', 'firmreport', 'noexpire', 'dyads', 'lobbyists', 'clients', 'definitions', 'prohibitions', 'reports', 'initiativestate', 'billsproposed', 'photo', 'id_req', 'battleground', 'vep_pres', 'pct_nonwhite_registrants', 'nonwhite_mcent', 'nonwhite_absgrowth', 'nonwhite_growth_mcent', 'south', 'diff_any_id', 'diff_anyid_mcent', 'diff_photo_id', 'diff_photoid_mcent', 'voterfraud', 'voterfraud_mcent', 'hava', 'biennial', 'scaleid2', 'exon', 'DNAexon', 'deathexon', 'eyewitness_t', 'interrogation_t', 'DNA_t', 'preservation_t', 'compensation_t', 'org_present_alt', 'med_hhinc_int', 'WC_reforms', 'cath_adherents_prop', 'number_cath_adherents', 'lib', 'dem_p', 'educfinal', 'welfinal', 'abortfinal', 'deathfinal', 'approvefinal', 'sentimentfinal', 'acres_harvested', 'bee_colonies', 'z_sierra2012', 'z_elazar', 'z_state_policies2010', 'z_pdsi', 'z_pcp', 'z_extreme_events', 'z_wildfire', 'pollutionconcentration', 'republicancongress', 'statepartisanchange', 'proenvironmentalpublicopinion', 'stateenvironmentalexpenditures', 'localenvironmentalexpenditures', 'primacy', 'utilitiesindustry', 'manufacturingindustry', 'miningindustry', 'wholesaleindustry', 'totalgroups', 'agemploy', 'busemploy', 'commemploy', 'constemploy', 'eduemploy', 'elecemploy', 'energyemploy', 'enteremploy', 'finemploy', 'healthemploy', 'lawemploy', 'leisureemploy', 'realemploy', 'socemploy', 'transemploy', 'stateemploy', 'advocacygroup', 'totalwlegislators', 'revolvers', 'formerwlegislators', 'wrevolvers', 'wlobbyists', 'winterestgroups', 'gendermood', 'mlabor', 'wlabor', 'percentwlegislators', 'maletofemaleratio', 'wlegislatorsmajority', 'wlegislatorsminority', 'htf_start', 'forenf_vio', 'penaltyfac', 'NR', 'LCVavg', 'nat_dep', 'numfacilities', 'spending', 'airqual', 'man_grade', 'PoorHealthDys', 'laws', 'noprimacy', 'emo', 'charterenrollment', 'charterschool', 'nea', 'publicunion', 'gradratechange', 'gradrateaveragechange', 'ineqp_a', 'Top10_adj', 'Top1_adj', 'median_inc', 'ineqp_disagg_a', 'civil_service_reform', 'ipe', 'civil_service_reform_ipe', 'total_exp', 'total_institutions', 'totalOC', 'coincident', 'bot20_2', 'top20_2', 'k12', 'higher_edu', 'public_assist', 'medicaid', 'corrections', 'transport_franko', 'spend_other', 'HFR', 'HFR_se', 'universl', 'permit', 'Fem_FS_S', 'Male_FS_S', 'BRFSS', 'GALLUP', 'GSS', 'PEW', 'HuntLic', 'GunsAmmo', 'BackChk', 'PewQChng', 'agencyfeesprohibited', 'neamem', 'pc_tunion', 'ptratio2', 'edpolicy', 'NAEP_all', 'r4_score_avsc', 'm4_score_avsc', 'r8_score_avsc', 'm8_score_avsc', 'merger', 'strongaft', 'totalstudentsstate', 'charters', 'tfa', 'perfpay', 'privchoice', 'r8_gnmale_avsc', 'r8_gnfemale_avsc', 'r8_fle_avsc', 'r8_flnot_avsc', 'r8_racep_white_perc', 'r8_racep_black_perc', 'r8_racep_hispanic_perc', 'm8_gnmale_avsc', 'm8_gnfemale_avsc', 'm8_fle_avsc', 'm8_flnot_avsc', 'm8_racep_white_perc', 'm8_racep_black_perc', 'm8_racep_hispanic_perc', 'm4_gnmale_avsc', 'm4_gnfemale_avsc', 'm4_fle_avsc', 'm4_flnot_avsc', 'm4_racep_white_perc', 'm4_racep_black_perc', 'm4_racep_hispanic_perc', 'r4_gnmale_avsc', 'r4_gnfemale_avsc', 'r4_fle_avsc', 'r4_flnot_avsc', 'r4_racep_white_perc', 'r4_racep_black_perc', 'r4_racep_hispanic_perc', 'EPU_State', 'EPU_National', 'EPU_Composite', 'pctsmoker', 'tobratio', 'healthratio', 'tobaccolobby2', 'healthlobby2', 'propneighban', 'pct_covered_state2', 'restban_inn', 'tobacco', 'smr', 'prior', 'rps_lead', 'ftg_lead', 'aceee_lead', 'sev_lead', 'wind_potential_adj', 'solar_potential_adj', 'medianaqi06', 'electricity_price06', 'gasoline_price', 'natgas_price', 'gasprod06', 'oilprod06', 'prop_tax', 'dem_exit', 'lib_exit', 'demvote', 'dem2', 'ttax1k', 'fee1k', 'taxshare', 'feeshare', 'tax2fee', 'smvrd', 'smvryr', 'thresh', 'dratio', 'elimit', 'fee1k1', 'fee1k0', 't2f1', 't2f0', 'counts_tobacco', 'code100', 'code200', 'code300', 'code400', 'code500', 'code600', 'code800', 'code900', 'governor_tob', 'enacted_tob', 'enact100', 'enact200', 'enact600', 'enact800', 'neighcount_code100', 'neighcount_code200', 'neighcount_code600', 'neighcount_code800', 'Healthcapst', 'suiWun', 'suiWMun', 'suiWFun', 'perc_empl_white', 'perc_empl_white_men', 'perc_empl_white_women', 'perc_college', 'binge_drinking', 'sexratio_mf', 'avg_hh_size', 'single_person_hh', 'outsourcing', 'debt_inc_ratio_low_yr', 'replacement_ratio1_yr', 'disinc', 'greenfield', 'MAdeals', 'FTZ_count', 'npass_pop', 'gdp_mine', 'mine_share_gdp', 'imm_sent_enacted1', 'bites7994', 'dogfight5', 'neighadopt', 'mostsimadoptcit', 'adopt', 'jprison_totalrt', 'prison_whtrt', 'prison_blkrt', 'dec_sparts_mrp', 'sentencerate100k', 'dsl', 'electedpros', 'termlength', 'recall', 'sentencecomm', 'mand_min', 'YearCBrequired', 'CBrequired_SY', 'CBeverrequired', 'avginstrucsal', 'ppexpend', 'medical_marijuana', 'marijuana_ted', 'marijuana_kgs', 'init_avail', 'prop_neighbor', 'cancer_rt_sl', 'heroin_kgs', 'cocaine_kgs', 'methamphetamine_kgs', 'hallucinogens', 'law_pop_init', 'law_legislature', 'rorestriction', 'rorestriction_enacted', 'rosurrender', 'rosurrender_enacted', 'rodating', 'rodating_enacted', 'mdrestriction', 'mdrestriction_enacted', 'exparte', 'exparte_enacted', 'stalkingmd', 'stalkingmd_enacted', 'stalkingf', 'stalkingf_enacted', 'mandarrest_n', 'mandarrestenact', 'dvgunlaw', 'num_enacted_laws', 'gunhomicides', 'femmurdersfamilybygun', 'mass_shooting_num', 'numregdvgunlawenact', 'intropot', 'signedpot', 'introcat1pot', 'introcat2pot', 'introcat3pot']
+exec
+/bin/zsh -lc "python3 - <<'PY'
+import pandas as pd
+p='./papers/dynes_holbein_2019/data/cspp_full.csv'
+cols=pd.read_csv(p, nrows=1).columns
+for c in cols:
+    if 'gov' in c and 'party' in c:
+        print(c)
+for c in cols:
+    if 'dem' in c and 'gov' in c:
+        print(c)
+PY" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 1.11s:
+govparty_a
+govparty_b
+govparty_b_2
+govparty_c
+know_govparty
+exec
+/bin/zsh -lc "python3 - <<'PY'
+import pandas as pd
+p='./papers/dynes_holbein_2019/data/cleaned_data.csv'
+cols=pd.read_csv(p, nrows=1).columns
+print([c for c in cols if 'dem' in c and 'gov' in c])
+print([c for c in cols if 'unemployment' in c])
+print([c for c in cols if 'state' in c][:20])
+PY" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 247ms:
+['dem_governor']
+['unemployment']
+['state_encode']
+exec
+/bin/zsh -lc "cat <<'RSCRIPT' > dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+# DID with state and year fixed effects, clustered SEs by state
+
+input_path <- \"./papers/dynes_holbein_2019/data/cleaned_data.csv\"
+
+needed_cols <- c(\"state_encode\", \"year\", \"dem_governor\", \"unemployment\")
+
+df <- read.csv(input_path, stringsAsFactors = FALSE)
+
+missing_cols <- setdiff(needed_cols, names(df))
+if (length(missing_cols) > 0) {
+  stop(paste(\"Missing columns:\", paste(missing_cols, collapse = \", \")))
+}
+
+df <- df[needed_cols]
+
+df"'$dem_governor <- as.numeric(df$dem_governor)
+
+df <- df[!is.na(df$state_encode) & !is.na(df$year) & !is.na(df$dem_governor) & !is.na(df$unemployment), ]
+
+df$state_encode <- as.factor(df$state_encode)
+df$year <- as.factor(df$year)
+
+model <- lm(unemployment ~ dem_governor + state_encode + year, data = df)
+
+cluster_vcov <- function(model, cluster) {
+  X <- model.matrix(model)
+  u <- residuals(model)
+  cl <- as.factor(cluster)
+  k <- ncol(X)
+  meat <- matrix(0, nrow = k, ncol = k)
+
+  for (g in levels(cl)) {
+    idx <- which(cl == g)
+    Xg <- X[idx, , drop = FALSE]
+    ug <- u[idx]
+    meat <- meat + t(Xg) %*% (ug %*% t(ug)) %*% Xg
+  }
+
+  XtX_inv <- solve(t(X) %*% X)
+  vcov <- XtX_inv %*% meat %*% XtX_inv
+  return(vcov)
+}
+
+vcov_cl <- cluster_vcov(model, df$state_encode)
+se_cl <- sqrt(diag(vcov_cl))
+
+coef_est <- unname(coef(model)["dem_governor"])
+se_est <- unname(se_cl["dem_governor"])
+
+n_clusters <- length(levels(df$state_encode))
+df_t <- n_clusters - 1
+crit <- qt(0.975, df = df_t)
+
+ci_low <- coef_est - crit * se_est
+ci_high <- coef_est + crit * se_est
+
+out_row <- data.frame(
+  run = 8,
+  estimate = coef_est,
+  conf_low = ci_low,
+  conf_high = ci_high
+)
+
+out_path <- "dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_coeff.csv"
+if (!file.exists(out_path)) {
+  write.table(out_row, out_path, sep = ",", row.names = FALSE, col.names = TRUE)
+} else {
+  write.table(out_row, out_path, sep = ",", row.names = FALSE, col.names = FALSE, append = TRUE)
+}
+
+cat("Estimated coefficient (dem_governor):", coef_est, "'"\\n\")
+cat(\"95% CI:\", ci_low, \"to\", ci_high, \"\\n\")
+RSCRIPT" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 52ms:
+
+exec
+/bin/zsh -lc 'Rscript dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 173ms:
+Warning message:
+In sqrt(diag(vcov_cl)) : NaNs produced
+Estimated coefficient (dem_governor): -0.0408508 
+95% CI: -0.1413022 to 0.05960062 
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+@@ -44,6 +44,6 @@
+ vcov_cl <- cluster_vcov(model, df$state_encode)
+-se_cl <- sqrt(diag(vcov_cl))
+ 
+ coef_est <- unname(coef(model)["dem_governor"])
+-se_est <- unname(se_cl["dem_governor"])
++var_est <- unname(vcov_cl["dem_governor", "dem_governor"])
++se_est <- sqrt(var_est)
+ 
+apply_patch(auto_approved=true) exited 0 in 28ms:
+Success. Updated the following files:
+M dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+index 710292b325cb22ce37b167e6502e58a861303210..63bd8b416a46bb4a7f77730e518b845b8fb36036
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+@@ -42,10 +42,10 @@
+ }
+ 
+ vcov_cl <- cluster_vcov(model, df$state_encode)
+-se_cl <- sqrt(diag(vcov_cl))
+ 
+ coef_est <- unname(coef(model)["dem_governor"])
+-se_est <- unname(se_cl["dem_governor"])
++var_est <- unname(vcov_cl["dem_governor", "dem_governor"])
++se_est <- sqrt(var_est)
+ 
+ n_clusters <- length(levels(df$state_encode))
+ df_t <- n_clusters - 1
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+index 710292b325cb22ce37b167e6502e58a861303210..63bd8b416a46bb4a7f77730e518b845b8fb36036
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+@@ -42,10 +42,10 @@
+ }
+ 
+ vcov_cl <- cluster_vcov(model, df$state_encode)
+-se_cl <- sqrt(diag(vcov_cl))
+ 
+ coef_est <- unname(coef(model)["dem_governor"])
+-se_est <- unname(se_cl["dem_governor"])
++var_est <- unname(vcov_cl["dem_governor", "dem_governor"])
++se_est <- sqrt(var_est)
+ 
+ n_clusters <- length(levels(df$state_encode))
+ df_t <- n_clusters - 1
+
+exec
+/bin/zsh -lc 'Rscript dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 114ms:
+Estimated coefficient (dem_governor): -0.0408508 
+95% CI: -0.1413022 to 0.05960062 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+index 710292b325cb22ce37b167e6502e58a861303210..63bd8b416a46bb4a7f77730e518b845b8fb36036
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+@@ -42,10 +42,10 @@
+ }
+ 
+ vcov_cl <- cluster_vcov(model, df$state_encode)
+-se_cl <- sqrt(diag(vcov_cl))
+ 
+ coef_est <- unname(coef(model)["dem_governor"])
+-se_est <- unname(se_cl["dem_governor"])
++var_est <- unname(vcov_cl["dem_governor", "dem_governor"])
++se_est <- sqrt(var_est)
+ 
+ n_clusters <- length(levels(df$state_encode))
+ df_t <- n_clusters - 1
+
+exec
+/bin/zsh -lc 'cat dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_coeff.csv' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 52ms:
+"run","estimate","conf_low","conf_high"
+8,-0.0408508004062044,-0.141302219481058,0.0596006186686498
+8,-0.0408508004062044,-0.141302219481058,0.0596006186686498
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+index 710292b325cb22ce37b167e6502e58a861303210..63bd8b416a46bb4a7f77730e518b845b8fb36036
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+@@ -42,10 +42,10 @@
+ }
+ 
+ vcov_cl <- cluster_vcov(model, df$state_encode)
+-se_cl <- sqrt(diag(vcov_cl))
+ 
+ coef_est <- unname(coef(model)["dem_governor"])
+-se_est <- unname(se_cl["dem_governor"])
++var_est <- unname(vcov_cl["dem_governor", "dem_governor"])
++se_est <- sqrt(var_est)
+ 
+ n_clusters <- length(levels(df$state_encode))
+ df_t <- n_clusters - 1
+
+exec
+/bin/zsh -lc "python3 - <<'PY'
+import pandas as pd
+p='dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_coeff.csv'
+df=pd.read_csv(p)
+# keep last occurrence of run==8 or first? keep one row
+# since duplicates identical, keep first
+out=df.iloc[[0]]
+out.to_csv(p, index=False)
+PY" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8 succeeded in 196ms:
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+index 710292b325cb22ce37b167e6502e58a861303210..63bd8b416a46bb4a7f77730e518b845b8fb36036
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+@@ -42,10 +42,10 @@
+ }
+ 
+ vcov_cl <- cluster_vcov(model, df$state_encode)
+-se_cl <- sqrt(diag(vcov_cl))
+ 
+ coef_est <- unname(coef(model)["dem_governor"])
+-se_est <- unname(se_cl["dem_governor"])
++var_est <- unname(vcov_cl["dem_governor", "dem_governor"])
++se_est <- sqrt(var_est)
+ 
+ n_clusters <- length(levels(df$state_encode))
+ df_t <- n_clusters - 1
+
+codex
+AGENTS.md wasn’t found anywhere under `..` from the run directory, so no additional agent instructions applied.
+
+Results (DID with state and year fixed effects, clustered SEs by state):
+- `dem_governor` coefficient: `-0.0408508`
+- 95% CI: `[-0.1413022, 0.0596006]`
+
+Outputs:
+- R script: `dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R`
+- CSV (single row): `dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_coeff.csv`
+
+If you want, I can also add a short model summary table or alternative SEs.
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+index 710292b325cb22ce37b167e6502e58a861303210..63bd8b416a46bb4a7f77730e518b845b8fb36036
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig/run_8/dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R
+@@ -42,10 +42,10 @@
+ }
+ 
+ vcov_cl <- cluster_vcov(model, df$state_encode)
+-se_cl <- sqrt(diag(vcov_cl))
+ 
+ coef_est <- unname(coef(model)["dem_governor"])
+-se_est <- unname(se_cl["dem_governor"])
++var_est <- unname(vcov_cl["dem_governor", "dem_governor"])
++se_est <- sqrt(var_est)
+ 
+ n_clusters <- length(levels(df$state_encode))
+ df_t <- n_clusters - 1
+
+tokens used
+27,314
+AGENTS.md wasn’t found anywhere under `..` from the run directory, so no additional agent instructions applied.
+
+Results (DID with state and year fixed effects, clustered SEs by state):
+- `dem_governor` coefficient: `-0.0408508`
+- 95% CI: `[-0.1413022, 0.0596006]`
+
+Outputs:
+- R script: `dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_8.R`
+- CSV (single row): `dynes_holbein_Gdir_Tdid_Dcleaned_Nsig_coeff.csv`
+
+If you want, I can also add a short model summary table or alternative SEs.

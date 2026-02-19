@@ -1,0 +1,43 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Script structure:**
+
+1. **Data loading and cleaning** (lines 1-28): Data prep, not a specification.
+
+2. **Bandwidth candidate generation** (lines 30-39): Computing candidate bandwidths, not a specification.
+
+3. **Helper function definition** (lines 44-83): `fit_rdd()` function that runs a single RDD model. The function itself is just a definition.
+
+4. **Specification loop** (lines 87-94):
+   - Outer loop: `for (h in cand_bw)` iterates over bandwidths
+   - Inner loop: `for (order in c(1, 2))` iterates over polynomial order (1 or 2)
+   - Each iteration calls `fit_rdd(h, order)` which executes `lm(fml, ...)` at line 56
+   - This is a **specification-search loop** (different bandwidths and polynomial orders are different specifications, not resampling of the same spec)
+
+5. **Result selection** (lines 100-103): Sorting results and selecting the best by p-value. This is post-hoc selection, not a new specification.
+
+6. **Output** (lines 106-126): Writing results to console and CSV, not a specification.
+
+**Counting specifications:**
+
+The key question: How many model-fitting calls in the loop?
+- `lm(fml, ...)` at line 56 is called once per loop iteration
+- Number of bandwidths: `cand_bw` contains the valid bandwidths. The code creates 8 candidate bandwidths, but filters to those ≤ max_abs. Without knowing the actual data range, the typical case would be several (likely 5-8).
+- For each bandwidth, polynomial orders 1 and 2 are tested
+
+For each (h, order) combination, there is exactly **1 lm() call** at line 56.
+
+**Total count:**
+- Number of candidate bandwidths: Looking at line 34, there are 8 candidates initially: `c(0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0)`
+- These get filtered on line 35 based on data
+- Without running the script, we can conservatively assume at least most are valid. A typical scenario would retain most/all of these.
+- Assuming 8 bandwidths are retained (or close to it), with 2 polynomial orders each:
+- **8 bandwidths × 2 orders = 16 specifications**
+
+However, looking more carefully at the loop logic: some models might return NULL if `nrow(sub) < 30` (line 46), so the actual count could be less than the theoretical maximum.
+
+But the question asks for the count of distinct specifications in the script. The script as written will generate specifications for each (h, order) pair where valid data exists.
+
+Given the candidate bandwidths `c(0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0)` and 2 polynomial orders, the script is designed to test **up to 16 specifications**.
+
+16

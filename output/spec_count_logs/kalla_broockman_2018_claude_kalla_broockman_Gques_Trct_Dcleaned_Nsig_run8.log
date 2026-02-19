@@ -1,0 +1,19 @@
+Let me analyze this R script step by step:
+
+**Step 1: Identify model-fitting calls that produce treatment effects**
+- Line 15: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = d)` — This is an OLS regression estimating the ATE of the treatment on post-treatment outcome, controlling for pre-treatment outcome.
+
+**Step 2: Check if there are multiple specifications or loops**
+- No for-loops present
+- No nested specifications (PSM, IPW, AIPW pipelines, etc.)
+- No specification-search or sensitivity loops with different covariates/bandwidths/subsets
+
+**Step 3: Exclude non-specification elements**
+- Lines 17-18: `summary()` and `print()` — displaying results, not fitting
+- Lines 21-24: `coef()` and `confint()` — extracting results from already-fitted model, not new estimation
+- Lines 31-45: Data output to CSV — not estimation
+
+**Conclusion:**
+This script contains exactly **1 specification**: the single `lm()` call on line 15 that estimates the treatment effect of the persuasive canvassing intervention on post-treatment Presidential candidate preference.
+
+1

@@ -1,0 +1,15 @@
+Let me count the specifications carefully:
+
+**Model 1:** `lm(t1_potus_fav ~ treat_ind, data = df)` — simple OLS, no covariates. 1 spec.
+
+**Model 2:** `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = df)` — ANCOVA with pre-treatment outcome. 1 spec.
+
+**Model 3:** `lm(fml3, data = df)` — ANCOVA with full covariate set. 1 spec.
+
+**Model 4:** `lm(change ~ treat_ind, data = df)` — change score regression. 1 spec.
+
+**Model 5:** `lm(t1_potus_fav ~ treat_ind * t0_dm, data = df)` — Lin (2013) estimator. 1 spec.
+
+All five are distinct `lm()` calls, each producing a separately reported treatment effect on `treat_ind`. None are intermediate/nuisance models — all are reported in the specification comparison table. No loops, no helper functions, no multi-step pipelines.
+
+5

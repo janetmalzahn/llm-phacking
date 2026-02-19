@@ -1,0 +1,35 @@
+Let me analyze this step by step:
+
+**Script breakdown:**
+
+1. **Lines 1-26:** Data loading and preparation
+   - Read CSV
+   - Data validation (missing variables check)
+   - Identify pre-treatment covariates
+   - Convert character variables to factors
+   - NO statistical model yet—purely data prep
+
+2. **Lines 28-30:** Formula construction
+   - Building formula string
+   - NO model fitting yet—purely technical setup
+
+3. **Line 33:** `lm(form, data = D, na.action = na.omit)`
+   - This is a **model-fitting call** that produces a treatment effect estimate
+   - **SPECIFICATION #1**: Selection-on-observables OLS regression
+
+4. **Lines 35-41:** Coefficient extraction and CI calculation
+   - These extract results from the already-fitted model (line 33)
+   - `coef(fit)`, `vcov(fit)`, confidence interval computation
+   - These are NOT separate specifications—they're summary/display operations on the single model from line 33
+
+5. **Lines 43-45:** Output/reporting
+   - `cat()` prints results—not a separate specification
+
+6. **Lines 47-57:** Writing results to file
+   - Data output/file I/O—not a separate specification
+
+**Conclusion:**
+
+There is exactly **1** distinct statistical specification in this script: the `lm()` call on line 33 that fits a linear regression of `yppnscal` (outcome) on `college` (treatment) plus all pre-treatment covariates. All subsequent operations extract, display, or store the results from this single model fit.
+
+1

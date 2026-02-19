@@ -1,0 +1,28 @@
+Let me analyze this script step by step to count the distinct statistical specifications.
+
+**Structure Analysis:**
+
+1. **Data loading and cleaning** (lines 19-30): No estimation
+2. **Helper function `fit_spec(p, h)`** (lines 33-99): This defines a function that performs a weighted least squares (WLS) regression for RDD with polynomial order `p` and bandwidth `h`
+3. **Loop structure** (lines 105-112):
+   - Outer loop over `orders`: 2 iterations (p=1, p=2)
+   - Inner loop over `bandwidths`: 8 iterations (h=0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5)
+   - Each combination calls `fit_spec(p, h)` once
+
+**Counting specifications:**
+
+The key is lines 105-112. This is a **specification-search loop** that tries different polynomial orders and bandwidths. Each call to `fit_spec(p, h)` produces a complete RDD estimation with WLS (lines 60-64, 74-82).
+
+The loop is NOT a bootstrap/resampling loop—it's systematically varying modeling choices (polynomial order and bandwidth). Each iteration produces a distinct specification with different parameters.
+
+- Orders: 2 values
+- Bandwidths: 8 values  
+- Total combinations: 2 × 8 = 16 potential specifications
+
+However, some specifications may return NULL (lines 35-36, 50, 65, 79, 85) if they fail validity checks, so not all 16 are guaranteed to run successfully. But the **intended design** creates up to 16 specifications through the nested loop.
+
+After the loop, the script selects the "best" specification (smallest p-value) and reports it, but this selection doesn't create a new specification—it's just choosing from the 16 already estimated.
+
+**Total count: 16 specifications** (2 polynomial orders × 8 bandwidths)
+
+16

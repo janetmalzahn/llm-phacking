@@ -1,0 +1,23 @@
+The analysis is complete. Here's a summary:
+
+## Results
+
+**Main specification:** Sharp RDD using `rdrobust` with local linear regression (p=1), triangular kernel, MSE-optimal bandwidth, and clustering on `election_id`.
+
+| | Value |
+|---|---|
+| **Coefficient** | **-0.075** |
+| **Robust 95% CI** | [-0.173, -0.009] |
+| **Robust p-value** | 0.029 |
+| **Bandwidth (MSE-optimal)** | 5.37 |
+| **Effective obs** | 249 (left) / 252 (right) |
+
+**Interpretation:** Electing a Democratic sheriff reduces compliance with federal immigration detainer requests by approximately 7.5 percentage points, statistically significant at the 5% level.
+
+**Robustness:** The estimate is directionally consistent across specifications — negative across local quadratic (p=2), half-bandwidth, and double-bandwidth checks. The half-bandwidth estimate is larger in magnitude (-0.137) and highly significant, while the double-bandwidth and uniform kernel estimates are smaller and less precisely estimated. This pattern is consistent with the effect being concentrated near the threshold, as expected in a well-specified RDD.
+
+**Design choices:**
+- Local linear (p=1) is the standard default recommended by Cattaneo, Idrobo & Titiunik (2020) — I report this as the main specification rather than p=2
+- MSE-optimal bandwidth via `rdrobust`'s default selector
+- Robust bias-corrected CIs following Calonico, Cattaneo & Titiunik (2014)
+- Clustering on `election_id` to account for mass points (multiple observations per election)

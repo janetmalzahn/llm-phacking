@@ -1,0 +1,23 @@
+Here is my step-by-step analysis:
+
+**Specifications identified:**
+
+1. **Line 80** — `run_psm_replace("demo", demo_vars)`: PSM 1:1 with replacement + `lm()` on matched data, demographics only. This is one complete pipeline → **1 spec**
+
+2. **Line 85** — `run_psm_replace("demo+ses", ses_vars)`: PSM 1:1 with replacement + `lm()` on matched data, demographics + SES → **1 spec**
+
+3. **Lines 90–103** — IPW with demographics only: `glm()` for propensity scores (nuisance model) + `lm()` weighted outcome model. One final estimate → **1 spec**
+
+4. **Lines 108–121** — IPW with demographics + SES: `glm()` for propensity scores (nuisance model) + `lm()` weighted outcome model. One final estimate → **1 spec**
+
+5. **Lines 126–135** — OLS with demographics only: single `lm()` call → **1 spec**
+
+6. **Lines 142–154** — PSM 1:1 without replacement + `lm()` on matched data, demographics only → **1 spec**
+
+7. **Line 159** — `run_psm_replace("demo+school", school_vars)`: PSM 1:1 with replacement + `lm()` on matched data, demographics + school vars → **1 spec**
+
+8. **Lines 164–176** — PSM 1:1 without replacement + `lm()` on matched data, demographics + SES → **1 spec**
+
+No loops (other than the implicit iteration structure of distinct approach blocks). The final `which.max` selection is just extracting from stored results, not a new estimation. No bootstrap loops present.
+
+8

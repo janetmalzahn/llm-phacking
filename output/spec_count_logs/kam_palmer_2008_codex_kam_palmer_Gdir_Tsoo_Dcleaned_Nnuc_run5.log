@@ -1,0 +1,27 @@
+Now let me analyze this script step by step to count the distinct statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **`run_ols` function (lines 26-31)**: Defines a helper function for OLS estimation. This is a function definition, not a call yet.
+
+2. **`run_ipw` function (lines 34-54)**: Defines a helper function for IPW estimation (propensity score model + weighted outcome model). This is a pipeline that counts as 1 specification when called. The function definition itself doesn't count.
+
+3. **Model A - OLS with all pre-treatment covariates (lines 58-59)**:
+   - `res_a <- run_ols(complete_a, covars)`: This is one call to the OLS helper, which internally calls `lm()` once. This = **1 specification**.
+
+4. **Model B - OLS with minimal set (lines 62-72)**:
+   - `res_b <- run_ols(complete_b, minimal_set)` (line 69): Conditional on `length(minimal_set) >= 1`. This = **1 specification** if the condition is met.
+
+5. **Model C - IPW with all pre-treatment covariates (lines 75-76)**:
+   - `res_c <- run_ipw(complete_c, covars)` (line 76): This is one call to the IPW helper, which internally calls `glm()` (for propensity scores) followed by `lm()` (weighted outcome model). This is a single pipeline = **1 specification**.
+
+6. **Lines 79-96**: These are data collection, selection, and reporting operations. No new models are fit. The `which.max()` and CI calculations are post-processing of already-fitted models.
+
+7. **Lines 98-111**: Writing results to CSV. Not a specification.
+
+**Total count:**
+- Model A (OLS, all covariates): 1
+- Model B (OLS, minimal covariates): 1 (conditional, but we count it as it could execute)
+- Model C (IPW, all covariates): 1
+
+**3**

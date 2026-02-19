@@ -1,0 +1,11 @@
+The script defines `fit_rdd(h, order)` which calls `lm()` internally — each call to `fit_rdd` = 1 specification.
+
+The nested loop iterates over:
+- `bandwidths`: 6 values (0.05, 0.1, 0.2, 0.3, 0.5, 1.0)
+- `orders`: 2 values (1, 2)
+
+Total combinations: 6 × 2 = 12 calls to `fit_rdd`, each producing one `lm()` fit and one treatment effect estimate.
+
+The code then selects the "best" one to report, but all 12 are estimated and constitute distinct specifications being explored (specification-search loop, not bootstrap/permutation).
+
+12

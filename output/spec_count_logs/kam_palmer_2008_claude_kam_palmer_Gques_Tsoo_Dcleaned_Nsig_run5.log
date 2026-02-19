@@ -1,0 +1,26 @@
+Let me analyze this R script step by step to count the distinct specifications.
+
+## Step-by-step analysis:
+
+1. **Lines 10-13**: Data loading — not a specification
+2. **Lines 15-19**: Data exploration/diagnostics — not specifications
+3. **Lines 24-47**: Covariate selection — not a specification
+4. **Lines 50-63**: Data preparation and imputation — not a specification
+5. **Lines 72-77**: `matchit()` call — this is the propensity score matching step, but it's part of a pipeline
+6. **Line 83**: `match.data()` — extracts matched data, not a specification
+7. **Lines 90**: `lm()` call on matched data with weights — this is the final outcome model that produces the reported treatment effect
+8. **Lines 93-95**: `coeftest()` with `vcovCL()` — these are extraction/presentation of results, not fitting a new model
+9. **Lines 98-108**: Extracting and reporting results — not a specification
+
+## Key reasoning:
+
+The `matchit()` (line 72-77) and subsequent `lm()` (line 90) form a **single propensity score matching pipeline**:
+- `matchit()` estimates propensity scores and creates matched data (the means)
+- `lm()` on the matched data produces the final treatment effect (the end)
+- This is one complete estimation pipeline = **1 specification**
+
+The `coeftest()` and `vcovCL()` calls are just extracting/computing standard errors from the already-fitted `lm()` object—they don't represent a separate estimation.
+
+There are no loops, no bootstrap/permutation loops, and no multiple model-fitting calls. Just one PSM pipeline yielding one reported ATE.
+
+**1**

@@ -1,0 +1,38 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+**Line-by-line analysis:**
+
+Lines 15-18: Data loading (not a specification)
+Lines 21-24: Data subsetting and sample size reporting (not a specification)
+Lines 31-39: Creating results data frame (not a specification)
+Lines 41-54: Helper function definition (not counted; we count CALLS to it)
+
+**Model fitting calls (each is 1 specification):**
+
+1. **Line 57** - `m1 <- lm(t1_potus_fav ~ treat_ind, data = dr)` → **Spec 1: Simple difference in means**
+2. **Line 61** - `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = dr)` → **Spec 2: Control t0_potus_fav**
+3. **Lines 65-67** - `m3 <- lm(t1_potus_fav ~ treat_ind + ... + age, data = dr)` → **Spec 3: Key covariates**
+4. **Lines 71-78** - `m4 <- lm(t1_potus_fav ~ treat_ind + ... , data = dr)` → **Spec 4: All covariates**
+5. **Line 83** - `m5 <- lm(change ~ treat_ind, data = dr)` → **Spec 5: Change score**
+6. **Line 88** - `m6 <- lm(t1_potus_fav ~ treat_ind * t0_potus_fav_dm, data = dr)` → **Spec 6: Lin estimator (t0_potus)**
+7. **Line 92** - `m7 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav + t0_pid + t0_ideology, data = dr)` → **Spec 7: Partisan+ideology controls**
+8. **Line 98-99** - `m8 <- lm(t1_potus_fav ~ treat_ind * (...), data = dr)` → **Spec 8: Lin multi-covariate**
+9. **Line 104-105** - `ps_model <- glm(responded ~ treat_ind + t0_potus_fav + t0_pid + t0_ideology + age, data = d, family = binomial)` → **Spec 9: IPW propensity score model**
+10. **Line 109** - `m9 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = dr_ipw, weights = ipw)` → **Spec 10: IPW for nonresponse (outcome model)**
+
+Note on the IPW approach: The propensity score model (line 104-105) and the weighted outcome model (line 109) together form ONE complete IPW specification pipeline. However, looking at how they're counted: the `ps_model` is a component model used to generate weights, and `m9` is the final reported estimate. Together, they constitute **one specification** (the IPW pipeline). But the script counts them separately by calling `add_result()` for each. Let me reconsider:
+
+Actually, looking at the code: only `m9` is passed to `add_result()` (line 110). The `ps_model` on lines 104-105 is NOT passed to `add_result()`. The propensity score model is a nuisance/intermediate step that generates the weights for the final estimate in `m9`. Therefore:
+
+- Lines 104-105: propensity score model (intermediate, not reported separately)
+- Line 109: `m9 <- lm(...)` with weights (final reported estimate)
+
+This is **1 specification** (IPW pipeline).
+
+**Lines 116-120, 143-160:** Display, summary extraction, and CSV writing (not specifications)
+
+**Total count:**
+- Specs 1-8: 8 linear models (m1-m8)
+- Spec 9: 1 IPW pipeline (propensity model + weighted outcome model = 1 spec)
+
+9

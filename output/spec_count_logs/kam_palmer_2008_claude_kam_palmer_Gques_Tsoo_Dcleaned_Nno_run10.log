@@ -1,0 +1,39 @@
+Now I'll analyze this script to count the distinct statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Lines 50-51: OLS with all covariates**
+   - One `lm()` call producing the main treatment effect estimate
+   - This is **Specification 1**
+
+2. **Lines 67-69: Propensity score model (glm)**
+   - This is a nuisance/component model used to feed into the IPW estimator
+   - Not counted as a separate specification; it's part of the IPW pipeline
+
+3. **Lines 80-85: IPW (Hajek normalized) estimator**
+   - This is a multi-step pipeline: propensity score model → weighting → final ATE calculation
+   - The propensity model (line 68) is the means to this end
+   - This is **Specification 2**
+
+4. **Lines 93-104: AIPW (Doubly Robust) estimator**
+   - This is a multi-step pipeline combining:
+     - Outcome model predictions (using the OLS model from lines 93-94)
+     - Propensity score (from line 99)
+     - Final AIPW calculation (lines 102-104)
+   - The component models feed into one final treatment effect estimate
+   - This is **Specification 3**
+
+5. **Lines 106-112: Standard error and CI calculation for AIPW**
+   - These are post-estimation calculations (influence function for inference)
+   - Not a separate specification
+
+6. **Lines 129-143: Data output**
+   - Writing results to CSV
+   - Not a statistical specification
+
+**Summary:**
+- OLS (full covariates): 1 spec
+- IPW: 1 spec
+- AIPW: 1 spec
+
+3

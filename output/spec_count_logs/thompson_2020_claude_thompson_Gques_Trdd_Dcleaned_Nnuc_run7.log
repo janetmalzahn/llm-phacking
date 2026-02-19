@@ -1,0 +1,35 @@
+Now I'll count the distinct statistical specifications in this script.
+
+**Step-by-step analysis:**
+
+**Block 1 (lines 63–78): rdrobust with kernel × bwselect × poly × clustering**
+- 3 kernels × 6 bwselect methods × 2 poly orders × 2 clustering options (with/without)
+- Each `run_rd()` call produces 2 estimates: conventional and robust (lines 39–55)
+- Loop iterations: 3 × 6 × 2 × 2 = 72 calls to `run_rd()`
+- But each call internally generates 2 estimates (conv + robust), stored separately in `all_results`
+- Total from Block 1: **72 × 2 = 144 specifications**
+
+**Block 2 (lines 80–97): Manual bandwidth variations with rdrobust**
+- 14 bandwidth multipliers × 2 poly orders × 3 kernels × 2 clustering options (with/without)
+- Each `run_rd()` call produces 2 estimates (conventional + robust)
+- Loop iterations: 14 × 2 × 3 × 2 = 168 calls to `run_rd()`
+- Total from Block 2: **168 × 2 = 336 specifications**
+
+**Block 3 (lines 102–186): Manual parametric RDD regressions**
+- Outer loop: varies over manual_bandwidths (line 110)
+- Inner loop: 2 poly orders (p=1,2) (line 114)
+- For each (bw, p), there are 4 model fits:
+  1. lm() with uniform kernel + HC1 SE (line 123)
+  2. lm() with uniform kernel + clustered SE (line 140)
+  3. lm() with triangular kernel + HC1 SE (line 158)
+  4. lm() with triangular kernel + clustered SE (line 173)
+- manual_bandwidths has length: `sort(unique(c(seq(5, 50, by=5), bw_ref * bw_mults)))` 
+  - seq(5, 50, by=5) = 10 values
+  - Plus 14 bandwidth multipliers × bw_ref (unique)
+  - Assume ~24 unique bandwidths (conservative estimate; exact count depends on bw_ref)
+- Loop iterations: 24 × 2 × 4 = 192 specifications
+- Total from Block 3: **192 specifications**
+
+**Grand total: 144 + 336 + 192 = 672**
+
+672

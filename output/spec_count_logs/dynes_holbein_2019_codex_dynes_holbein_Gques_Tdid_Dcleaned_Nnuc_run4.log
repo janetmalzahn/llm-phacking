@@ -1,0 +1,29 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Helper Functions (lines 4-54):**
+- `cluster_vcov_cr1()`: custom variance-covariance calculator — not a specification itself
+- `robust_vcov_hc1()`: custom variance-covariance calculator — not a specification itself
+- `extract_est()`: extracts estimates and confidence intervals — not a specification itself
+
+**Data Loading & Preparation (lines 56-66):**
+- Not specifications; just data setup
+
+**Statistical Specifications (lines 69-103):**
+The script creates a list called `models` containing 4 distinct model specifications:
+
+1. **`twfe_cluster`** (line 73): `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` with cluster-robust vcov
+2. **`twfe_hc1`** (line 81): `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` with HC1-robust vcov
+3. **`twfe_conventional`** (line 89): `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` with conventional SE
+4. **`twfe_trends_cluster`** (line 99): `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + year_centered:factor(state_encode), data = df)` with cluster-robust vcov
+
+Each of these is a separate `lm()` call with a different specification (either different formula or different vcov). The different variance estimators applied after the fit are variance modifications, not separate specifications — the specification is determined by the model fit itself.
+
+**Result Selection & Reporting (lines 106-137):**
+- `lapply()` loops over the 4 models, extracting estimates — not additional specifications
+- Selection of the most significant model (line 117) — not a specification
+- Writing output — not a specification
+
+**Count:**
+- 4 distinct `lm()` calls (the core estimations), each a separate specification
+
+4

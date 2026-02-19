@@ -1,0 +1,29 @@
+Let me analyze this script step by step.
+
+**Structure Overview:**
+- The script defines a helper function `run_psm()` (lines 44-68) that encapsulates a complete PSM pipeline: matchit() → lm() on matched data
+- The function is called 5 times at the top level with different specifications
+
+**Counting Specifications:**
+
+1. **Line 71-74**: `run_psm()` call with "demographics_only_replace" → PSM 1:1 with replacement, demographics only = **1 spec**
+
+2. **Line 77-81**: `run_psm()` call with "demo_parentSES_replace" → PSM 1:1 with replacement, demographics + parental SES = **1 spec**
+
+3. **Line 84-87**: `run_psm()` call with "demographics_only_no_replace" → PSM 1:1 without replacement, demographics only = **1 spec**
+
+4. **Line 90-93**: `run_psm()` call with "demo_school_replace" → PSM 1:1 with replacement, demographics + school variables = **1 spec**
+
+5. **Line 96-100**: `run_psm()` call with "demo_parentPol_replace" → PSM 1:1 with replacement, demographics + parental political participation = **1 spec**
+
+**What does NOT count:**
+- The `run_psm()` function definition itself (lines 44-68) — this is a helper, not a top-level model call
+- `summary()`, `confint()` (lines 58, 61) — result extraction only
+- `rbind()` operations (lines 71, 77, 84, 90, 96) — data aggregation
+- `print()`, `cat()` — output/display
+- `write.csv()` — file I/O
+- Data loading and manipulation (lines 20-28)
+
+Each call to `run_psm()` represents one complete specification that includes the propensity score matching pipeline and the weighted OLS estimation of the treatment effect.
+
+5

@@ -1,0 +1,25 @@
+**Step-by-step analysis:**
+
+**Approach 1 (lines 51-60): PSM 1:1 with replacement, demographics only**
+- `matchit()` + `lm(yppnscal ~ college, data = md1, weights = weights)` → 1 pipeline = **1 spec**
+
+**Approach 2 (lines 75-84): PSM 1:1 with replacement, demographics + parental SES**
+- `matchit()` + `lm(yppnscal ~ college, data = md2, weights = weights)` → 1 pipeline = **1 spec**
+
+**Approach 3 (lines 91-109): IPW with demographics only**
+- `glm()` for propensity scores (nuisance) + `lm(yppnscal ~ college, data = df_ipw3, weights = ipw)` → 1 pipeline = **1 spec**
+
+**Approach 4 (lines 127-136): PSM 1:1 with replacement, demographics + school vars**
+- `matchit()` + `lm(yppnscal ~ college, data = md4, weights = weights)` → 1 pipeline = **1 spec**
+
+**Approach 5 (lines 144-149): Simple OLS with demographics only**
+- `lm(fmla5, data = df_demo)` → **1 spec**
+
+**Approach 6 (lines 158-163): Unadjusted difference-in-means**
+- `lm(yppnscal ~ college, data = df_cc)` → **1 spec**
+
+No loops, no bootstrap. The summary/selection section (lines 171-182) and `write.csv` are not additional estimations. The `coeftest()` calls are just SE adjustments on already-fitted models, not new specs.
+
+Total: 6
+
+6

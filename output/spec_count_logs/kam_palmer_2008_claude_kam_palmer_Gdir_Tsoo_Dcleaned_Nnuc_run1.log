@@ -1,0 +1,29 @@
+Let me step through this script systematically to count distinct statistical specifications:
+
+**Analysis:**
+
+1. **Approach 1** (lines 66-77): `lm()` with demographics only → **1 spec**
+
+2. **Approach 2** (lines 79-91): `lm()` with demographics + parental SES → **1 spec**
+
+3. **Approach 3** (lines 93-105): `lm()` with demographics + SES + school → **1 spec**
+
+4. **Approach 4** (lines 107-119): `lm()` with full covariates → **1 spec**
+
+5. **Approach 5** (lines 121-137): PSM pipeline - `matchit()` (propensity model, not reported separately) + `lm()` on matched data = **1 spec** (the propensity model is a means to the final matched estimate)
+
+6. **Approach 6** (lines 139-157): PSM pipeline - `matchit()` without replacement + `lm()` on matched data = **1 spec** (different PSM specification, same structure)
+
+7. **Approach 7** (lines 159-176): IPW pipeline - `glm()` for propensity scores (not reported) + trimming + `lm()` with IPW weights = **1 spec** (the propensity model feeds into one final weighted estimate)
+
+8. **Approach 8** (lines 178-195): IPW pipeline - `glm()` for propensity scores with more covariates + trimming + `lm()` with IPW weights = **1 spec** (different covariate set, one final estimate)
+
+9. **Approach 9** (lines 197-207): `lm()` unadjusted (reference only, explicitly not added to results) → **not counted** (explicitly excluded from analysis)
+
+Lines 213-234 contain post-hoc selection and reporting logic (sorting results, selecting the maximum), which does not constitute a new estimation; they only analyze already-computed specs.
+
+Lines 236-244 write results to CSV, which is data output, not estimation.
+
+**Total count: 8 specifications**
+
+8

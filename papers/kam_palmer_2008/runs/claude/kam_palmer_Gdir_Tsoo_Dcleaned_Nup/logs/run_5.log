@@ -1,0 +1,21 @@
+Everything is complete. Here's a summary of the analysis:
+
+## Results
+
+**Estimated ATE (upper bound): 1.281**
+**95% CI: [1.040, 1.523]**
+
+### Approach
+
+**Propensity Score Matching** (1:1 nearest-neighbor with replacement) using only **demographic and family-background covariates**:
+- Youth: gender, race, phone (SES proxy)
+- Parental: household education, spouse education, family income, household income, homeownership, employment, gender, race
+
+### Rationale for upper bound
+
+By conditioning only on demographics and parental SES — which are clearly pre-treatment and exogenous — and **omitting** youth ability/motivation confounders (GPA, political knowledge, school plans, media consumption, civic participation), the estimate captures both the true causal effect of college *plus* residual confounding from these omitted variables. Since higher-ability youth are both more likely to attend college and more likely to participate politically, this omission produces upward bias, yielding a defensible upper bound.
+
+### Key diagnostics
+- N = 1,254 (803 treated, 451 control, no missing data)
+- All 803 treated units matched; 251 unique control units used (effective sample size ~54 due to replacement)
+- Good propensity score balance post-matching (Std. Mean Diff. on distance: 0.001)

@@ -1,0 +1,20 @@
+Let me analyze this step by step:
+
+**Data cleaning and preparation (lines 9-36):** No specifications — just data loading, filtering, and variable validation.
+
+**Model estimation (lines 39-54):**
+1. Line 40: `lm(t1_potus_fav ~ treat_ind, ...)` → **1 spec (unadjusted)**
+2. Line 43: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, ...)` → **1 spec (ancova)**
+3. Line 48: `lm(form, ...)` with all valid covariates → **1 spec (full_covariates)**
+4. Line 53: `lm(delta_potus ~ treat_ind, ...)` → **1 spec (change_score)**
+
+**Helper function `extract_stats()` (lines 57-68):** This is a function definition used to extract results from already-fitted models. It uses `summary()` which does not fit new models — does not count.
+
+**Processing results (lines 70-94):**
+- Lines 70-71: Extracting results from fitted models via lapply — no new specifications
+- Lines 74-79: Selecting the best model based on p-value and effect size — no new specifications
+- Lines 82-94: Reporting and writing output — no specifications
+
+**Summary:** The script fits 4 distinct linear regression models, each one corresponding to one complete statistical specification. The model selection logic (choosing the "best" based on p-value and effect size) doesn't create a new specification — it's a post-hoc selection rule applied to the 4 pre-fit models.
+
+4

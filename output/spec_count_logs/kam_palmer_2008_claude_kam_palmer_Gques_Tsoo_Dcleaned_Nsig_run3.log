@@ -1,0 +1,23 @@
+## Analysis
+
+Let me trace through the specifications in this script:
+
+**Section 4 (lines 49-59): Propensity Score Estimation**
+- `glm(ps_formula, data = df, family = binomial(link = "logit"))` — This estimates the propensity score model
+- This is a **component model** (nuisance), not a reported specification. Its purpose is to feed the propensity scores into the IPW weighting scheme.
+
+**Section 6 (lines 74-90): IPW-Weighted Regression**
+- `lm(yppnscal ~ college, data = df, weights = ipw_trimmed)` — This is the main outcome model
+- `coeftest(fit, vcov. = vcovHC(fit, type = "HC2"))` — This computes robust standard errors for the fitted model (line 77)
+- Together, these form one **IPW pipeline**: propensity score estimation → IPW weight construction → weighted outcome regression = **1 specification**
+- The `coeftest()` call is just extracting/displaying results from an already-fitted model, not a separate estimation
+
+**Other code:**
+- Data loading, cleaning, imputation (lines 17-46): data manipulation, not estimation
+- Weight trimming (lines 66-68): data preprocessing
+- Output writing (lines 93-108): not estimation
+- `summary()`, `print()`, `cat()` calls: diagnostic/display output
+
+**Total: 1 specification** (the IPW estimation pipeline that produces the final ATE estimate)
+
+1

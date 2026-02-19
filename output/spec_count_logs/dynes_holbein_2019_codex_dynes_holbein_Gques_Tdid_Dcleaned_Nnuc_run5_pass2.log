@@ -1,0 +1,12 @@
+The script defines a helper function `run_spec()` that wraps a complete `lm()` estimation pipeline (lm + clustered SE computation → one final treatment effect). It then defines 4 named specifications in a list and calls `lapply` to run all 4.
+
+Counting each call to `run_spec` as one specification (since each produces one reported treatment effect):
+
+1. `twfe` — two-way FE (state + year dummies)
+2. `twfe_trend` — two-way FE + state-specific linear trends
+3. `twfe_linear` — state FE + linear year trend
+4. `twfe_lag` — two-way FE + lagged unemployment
+
+The `lapply` iterates over 4 distinct specs (not bootstrap/permutation, not resampling — these are different covariate sets). Each yields one treatment effect estimate on `dem_governor`.
+
+4

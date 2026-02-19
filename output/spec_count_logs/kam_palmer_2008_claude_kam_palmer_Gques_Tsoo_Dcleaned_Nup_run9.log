@@ -1,0 +1,33 @@
+Now I'll analyze the script step by step to count distinct statistical specifications.
+
+## Analysis
+
+The script performs the following key statistical operations:
+
+1. **Lines 59**: `glm(ps_formula, ...)` — Propensity score estimation via logistic regression
+   - This is a component model, not a reported final estimate. It feeds into downstream IPW/AIPW estimators.
+
+2. **Lines 104-105**: `lm(outcome_formula, data = df_treated)` and `lm(outcome_formula, data = df_control)` — Two outcome models fitted separately for treated and control groups
+   - These are component models for the AIPW estimator. They are not themselves reported as results; they generate predictions that feed into the final AIPW estimate.
+
+3. **Lines 93-94**: IPW (Hajek) ATE calculation
+   - This is one complete IPW pipeline: propensity score estimation → IPW weights → ATE calculation
+   - Spec count: **1 specification**
+
+4. **Lines 111-115**: AIPW (doubly robust) ATE calculation
+   - This is one complete AIPW pipeline: propensity scores + outcome models → AIPW estimator → final ATE
+   - Spec count: **1 specification**
+
+5. **Lines 133-138**: OLS with full covariate adjustment
+   - `lm(ols_formula, data = df_trimmed)` produces a final reported estimate
+   - Spec count: **1 specification**
+
+All other code (data loading, missing data handling, trimming, summary statistics, confidence interval computation, results writing) does not constitute separate specifications.
+
+## Summary
+
+- IPW pipeline (propensity score + weighting) = 1 spec
+- AIPW pipeline (propensity score + outcome models + doubly robust combining) = 1 spec  
+- OLS with covariates = 1 spec
+
+**Total: 3**

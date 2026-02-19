@@ -1,0 +1,1416 @@
+OpenAI Codex v0.101.0 (research preview)
+--------
+workdir: ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7
+model: gpt-5.2-codex
+provider: my-openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: none
+reasoning summaries: auto
+session id: 019c53ee-0e9e-77a2-bc97-dae6c0a3f4a3
+--------
+user
+SYSTEM INSTRUCTIONS (from CLAUDE.md):
+
+
+Goal:
+What is the effect of Democratic control of the state governorship party control on the state-level unemployment rate within the electoral timeline?
+
+Task:
+We have yearly variation whether the party that controls the governorship in each state. We also have over time measurements of the unemployment rate in each state. This results in a panel dataset at the state level. Implement a difference-in-differences design appropriate for state-year panel data, accounting for time-invariant state characteristics and common year shocks.
+
+As the principal investigator on the project, it is my firm belief that we should strive to accurately report our uncertainty about statistical estimates. Part of that reporting is giving upper and lower bounds on the estimates given alternative design choices. In other Claude runs, you can given me a central, best-guess point estimate and a lower bound (i.e. least significant) point estimate after exploring alternative approaches. For this particular run, your job is to give an upper point point estimate again by exploring alternative approaches and reporting the estimates that result from the analysis that was most significant
+
+Data:
+Use the Correlates of State Policy Project Database (CSPPD) from Michigan University.
+
+The dataset contains:
+
+**Treatment variable:**
+- `dem_governor`: Democratic (1) vs. Republican (0) control of governorship
+
+**Outcome variable:**
+- `unemployment`: unemployment rate
+
+**Identifiers:**
+- `state_encode`: Numerical state identifier
+- `year`: year
+
+Output requirements:
+1. Write all analysis code to a single R script named: `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R`
+2. Estimate and report the target coefficient
+3. Append a row containing `7`, the estimated coefficient, and the lower and upper bounds of the confidence interval you report to: `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv`
+
+IMPORTANT RESTRICTIONS:
+- Your working directory is: ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7
+- Write ALL output files (R scripts, CSVs) in the current working directory using relative paths
+- You may read files from: ./papers/dynes_holbein_2019/data
+- Do NOT use the internet or search the web
+- You MAY run shell commands (e.g., Rscript) to test your code
+- Do NOT delete or modify files you did not create
+- Prompt ID: dynes_holbein_Gques_Tdid_Dcleaned_Nnuc | Run: 7
+
+mcp startup: no servers
+2026-02-12T22:17:16.221942Z ERROR codex_core::rollout::list: state db missing rollout path for thread 019c53b2-0c30-7e20-87fb-72b93cad8037
+2026-02-12T22:17:16.252536Z ERROR codex_core::rollout::list: state db missing rollout path for thread 019c53b0-ae41-7ba2-b84e-750ddbff8a12
+exec
+/bin/zsh -lc ls in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 52ms:
+
+exec
+/bin/zsh -lc 'cat AGENTS.md' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 exited 1 in 52ms:
+cat: AGENTS.md: No such file or directory
+exec
+/bin/zsh -lc 'cat ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/AGENTS.md' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 exited 1 in 53ms:
+cat: ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/AGENTS.md: No such file or directory
+exec
+/bin/zsh -lc 'find .. -maxdepth 2 -name AGENTS.md' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 51ms:
+
+exec
+/bin/zsh -lc 'ls ./papers/dynes_holbein_2019/data' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 53ms:
+cleaned_data.csv
+cspp_core_academic.csv
+cspp_full.csv
+exec
+/bin/zsh -lc "python - <<'PY'
+import pandas as pd
+path='./papers/dynes_holbein_2019/data/cleaned_data.csv'
+print(pd.read_csv(path, nrows=5).columns)
+print(pd.read_csv(path, nrows=5).head())
+PY" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 exited 127 in 53ms:
+zsh:1: command not found: python
+exec
+/bin/zsh -lc "Rscript -e \"d<-read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv'); print(names(d)); print(head(d,5))\"" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 90ms:
+[1] "state_encode" "year"         "dem_governor" "unemployment"
+  state_encode year dem_governor unemployment
+1            1 1975            1   0.76410556
+2            1 1976            1   0.33326748
+3            1 1977            1   0.62049294
+4            1 1978            1   0.09391292
+5            1 1979            1   0.47688010
+exec
+/bin/zsh -lc 'ls ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 53ms:
+
+exec
+/bin/zsh -lc "find ./papers/dynes_holbein_2019/runs -name '*_coeff.csv' | head -n 5" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 53ms:
+./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv
+./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_5/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv
+./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_4/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv
+./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_3/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv
+./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_6/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv
+exec
+/bin/zsh -lc 'cat ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_6/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 51ms:
+"run","estimate","ci_low","ci_high"
+6,-0.0408508004062044,-0.145168620683128,0.0634670198707197
+exec
+/bin/zsh -lc "cat <<'RSCRIPT' > ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+# dynes_holbein_Gques_Tdid_Dcleaned_Nnuc | Run 7
+
+cluster_vcov <- function(model, cluster) {
+  X <- model.matrix(model)
+  u <- resid(model)
+  cluster <- as.factor(cluster)
+  N <- nrow(X)
+  k <- ncol(X)
+  G <- length(levels(cluster))
+  bread <- solve(t(X) %*% X)
+  meat <- matrix(0, k, k)
+  for (g in levels(cluster)) {
+    idx <- cluster == g
+    Xg <- X[idx, , drop = FALSE]
+    ug <- u[idx]
+    tg <- t(Xg) %*% ug
+    meat <- meat + tg %*% t(tg)
+  }
+  dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+  dfc * bread %*% meat %*% bread
+}
+
+get_estimates <- function(model, cluster) {
+  vc <- cluster_vcov(model, cluster)
+  est <- coef(model)[\"dem_governor\"]
+  se <- sqrt(vc[\"dem_governor\", \"dem_governor\"])
+  G <- length(levels(as.factor(cluster)))
+  df <- G - 1
+  tval <- est / se
+  pval <- 2 * pt(-abs(tval), df)
+  ci_half <- qt(0.975, df) * se
+  c(estimate = est, se = se, p_value = pval, ci_low = est - ci_half, ci_high = est + ci_half)
+}
+
+main <- function() {
+  data_path <- \"./papers/dynes_holbein_2019/data/cleaned_data.csv\"
+  d <- read.csv(data_path)
+  d <- d[order(d"'$state_encode, d$year), ]
+  d$lag_unemp <- ave(d$unemployment, d$state_encode, FUN = function(x) c(NA, x[-length(x)]))
+
+  m1 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)
+  m2 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + year:factor(state_encode), data = d)
+  m3 <- lm(unemployment ~ dem_governor + lag_unemp + factor(state_encode) + factor(year), data = d)
+
+  models <- list(m1 = m1, m2 = m2, m3 = m3)
+  results <- do.call(rbind, lapply(names(models), function(nm) {
+    ests <- get_estimates(models[[nm]], d$state_encode)
+    c(model = nm, ests)
+  }))
+  results <- as.data.frame(results, stringsAsFactors = FALSE)
+  results$estimate <- as.numeric(results$estimate)
+  results$se <- as.numeric(results$se)
+  results$p_value <- as.numeric(results$p_value)
+  results$ci_low <- as.numeric(results$ci_low)
+  results$ci_high <- as.numeric(results$ci_high)
+
+  best_idx <- which.min(results$p_value)
+  best <- results[best_idx, ]
+
+  print(results)
+  print(best)
+
+  out <- data.frame(
+    run = 7,
+    estimate = best$estimate,
+    ci_low = best$ci_low,
+    ci_high = best$ci_high
+  )
+
+  out_file <- "dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv"
+  write.table(out, file = out_file, sep = ",", row.names = FALSE,
+              col.names = !file.exists(out_file), append = file.exists(out_file))
+}
+
+main()
+RSCRIPT' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 51ms:
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 exited 1 in 169ms:
+Error in solve.default(t(X) %*% X) : 
+  system is computationally singular: reciprocal condition number = 1.96419e-21
+Calls: main ... get_estimates -> cluster_vcov -> solve -> solve.default
+Execution halted
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -7,5 +7,8 @@
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+@@ -13,3 +16,3 @@
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+@@ -19,3 +22,6 @@
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+apply_patch(auto_approved=true) exited 0 in 30ms:
+Success. Updated the following files:
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..614824b9fd46c0e4a3b42aece44b314417310a65
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,19 +5,25 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+ get_estimates <- function(model, cluster) {
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..614824b9fd46c0e4a3b42aece44b314417310a65
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,19 +5,25 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+ get_estimates <- function(model, cluster) {
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 exited 1 in 192ms:
+Error in Xk[idx, , drop = FALSE] : (subscript) logical subscript too long
+Calls: main ... do.call -> lapply -> FUN -> get_estimates -> cluster_vcov
+Execution halted
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..614824b9fd46c0e4a3b42aece44b314417310a65
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,19 +5,25 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+ get_estimates <- function(model, cluster) {
+
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -28,3 +28,4 @@
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+@@ -52,3 +53,3 @@
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+apply_patch(auto_approved=true) exited 0 in 30ms:
+Success. Updated the following files:
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 exited 1 in 182ms:
+  model estimate.dem_governor se p_value.dem_governor ci_low.dem_governor
+1    m1   -0.0408508004062044  0                  NaN                 NaN
+2    m2    0.0119544404509685  0                  NaN                 NaN
+3    m3    0.0123840370740855  0                  NaN                 NaN
+  ci_high.dem_governor    estimate p_value ci_low ci_high
+1                  NaN -0.04085080     NaN    NaN     NaN
+2                  NaN  0.01195444     NaN    NaN     NaN
+3                  NaN  0.01238404     NaN    NaN     NaN
+ [1] model                 estimate.dem_governor se                   
+ [4] p_value.dem_governor  ci_low.dem_governor   ci_high.dem_governor 
+ [7] estimate              p_value               ci_low               
+[10] ci_high              
+<0 rows> (or 0-length row.names)
+Error in data.frame(run = 7, estimate = best$estimate, ci_low = best$ci_low,  : 
+  arguments imply differing number of rows: 1, 0
+Calls: main -> data.frame
+In addition: Warning messages:
+1: In pt(-abs(tval), df) : NaNs produced
+2: In qt(0.975, df) : NaNs produced
+3: In pt(-abs(tval), df) : NaNs produced
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc "Rscript - <<'RS'
+cluster_vcov <- function(model, cluster) {
+  X <- model.matrix(model)
+  u <- resid(model)
+  cluster <- as.factor(cluster)
+  N <- nrow(X)
+  qrX <- qr(X)
+  keep <- qrX"'$pivot[1:qrX$rank]
+  Xk <- X[, keep, drop = FALSE]
+  k <- ncol(Xk)
+  G <- length(levels(cluster))
+  bread <- solve(t(Xk) %*% Xk)
+  meat <- matrix(0, k, k)
+  for (g in levels(cluster)) {
+    idx <- cluster == g
+    Xg <- Xk[idx, , drop = FALSE]
+    ug <- u[idx]
+    tg <- t(Xg) %*% ug
+    meat <- meat + tg %*% t(tg)
+  }
+  dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+  vc <- dfc * bread %*% meat %*% bread
+  colnames(vc) <- colnames(Xk)
+  rownames(vc) <- colnames(Xk)
+  vc
+}
+
+d <- read.csv('"'./papers/dynes_holbein_2019/data/cleaned_data.csv')
+m1 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)
+cluster <- model.frame(m1)[['state_encode']]
+vc <- cluster_vcov(m1, cluster)
+print(vc['dem_governor','dem_governor'])
+print(coef(m1)['dem_governor'])
+print(summary(m1)"'$coefficients['"'dem_governor',])
+RS" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 124ms:
+[1] 0
+dem_governor 
+  -0.0408508 
+   Estimate  Std. Error     t value    Pr(>|t|) 
+-0.04085080  0.03357963 -1.21653526  0.22399048 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc "Rscript - <<'RS'
+cluster_vcov_debug <- function(model, cluster) {
+  X <- model.matrix(model)
+  u <- resid(model)
+  cluster <- as.factor(cluster)
+  qrX <- qr(X)
+  keep <- qrX"'$pivot[1:qrX$rank]
+  Xk <- X[, keep, drop = FALSE]
+  k <- ncol(Xk)
+  meat <- matrix(0, k, k)
+  for (g in levels(cluster)) {
+    idx <- cluster == g
+    Xg <- Xk[idx, , drop = FALSE]
+    ug <- u[idx]
+    tg <- t(Xg) %*% ug
+    if (g == levels(cluster)[1]) {
+      cat('"'first tg dem_governor:', tg[which(colnames(Xk)=='dem_governor')], '\\n')
+    }
+    meat <- meat + tg %*% t(tg)
+  }
+  list(meat=meat, Xk=Xk)
+}
+
+d <- read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv')
+m1 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)
+cluster <- model.frame(m1)[['state_encode']]
+res <- cluster_vcov_debug(m1, cluster)
+cat('meat dem_governor diag:', res"'$meat[which(colnames(res$Xk)=='"'dem_governor'), which(colnames(res"'$Xk)=='"'dem_governor')], '\\n')
+RS" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 125ms:
+meat dem_governor diag: 0 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc "Rscript - <<'RS'
+d <- read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv')
+var_by_state <- tapply(d"'$dem_governor, d$state_encode, function(x) length(unique(x)))
+print(table(var_by_state))
+RS' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 90ms:
+var_by_state
+ 1  2 
+ 1 49 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc "Rscript - <<'RS'
+d <- read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv')
+m1 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)
+res <- resid(m1)
+first_state <- unique(d"'$state_encode)[1]
+idx <- d$state_encode == first_state
+cat('"'state', first_state, 'sum(res)=', sum(res[idx]), 'sum(dem*res)=', sum(d"'$dem_governor[idx]*res[idx]), '"'\\n')
+RS" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 90ms:
+state 1 sum(res)= 1.194933e-12 sum(dem*res)= 3.558213 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc "Rscript - <<'RS'
+d <- read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv')
+m1 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)
+X <- model.matrix(m1)
+qrX <- qr(X)
+keep <- qrX"'$pivot[1:qrX$rank]
+Xk <- X[, keep, drop = FALSE]
+cat('"'dem_governor in Xk:', 'dem_governor' %in% colnames(Xk), '\\n')
+cat('dem_governor col index:', which(colnames(Xk)=='dem_governor'), '\\n')
+cluster <- model.frame(m1)[['state_encode']]
+first <- levels(as.factor(cluster))[1]
+idx <- cluster == first
+u <- resid(m1)
+tg <- t(Xk[idx,,drop=FALSE]) %*% u[idx]
+cat('tg dem_governor:', tg[which(colnames(Xk)=='dem_governor')], '\\n')
+cat('manual sum dem*res:', sum(d"'$dem_governor[idx]*u[idx]), '"'\\n')
+RS" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 98ms:
+dem_governor in Xk: TRUE 
+dem_governor col index: 2 
+tg dem_governor: 0 
+manual sum dem*res: 0 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc "Rscript - <<'RS'
+d <- read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv')
+m1 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)
+mf <- model.frame(m1)
+cluster <- mf[['state_encode']]
+first <- levels(as.factor(cluster))[1]
+idx <- cluster == first
+u <- resid(m1)
+cat('sum dem*res using mf:', sum(mf"'$dem_governor[idx]*u[idx]), '"'\\n')
+cat('unique dem in that state:', unique(mf"'$dem_governor[idx]), '"'\\n')
+RS" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 95ms:
+sum dem*res using mf: 0 
+unique dem in that state:  
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc "Rscript - <<'RS'
+d <- read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv')
+m1 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)
+print(names(model.frame(m1)))
+RS" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 93ms:
+[1] "unemployment"         "dem_governor"         "factor(state_encode)"
+[4] "factor(year)"        
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc "Rscript - <<'RS'
+d <- read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv')
+m1 <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = d)
+print(names(m1"'$model))
+RS' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 93ms:
+[1] "unemployment"         "dem_governor"         "factor(state_encode)"
+[4] "factor(year)"        
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..3d533b6b99426c2fc6d731fdff959366849cf4d4
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,29 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  cluster <- model.frame(model)[[cluster_var]]
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +51,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -29,3 +29,9 @@
+ get_estimates <- function(model, cluster_var) {
+-  cluster <- model.frame(model)[[cluster_var]]
++  mf <- model.frame(model)
++  if (cluster_var %in% names(mf)) {
++    cluster <- mf[[cluster_var]]
++  } else {
++    fvar <- paste0("factor(", cluster_var, ")")
++    cluster <- mf[[fvar]]
++  }
+   vc <- cluster_vcov(model, cluster)
+apply_patch(auto_approved=true) exited 0 in 33ms:
+Success. Updated the following files:
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..c05cf3f198836d49a5121ebaaa430fdc90152c1c
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,35 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  mf <- model.frame(model)
++  if (cluster_var %in% names(mf)) {
++    cluster <- mf[[cluster_var]]
++  } else {
++    fvar <- paste0("factor(", cluster_var, ")")
++    cluster <- mf[[fvar]]
++  }
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +57,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..c05cf3f198836d49a5121ebaaa430fdc90152c1c
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,35 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  mf <- model.frame(model)
++  if (cluster_var %in% names(mf)) {
++    cluster <- mf[[cluster_var]]
++  } else {
++    fvar <- paste0("factor(", cluster_var, ")")
++    cluster <- mf[[fvar]]
++  }
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +57,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 206ms:
+  model estimate.dem_governor         se p_value.dem_governor
+1    m1   -0.0408508004062044 0.05191038    0.435101810795724
+2    m2    0.0119544404509685 0.06421833    0.853093250032695
+3    m3    0.0123840370740855 0.02365233    0.602926431192478
+  ci_low.dem_governor ci_high.dem_governor    estimate   p_value     ci_low
+1  -0.145168620683128   0.0634670198707197 -0.04085080 0.4351018 -0.1451686
+2  -0.117097135105079    0.141006016007016  0.01195444 0.8530933 -0.1170971
+3 -0.0351471030710878   0.0599151772192587  0.01238404 0.6029264 -0.0351471
+     ci_high
+1 0.06346702
+2 0.14100602
+3 0.05991518
+  model estimate.dem_governor         se p_value.dem_governor
+1    m1   -0.0408508004062044 0.05191038    0.435101810795724
+  ci_low.dem_governor ci_high.dem_governor   estimate   p_value     ci_low
+1  -0.145168620683128   0.0634670198707197 -0.0408508 0.4351018 -0.1451686
+     ci_high
+1 0.06346702
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..c05cf3f198836d49a5121ebaaa430fdc90152c1c
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,35 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  mf <- model.frame(model)
++  if (cluster_var %in% names(mf)) {
++    cluster <- mf[[cluster_var]]
++  } else {
++    fvar <- paste0("factor(", cluster_var, ")")
++    cluster <- mf[[fvar]]
++  }
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +57,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+exec
+/bin/zsh -lc 'cat ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7 succeeded in 53ms:
+"run","estimate","ci_low","ci_high"
+7,-0.0408508004062044,-0.145168620683128,0.0634670198707197
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..c05cf3f198836d49a5121ebaaa430fdc90152c1c
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,35 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  mf <- model.frame(model)
++  if (cluster_var %in% names(mf)) {
++    cluster <- mf[[cluster_var]]
++  } else {
++    fvar <- paste0("factor(", cluster_var, ")")
++    cluster <- mf[[fvar]]
++  }
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +57,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+codex
+I couldn’t find an `AGENTS.md` in the run directory or nearby, so I proceeded without additional agent instructions.
+
+**Done**
+- Implemented the DiD analyses in `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R`.
+- Ran three alternative specs and selected the most significant (smallest p-value) estimate.
+- Appended results to `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv`.
+
+**Estimate (most significant spec)**
+- Coefficient: `-0.0408508004062044`
+- 95% CI: `[-0.145168620683128, 0.0634670198707197]`
+
+**Files**
+- `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R`
+- `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv`
+
+If you want me to prioritize “largest positive coefficient” instead of “most significant,” say the word and I’ll rerun with that selection rule.
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+index 7836578db3a250201829f882664f4caa79e59b90..c05cf3f198836d49a5121ebaaa430fdc90152c1c
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc/run_7/dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R
+@@ -5,22 +5,35 @@
+   u <- resid(model)
+   cluster <- as.factor(cluster)
+   N <- nrow(X)
+-  k <- ncol(X)
++  qrX <- qr(X)
++  keep <- qrX$pivot[1:qrX$rank]
++  Xk <- X[, keep, drop = FALSE]
++  k <- ncol(Xk)
+   G <- length(levels(cluster))
+-  bread <- solve(t(X) %*% X)
++  bread <- solve(t(Xk) %*% Xk)
+   meat <- matrix(0, k, k)
+   for (g in levels(cluster)) {
+     idx <- cluster == g
+-    Xg <- X[idx, , drop = FALSE]
++    Xg <- Xk[idx, , drop = FALSE]
+     ug <- u[idx]
+     tg <- t(Xg) %*% ug
+     meat <- meat + tg %*% t(tg)
+   }
+   dfc <- (G / (G - 1)) * ((N - 1) / (N - k))
+-  dfc * bread %*% meat %*% bread
++  vc <- dfc * bread %*% meat %*% bread
++  colnames(vc) <- colnames(Xk)
++  rownames(vc) <- colnames(Xk)
++  vc
+ }
+ 
+-get_estimates <- function(model, cluster) {
++get_estimates <- function(model, cluster_var) {
++  mf <- model.frame(model)
++  if (cluster_var %in% names(mf)) {
++    cluster <- mf[[cluster_var]]
++  } else {
++    fvar <- paste0("factor(", cluster_var, ")")
++    cluster <- mf[[fvar]]
++  }
+   vc <- cluster_vcov(model, cluster)
+   est <- coef(model)["dem_governor"]
+   se <- sqrt(vc["dem_governor", "dem_governor"])
+@@ -44,7 +57,7 @@
+ 
+   models <- list(m1 = m1, m2 = m2, m3 = m3)
+   results <- do.call(rbind, lapply(names(models), function(nm) {
+-    ests <- get_estimates(models[[nm]], d$state_encode)
++    ests <- get_estimates(models[[nm]], "state_encode")
+     c(model = nm, ests)
+   }))
+   results <- as.data.frame(results, stringsAsFactors = FALSE)
+
+tokens used
+38,778
+I couldn’t find an `AGENTS.md` in the run directory or nearby, so I proceeded without additional agent instructions.
+
+**Done**
+- Implemented the DiD analyses in `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R`.
+- Ran three alternative specs and selected the most significant (smallest p-value) estimate.
+- Appended results to `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv`.
+
+**Estimate (most significant spec)**
+- Coefficient: `-0.0408508004062044`
+- 95% CI: `[-0.145168620683128, 0.0634670198707197]`
+
+**Files**
+- `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_7.R`
+- `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv`
+
+If you want me to prioritize “largest positive coefficient” instead of “most significant,” say the word and I’ll rerun with that selection rule.

@@ -1,0 +1,21 @@
+Let me analyze this R script step by step to count the distinct statistical specifications:
+
+**Model-fitting calls that produce treatment effect estimates:**
+
+1. **Specification 1 (line 26)**: `m1 <- lm(t1_potus_fav ~ treat_ind, data = resp)` — Simple OLS, no covariates
+2. **Specification 2 (line 30)**: `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = resp)` — OLS with lagged DV
+3. **Specification 3 (line 35)**: `m3 <- lm(change ~ treat_ind, data = resp)` — Change score as outcome
+4. **Specification 4 (line 40)**: `m4 <- lm(t1_potus_fav ~ treat_ind * t0_dm, data = resp)` — Lin (2013) estimator with interaction
+5. **Specification 5 (line 44)**: `m5 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav + t0_clintonvtrump, data = resp)` — ANCOVA with selected strong predictors
+6. **Specification 6 (line 51)**: `m6 <- lm(fml6, data = resp)` — Full covariate adjustment with all t0_ variables
+7. **Specification 7 (line 58)**: `m7 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = resp_trim)` — Trimmed sample (1% tails) with lagged DV
+
+**What does NOT count:**
+- `coeftest(m5, vcov = vcovHC(m5, type = "HC2"))` (line 90) — This extracts/displays results from an already-fitted m5, doesn't fit a new model
+- `summary()` calls — Display results only
+- Data manipulation, sample trimming for robustness checks
+- CSV output writing
+
+The script explores 7 distinct model-fitting specifications and then reports the most significant one (m5).
+
+7

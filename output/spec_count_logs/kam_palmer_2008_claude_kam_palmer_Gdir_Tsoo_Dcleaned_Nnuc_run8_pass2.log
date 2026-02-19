@@ -1,0 +1,29 @@
+Let me count each specification carefully:
+
+**OLS calls via `run_ols()` (each call = 1 spec, wraps a full OLS pipeline):**
+1. Line 157: `run_ols` — OLS: demographics only
+2. Line 160: `run_ols` — OLS: demo + parent SES
+3. Line 164: `run_ols` — OLS: demo + parent SES + parent demo
+4. Line 168: `run_ols` — OLS: demo + school
+5. Line 172: `run_ols` — OLS: demo + pSES + youth partisan
+6. Line 176: `run_ols` — OLS: demo + youth media
+7. Line 180: `run_ols` — OLS: demo + parent participation
+8. Line 184: `run_ols` — OLS: demo + pSES + parent partic
+
+**IPW calls via `run_ipw()` (each call = 1 spec; glm propensity + weighted lm = one pipeline):**
+9. Line 190: `run_ipw` — IPW: demographics only
+10. Line 193: `run_ipw` — IPW: demo + parent SES
+11. Line 197: `run_ipw` — IPW: demo + youth media
+12. Line 201: `run_ipw` — IPW: demo + parent participation
+
+**PSM calls via `run_psm()` (each call = 1 spec; matchit + lm on matched data = one pipeline):**
+13. Line 207: `run_psm` — PSM: demographics only
+14. Line 210: `run_psm` — PSM: demo + parent SES
+15. Line 214: `run_psm` — PSM: demo + youth media
+
+**Direct `lm()` call (not inside a helper):**
+16. Line 218: `lm(yppnscal ~ college, data = df)` — Unadjusted diff-in-means
+
+Total: 16
+
+16

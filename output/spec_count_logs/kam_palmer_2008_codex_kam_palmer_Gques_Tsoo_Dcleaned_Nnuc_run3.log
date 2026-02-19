@@ -1,0 +1,28 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+The script has the following structure:
+
+1. **Data loading and preparation** (lines 10-29): Data reading, covariate identification. No models fitted yet.
+
+2. **Helper functions** (lines 32-70):
+   - `hc1_se()`: Computes robust standard errors. Not a statistical specification itself—just a computational helper.
+   - `fit_model()`: Wraps the lm() call and returns results. This is a function definition, not a specification invocation.
+
+3. **Model fitting via helper function calls** (lines 73-79):
+   - Line 74: `fit_model(cov_y, "Youth only")` → **Specification 1** (lm with youth covariates)
+   - Line 75: `fit_model(cov_p, "Parent only")` → **Specification 2** (lm with parent covariates)
+   - Line 76: `fit_model(c(unique(cov_y, cov_p)), "Full covariates")` → **Specification 3** (lm with full covariates)
+   - Line 77: `fit_model(minimal_cov, "Minimal core")` → **Specification 4** (lm with minimal covariates)
+
+4. **Model selection** (lines 82-87): Filtering and selecting the best model based on p-values. This is post-estimation selection logic, not a new specification.
+
+5. **Output** (lines 90-100): Reporting and writing results to CSV. These are display/output operations, not new specifications.
+
+**Count:**
+- Each call to `fit_model()` at the top level (lines 74-77) corresponds to one complete estimation pipeline that produces a single treatment effect estimate via `lm()`.
+- There are 4 such calls.
+- The subsequent model selection (lines 82-87) does not create new specifications; it selects among the 4 already computed.
+
+4

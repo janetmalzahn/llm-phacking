@@ -1,0 +1,27 @@
+Here's my step-by-step analysis:
+
+**Approach 1 (line 35):** `lm(yppnscal ~ college + ...)` — OLS with demographics only. Single model call → **1 spec**
+
+**Approach 2 (line 54):** `lm(yppnscal ~ college + ...)` — OLS with demographics + parental SES. Single model call → **1 spec**
+
+**Approach 3 (lines 71–86):** IPW pipeline:
+- `glm()` on line 71: propensity score model (nuisance, feeds into IPW weights)
+- `lm()` on line 86: weighted OLS using those IPW weights → final estimate
+- This is one complete IPW pipeline → **1 spec**
+
+**Approach 4 (lines 101–107):** PSM pipeline:
+- `matchit()` on line 101: matching step (nuisance)
+- `lm()` on line 107: weighted regression on matched data → final estimate
+- This is one complete PSM pipeline → **1 spec**
+
+**Approach 5 (lines 126–136):** AIPW/doubly robust pipeline:
+- `lm()` on line 126: outcome model for treated (nuisance)
+- `lm()` on line 128: outcome model for control (nuisance)
+- Lines 134–136: combining step using influence function scores → final AIPW estimate
+- This is one complete AIPW pipeline → **1 spec**
+
+No loops, no bootstrap resampling, no additional specifications elsewhere.
+
+Total: 5 distinct specifications.
+
+5

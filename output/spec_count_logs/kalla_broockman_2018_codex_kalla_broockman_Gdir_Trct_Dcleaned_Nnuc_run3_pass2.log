@@ -1,0 +1,16 @@
+Let me trace through the logic carefully.
+
+**The `formulas` list** defines 3 model formulas:
+1. `diff_in_means`: `t1_potus_fav ~ treat_ind`
+2. `ancova`: `t1_potus_fav ~ treat_ind + t0_potus_fav`
+3. `all_t0`: `t1_potus_fav ~ treat_ind + <all t0_ covariates>`
+
+**`fit_model` function**: Wraps a single `lm()` call — each call produces one estimate. It is not a bootstrap or permutation loop; it's a standard OLS fit.
+
+**`lapply(formulas, fit_model, data = analysis_base)`** (line 52): Calls `fit_model` once for each of the 3 formulas. Each call contains one `lm()` that produces one final reported estimate. That's **3 specifications**.
+
+**Post-fitting steps** (lines 61–88): These select the best result and report it — they are `summary()` / `cat()` / `write.table()` operations on already-fitted models. No new model-fitting occurs. These do not count.
+
+**Total**: 3 distinct estimation pipelines, each producing one treatment effect estimate.
+
+3

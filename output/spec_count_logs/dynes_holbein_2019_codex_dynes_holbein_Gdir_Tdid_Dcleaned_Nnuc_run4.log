@@ -1,0 +1,26 @@
+**Step-by-step analysis:**
+
+1. **Data loading and cleaning** (lines 5–32): Read CSV, validate columns, convert to numeric, remove NAs, order by state and year. This is data manipulation, not a specification.
+
+2. **Derived variables** (lines 34–40): Create `state_f`, `year_f`, `year_c`, `unemp_lag`. Data manipulation, not a specification.
+
+3. **Helper functions** (lines 43–81):
+   - `cluster_vcov()`: Computes cluster-robust variance-covariance matrix. Helper function, not a specification.
+   - `get_stats()`: Extracts and formats coefficient, SE, t-stat, p-value from a fitted model. Helper function, not a specification.
+
+4. **Three model specifications** (lines 84–94):
+   - **m1** (line 84): `lm(unemployment ~ dem_governor + state_f + year_f, data = mdat)` → **SPEC 1** (TWFE)
+   - **m2** (line 86): `lm(unemployment ~ dem_governor + state_f + year_f + state_f:year_c, data = mdat)` → **SPEC 2** (TWFE with state trends)
+   - **m3** (line 88): `lm(unemployment ~ dem_governor + unemp_lag + state_f + year_f, data = mdat)` → **SPEC 3** (TWFE with lagged outcome)
+
+5. **Results processing** (lines 90–127): 
+   - `lapply()` applies `get_stats()` to each model in the list — this extracts results from already-fitted models.
+   - `data.frame()` assembly, filtering, and model selection logic.
+   - CI calculation and reporting.
+   - These are all result extraction and display, not new estimations.
+
+6. **CSV output** (lines 133–144): Write results to file. Output, not a specification.
+
+**Total distinct specifications: 3** (the three lm() calls that fit distinct models)
+
+3

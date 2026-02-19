@@ -1,0 +1,15 @@
+Step-by-step analysis:
+
+**Line 40:** `lm(yppnscal ~ college, data = df_cc)` — unadjusted OLS, produces a direct treatment effect estimate. **1 spec.**
+
+**Line 45:** `lm(form_adj, data = df_cc)` — adjusted OLS with full covariates, produces a direct treatment effect estimate. **1 spec.**
+
+Everything else is:
+- Data loading/cleaning (lines 1–14)
+- Helper function definitions (`safe_solve`, `robust_se`) — not estimation calls themselves
+- `robust_se()` calls on lines 41, 46 — these extract standard errors from already-fitted models, analogous to `coeftest()`. They do not produce new estimates.
+- `print()` calls — display only
+
+Total: 2 specifications.
+
+2

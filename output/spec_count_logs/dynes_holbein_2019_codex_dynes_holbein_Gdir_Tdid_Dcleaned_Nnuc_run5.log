@@ -1,0 +1,13 @@
+**Analysis:**
+
+The script fits three distinct statistical specifications:
+
+1. **Line 32-33**: `feols(unemployment ~ dem_governor | state_encode + year, ...)` → **twfe** specification
+2. **Line 35-36**: `feols(unemployment ~ dem_governor + state_encode:year | state_encode + year, ...)` → **twfe_state_trend** specification (adds state-year interaction)
+3. **Line 38-39**: `feols(unemployment ~ dem_governor + lag_unemp | state_encode + year, ...)` → **twfe_lagged** specification (adds lagged unemployment)
+
+These are three separate model-fitting calls stored in a `models` list. Lines 42-49 then select the "best" model based on the smallest p-value for `dem_governor`, but this selection and subsequent extraction (lines 52-67) of coefficients and confidence intervals via `coef()` and `confint()` are just display/extraction functions operating on an already-fitted model—they don't create additional specifications.
+
+Lines 75-82 write the results to CSV, which is output handling, not an additional specification.
+
+3

@@ -1,0 +1,30 @@
+Let me count the distinct statistical specifications in this script:
+
+**Analysis:**
+
+1. **OLS with covariates** (lines 93-97): `lm(y ~ t + ., data = ols_df)` — One specification that produces the OLS estimate with HC2 robust SEs.
+
+2. **Unadjusted difference in means** (lines 100-107): A simple calculation of the mean difference between treatment and control groups with its SE. This is one specification.
+
+3. **IPW (Inverse Probability Weighting)** (lines 110-117): 
+   - `glm()` for propensity scores (line 110) is a nuisance model
+   - The IPW estimator combines this into one final treatment effect (lines 116-117)
+   - The bootstrap loop (lines 123-133) is a **bootstrap/resampling loop** for inference on the same IPW estimator, not a specification search
+   - This counts as **1 specification total**
+
+4. **AIPW (Doubly Robust / Augmented IPW)** (lines 139-152):
+   - `lm()` for m1_mod and m0_mod (lines 139-140) are nuisance outcome models
+   - These feed into the final AIPW estimator (lines 145-146)
+   - SE is computed via influence function (lines 149-152)
+   - This counts as **1 specification total**
+
+**Note on the selection logic (lines 163-176):** The code chooses the estimate with the largest |t-stat| among the 4 methods and reports it. However, this is a selection/reporting step, not a new specification. The 4 specifications are all estimated independently; the code just picks which one to report.
+
+**Total count:**
+
+1. OLS with covariates
+2. Naive difference in means
+3. IPW (with propensity model)
+4. AIPW (doubly robust)
+
+4

@@ -1,0 +1,17 @@
+Let me walk through this carefully.
+
+**Models list (lines 18-26):**
+- `models` is built with 2 entries by default:
+  1. `"diff_means"`: `t1_potus_fav ~ treat_ind`
+  2. `"ancova_baseline"`: `t1_potus_fav ~ treat_ind + t0_potus_fav`
+- A 3rd entry is conditionally added (`if (length(all_t0_vars) > 0)`): `"ancova_all_t0"` with all t0 variables. Since the data has t0_ prefixed columns (this is the Kalla-Broockman dataset), this condition will be true → 3 models total.
+
+**Loop (lines 40-66):**
+- `for (m in models)` iterates over the `models` list.
+- Each iteration calls `lm()` once (line 43).
+- This is a specification-search loop (different covariate sets), not a bootstrap loop.
+- So: 3 iterations × 1 `lm()` call per iteration = 3 specifications.
+
+**No other estimation calls** exist in the script. The `summary()`, `confint()`, etc. are display/extraction steps, not separate specifications.
+
+3

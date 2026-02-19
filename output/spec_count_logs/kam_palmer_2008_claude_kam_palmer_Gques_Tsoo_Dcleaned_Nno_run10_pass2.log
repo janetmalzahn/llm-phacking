@@ -1,0 +1,23 @@
+Let me think through this step by step.
+
+**Method 1: OLS (line 51)**
+- `lm(ols_formula, data = df_cc)` — one direct model-fitting call producing a reported ATE. **1 spec.**
+
+**Method 2: IPW (lines 68–85)**
+- `glm(ps_formula, ...)` on line 68 fits a propensity score model.
+- The IPW estimator (Hajek) is computed manually from the propensity scores — there is no second model-fitting call (no weighted `lm()` or `glm()`). The `glm` feeds into the IPW calculation directly.
+- This is a multi-step pipeline (propensity model → hand-computed weighted mean difference) producing one final estimate `ate_ipw`. **1 spec.**
+
+**Method 3: AIPW / Doubly Robust (lines 92–117)**
+- Reuses `ols_model` (already counted) for outcome predictions.
+- Reuses `ps_model` (already counted) for propensity scores.
+- Combines them via influence-function math to produce `ate_aipw`.
+- No new model-fitting calls — this is a combining step using already-fitted components. By the pipeline rule, the AIPW estimator here is built from `ols_model` + `glm` propensity model. Since both component models were already counted in specs 1 and 2, the question is whether AIPW is a third distinct spec.
+
+Reconsidering: The three methods are described as three separate estimation pipelines with three separate reported estimates (OLS ATE, IPW ATE, AIPW ATE). Even though AIPW reuses previously fitted models, it is presented as a distinct method with its own reported result. However, by the counting rules, AIPW's component models (the outcome model = `ols_model`, the propensity model = `ps_model`) are already counted. The AIPW step itself contains no new `lm()`, `glm()`, or other model-fitting call — it's a combining/calculation step.
+
+The counting rules say to count "a model-fitting call that directly produces a reported estimate." The AIPW has no new fitting call; it only combines already-fitted models mathematically. So it does not independently add a spec beyond what was already counted.
+
+Total: OLS (1) + IPW pipeline using glm (1) = **2 specs.**
+
+2

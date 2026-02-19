@@ -1,0 +1,28 @@
+## Analysis
+
+Let me step through the script to count the distinct statistical specifications:
+
+1. **Lines 19**: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = Dat)` — This is the primary outcome model (ANCOVA). It's a single model-fitting call that produces the treatment effect estimate for `treat_ind`.
+
+2. **Lines 22-48**: The `cluster_vcov()` function definition is a helper function for computing cluster-robust variance. It's not itself a specification.
+
+3. **Lines 50-59**: These lines extract the coefficient, compute standard errors, compute confidence intervals, and compute the t-critical value based on the already-fitted model from line 19. None of these operations constitute new specifications — they are all post-estimation operations on the same model.
+
+4. **Lines 61-76**: CSV output writing — not a specification.
+
+5. **Lines 79-81**: Printing/logging results — not a specification.
+
+The entire script performs **one complete estimation pipeline**:
+- Fit a linear model (ANCOVA with pre-treatment covariate)
+- Compute cluster-robust standard errors for that model
+- Extract the treatment effect and confidence interval from that single model
+
+This is one unified specification with cluster-robust inference applied to it.
+
+**Step-by-step reasoning:**
+- One `lm()` call → 1 specification
+- Helper function for variance computation → not counted (it's a means to compute SEs for the already-fitted model)
+- Extracting coefficients, SEs, and CIs → post-estimation operations on the same model, not new specs
+- Output and summary operations → not specifications
+
+**Total: 1**

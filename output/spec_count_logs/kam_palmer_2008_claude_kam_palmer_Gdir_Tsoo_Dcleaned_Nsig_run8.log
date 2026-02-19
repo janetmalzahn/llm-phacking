@@ -1,0 +1,25 @@
+Now let me step through the script systematically to identify all distinct statistical specifications:
+
+**Line 58-65: matchit() call**
+- This is a propensity score matching call that creates a matching object
+
+**Line 75: lm() call**
+- This is a weighted OLS regression on the matched data
+- This represents the final estimation pipeline: matchit() + lm() = 1 specification
+- The propensity score model (implicit in matchit with logistic regression) is a means to the matched estimate, not separately reported
+- confint() (line 81) and summary() (line 77, 86) are just extracting/displaying results from this already-fitted model, not new specifications
+
+**Lines 80-86: Extraction and display**
+- coef(), confint(), summary() are all extracting results from the already-fitted lm object
+- Not new specifications
+
+**Lines 89-95: Writing output**
+- Data manipulation and file writing
+- Not a specification
+
+The script contains one complete estimation pipeline:
+1. Propensity score matching (matchit with logistic regression) → 2. Weighted regression on matched data (lm)
+
+This is 1 specification total.
+
+1

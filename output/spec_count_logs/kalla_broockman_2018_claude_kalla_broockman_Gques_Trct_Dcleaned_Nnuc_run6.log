@@ -1,0 +1,21 @@
+Let me analyze this R script step by step to count the statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Line 46**: `lm(t1_potus_fav ~ treat_ind, data = resp)` — This is the base model for the forward stepwise procedure.
+
+2. **Lines 49-52**: `step(m_base, scope = list(lower = ~ treat_ind, upper = fml_upper), direction = "forward", trace = 0)` — This performs forward stepwise covariate selection. The `step()` function is a model selection wrapper that iteratively adds covariates based on AIC improvement. This is a **single specification** because it produces one final model with a selected set of covariates.
+
+3. **Line 58-59**: `vcovHC(m_step, type = "HC2")` and `coeftest(m_step, vcov = vcov_hc2)` — These are NOT separate specifications. They compute robust standard errors for the already-fitted model from `step()` and extract results. Per instructions, `coeftest()` extracts results from an already-fitted model and doesn't count as a separate specification.
+
+4. **Lines 75-90**: Data frame creation and CSV output — This is data manipulation and file writing, not a statistical specification.
+
+**Key observation:**
+The script contains comments (lines 4-26) describing alternative specifications that were "explored" but these are NOT in the actual code being executed. The only executed statistical specification is the forward stepwise selection pipeline that:
+- Starts with a base model
+- Uses `step()` to select covariates
+- Reports results with HC2 robust inference
+
+This is **1 specification** because the forward stepwise selection, though it involves iterating through multiple candidate models internally, produces a single final reported treatment effect.
+
+1

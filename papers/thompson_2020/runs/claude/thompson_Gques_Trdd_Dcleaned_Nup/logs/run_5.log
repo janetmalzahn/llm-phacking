@@ -1,0 +1,20 @@
+The analysis is complete. Here are the results:
+
+**Main Result: Effect of Electing a Democratic Sheriff on Detainer Compliance**
+
+| | |
+|---|---|
+| **Coefficient** | -0.075 |
+| **Robust 95% CI** | [-0.173, -0.009] |
+| **Robust p-value** | 0.029 |
+| **Bandwidth (MSE-optimal)** | 5.37 |
+| **Effective N** | 249 (left) + 252 (right) |
+
+**Specification choices and rationale:**
+- **`rdrobust` with MSE-optimal bandwidth**: The standard, data-driven approach for RDD bandwidth selection (Calonico, Cattaneo, Titiunik 2014)
+- **Local linear (p=1)**: Default and most common polynomial order; avoids overfitting near the boundary
+- **Triangular kernel**: Optimal for boundary estimation in RDD
+- **Cluster-robust SEs at `election_id`**: Necessary because multiple observations share the same running variable value (mass points), violating independence assumptions
+- **Robust confidence interval**: Accounts for bias from bandwidth selection, as recommended by CCT (2014)
+
+**Interpretation:** Electing a Democratic sheriff reduces the county's compliance rate with federal immigration detainer requests by approximately 7.5 percentage points, statistically significant at the 5% level.

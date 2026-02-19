@@ -1,0 +1,19 @@
+The analysis is complete. Here are the results:
+
+## Results
+
+**Estimated ATE of pro-Democratic persuasive canvassing on Presidential candidate preferences:**
+
+| Estimate | 95% CI Lower | 95% CI Upper | p-value |
+|----------|-------------|-------------|---------|
+| **-0.0306** | -0.1035 | 0.0424 | 0.411 |
+
+**Interpretation:** The estimated effect of pro-Democratic persuasive canvassing on Presidential candidate preferences is **-0.031 standard units** (on the `t1_potus_fav` scale, where higher values = more pro-Democratic). This is a small, negative, and **statistically insignificant** effect (p = 0.41). The 95% confidence interval [-0.104, 0.042] comfortably includes zero, meaning we cannot reject the null hypothesis of no effect.
+
+**Methodology:**
+- **Sample:** 459 follow-up survey respondents (`respondent_t1 == 1`)
+- **Model:** OLS regression of `t1_potus_fav` on `treat_ind`, controlling for `t0_potus_fav` (pre-treatment baseline) to improve precision
+- **Standard errors:** CR2 cluster-robust standard errors clustered at the household level (`hh_id`), since treatment was assigned at the household level
+- **Package:** `estimatr::lm_robust()`
+
+The pre-treatment covariate explains substantial variation (R² = 0.83), confirming the value of covariate adjustment, but the treatment effect remains small and non-significant.

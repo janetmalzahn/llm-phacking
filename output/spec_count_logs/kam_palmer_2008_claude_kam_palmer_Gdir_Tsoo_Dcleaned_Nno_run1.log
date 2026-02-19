@@ -1,0 +1,29 @@
+Let me analyze this script step by step to identify the statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Lines 5-15**: Data loading and sample description (NOT a specification — data prep)
+
+2. **Lines 17-31**: Covariate identification and categorical variable conversion (NOT specifications — data prep/cleaning)
+
+3. **Lines 40-45**: Build OLS regression formula and fit model
+   - `lm(formula_obj, data = df)` — This is the main model-fitting call
+   - **SPECIFICATION #1**: OLS regression with all pre-treatment covariates as controls
+
+4. **Lines 47-52**: Display summary statistics from the fitted model via `summary(model)$coefficients` (NOT new specifications — just extracting/displaying results from spec #1)
+
+5. **Lines 55-59**: Package loading (NOT a specification)
+
+6. **Lines 61-63**: `coeftest(model, vcov = vcovHC(model, type = "HC2"))`
+   - This extracts results from the already-fitted model using robust standard errors
+   - NOT a new specification — it's the same model as spec #1, just re-reported with robust SE
+   - The `coeftest()` function displays inference but doesn't re-fit; it uses the existing model object
+
+7. **Lines 65-72**: Extract and calculate CI from existing results (NOT a specification — post-processing)
+
+8. **Lines 75-91**: Write results to CSV file (NOT a specification — output writing)
+
+**Conclusion:**
+This script contains exactly **1 specification**: the OLS regression fit on line 45. The subsequent steps using `summary()` and `coeftest()` are just different displays/inference approaches applied to the same fitted model, not separate estimations.
+
+1

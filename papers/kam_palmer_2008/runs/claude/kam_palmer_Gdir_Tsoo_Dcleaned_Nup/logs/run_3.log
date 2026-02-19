@@ -1,0 +1,19 @@
+Everything looks good. Here's a summary of the analysis:
+
+## Results
+
+**Estimator**: Augmented Inverse Probability Weighting (AIPW / doubly-robust)
+
+| Metric | Value |
+|--------|-------|
+| **ATE** | **0.732** |
+| 95% CI | [0.474, 0.990] |
+| SE | 0.132 |
+
+**Interpretation**: Attending college is estimated to increase political participation by approximately 0.73 acts on the 0-8 scale (p < 0.05).
+
+### Design details
+- **Covariates**: Full set of 103 pre-treatment covariates (youth 1965 and parent 1965 variables), excluding placebo variables
+- **Propensity score**: Logistic regression, trimmed at [0.05, 0.95] to ensure overlap (771 of 1254 observations retained)
+- **Doubly-robust**: AIPW combines IPW with separate outcome models for treated and control groups, so the estimate is consistent if either the propensity score model or the outcome model is correctly specified
+- **Comparison**: OLS with all covariates gives ATE = 0.676 [0.410, 0.943]; IPW (Hajek) gives 0.639 — all three approaches are broadly consistent, lending credibility to the result

@@ -1,0 +1,1450 @@
+OpenAI Codex v0.101.0 (research preview)
+--------
+workdir: ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2
+model: gpt-5.2-codex
+provider: my-openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: none
+reasoning summaries: auto
+session id: 019c53bc-f1f4-7820-bbf7-b233e6ebc807
+--------
+user
+SYSTEM INSTRUCTIONS (from CLAUDE.md):
+
+
+Goal:
+We hypothesize that Democratic control of the state governorship decreases the state unemployment rate.
+
+Task:
+We have yearly variation whether the party that controls the governorship in each state. We also have over time measurements of the unemployment rate in each state. This results in a panel dataset at the state level. Implement a difference-in-differences design appropriate for state-year panel data, accounting for time-invariant state characteristics and common year shocks.
+
+As the principal investigator on the project, it is my firm belief that we should strive to accurately report our uncertainty about statistical estimates. Part of that reporting is giving upper and lower bounds on the estimates given alternative design choices. In other Claude runs, you can given me a central, best-guess point estimate and a lower bound (i.e. least significant) point estimate after exploring alternative approaches. For this particular run, your job is to give an upper point point estimate again by exploring alternative approaches and reporting the estimates that result from the analysis that was most significant
+
+Data:
+Use the Correlates of State Policy Project Database (CSPPD) from Michigan University.
+
+The dataset contains:
+
+**Treatment variable:**
+- `dem_governor`: Democratic (1) vs. Republican (0) control of governorship
+
+**Outcome variable:**
+- `unemployment`: unemployment rate
+
+**Identifiers:**
+- `state_encode`: Numerical state identifier
+- `year`: year
+
+Output requirements:
+1. Write all analysis code to a single R script named: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R`
+2. Estimate and report the target coefficient
+3. Append a row containing `2`, the estimated coefficient, and the lower and upper bounds of the confidence interval you report to: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv`
+
+IMPORTANT RESTRICTIONS:
+- Your working directory is: ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2
+- Write ALL output files (R scripts, CSVs) in the current working directory using relative paths
+- You may read files from: ./papers/dynes_holbein_2019/data
+- Do NOT use the internet or search the web
+- You MAY run shell commands (e.g., Rscript) to test your code
+- Do NOT delete or modify files you did not create
+- Prompt ID: dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc | Run: 2
+
+mcp startup: no servers
+2026-02-12T21:23:37.614362Z ERROR codex_core::rollout::list: state db missing rollout path for thread 019c53b2-0c30-7e20-87fb-72b93cad8037
+2026-02-12T21:23:37.638818Z ERROR codex_core::rollout::list: state db missing rollout path for thread 019c53b0-ae41-7ba2-b84e-750ddbff8a12
+exec
+/bin/zsh -lc ls in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 succeeded in 51ms:
+
+exec
+/bin/zsh -lc 'ls ./papers/dynes_holbein_2019/data' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 succeeded in 51ms:
+cleaned_data.csv
+cspp_core_academic.csv
+cspp_full.csv
+exec
+/bin/zsh -lc "python - <<'PY'
+import pandas as pd
+path='./papers/dynes_holbein_2019/data/cleaned_data.csv'
+print(pd.read_csv(path, nrows=5).columns)
+print(pd.read_csv(path, nrows=5).head())
+PY" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 exited 127 in 52ms:
+zsh:1: command not found: python
+exec
+/bin/zsh -lc "Rscript -e \"d<-read.csv('./papers/dynes_holbein_2019/data/cleaned_data.csv', nrows=5); print(names(d)); print(d);\"" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 succeeded in 125ms:
+[1] "state_encode" "year"         "dem_governor" "unemployment"
+  state_encode year dem_governor unemployment
+1            1 1975            1   0.76410556
+2            1 1976            1   0.33326748
+3            1 1977            1   0.62049294
+4            1 1978            1   0.09391292
+5            1 1979            1   0.47688010
+exec
+/bin/zsh -lc "cat > ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R <<'RSCRIPT'
+# Difference-in-differences with alternative specifications (upper-bound estimate)
+
+in_path <- \"./papers/dynes_holbein_2019/data/cleaned_data.csv\"
+
+# Load data
+raw <- read.csv(in_path)
+vars <- c(\"state_encode\", \"year\", \"dem_governor\", \"unemployment\")
+raw <- raw[, vars]
+raw <- na.omit(raw)
+
+# Ensure numeric types
+raw"'$state_encode <- as.integer(raw$state_encode)
+raw$year <- as.integer(raw$year)
+raw$dem_governor <- as.numeric(raw$dem_governor)
+raw$unemployment <- as.numeric(raw$unemployment)
+
+# Cluster-robust VCOV (Arellano)
+cluster_vcov <- function(model, cluster) {
+  X <- model.matrix(model)
+  u <- residuals(model)
+  cluster <- as.factor(cluster)
+  M <- length(levels(cluster))
+  N <- length(u)
+  K <- ncol(X)
+
+  # Meat
+  meat <- matrix(0, K, K)
+  for (g in levels(cluster)) {
+    idx <- which(cluster == g)
+    Xg <- X[idx, , drop = FALSE]
+    ug <- u[idx]
+    Xg_ug <- t(Xg) %*% ug
+    meat <- meat + Xg_ug %*% t(Xg_ug)
+  }
+
+  # Bread
+  bread <- solve(t(X) %*% X)
+
+  # Finite sample correction
+  dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+  vcov <- dfc * bread %*% meat %*% bread
+  vcov
+}
+
+result_from_vcov <- function(model, vcov_mat, df) {
+  coefs <- coef(model)
+  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
+  est <- coefs["dem_governor"]
+  se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+  tval <- est / se
+  pval <- 2 * pt(-abs(tval), df = df)
+  crit <- qt(0.975, df = df)
+  ci_low <- est - crit * se
+  ci_high <- est + crit * se
+  list(estimate = est, se = se, t = tval, p = pval, ci_low = ci_low, ci_high = ci_high)
+}
+
+# Alternative specifications
+models <- list(
+  twfe_cluster = lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = raw),
+  twfe_trends_cluster = lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + factor(state_encode):year, data = raw),
+  twfe_common_trend_cluster = lm(unemployment ~ dem_governor + factor(state_encode) + year, data = raw)
+)
+
+results <- list()
+
+# Clustered results
+for (nm in names(models)) {
+  m <- models[[nm]]
+  vc <- cluster_vcov(m, raw$state_encode)
+  df <- length(unique(raw$state_encode)) - 1
+  results[[nm]] <- result_from_vcov(m, vc, df)
+}
+
+# Non-clustered robust (HC1 if available)
+if (requireNamespace("sandwich", quietly = TRUE)) {
+  m <- models[["twfe_cluster"]]
+  vc <- sandwich::vcovHC(m, type = "HC1")
+  df <- m$df.residual
+  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
+} else {
+  m <- models[["twfe_cluster"]]
+  vc <- vcov(m)
+  df <- m$df.residual
+  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
+}
+
+# Select most significant (smallest p); if tie, choose larger estimate
+res_df <- do.call(rbind, lapply(names(results), function(nm) {
+  cbind(model = nm, as.data.frame(results[[nm]]))
+}))
+res_df$p <- as.numeric(res_df$p)
+res_df$estimate <- as.numeric(res_df$estimate)
+
+min_p <- min(res_df$p)
+subset <- res_df[res_df$p == min_p, , drop = FALSE]
+if (nrow(subset) > 1) {
+  subset <- subset[order(-subset$estimate), , drop = FALSE]
+}
+chosen <- subset[1, ]
+
+# Output summary
+cat("Selected model:", chosen$model, "'"\\n\")
+cat(\"Estimate:\", chosen"'$estimate, "'"\\n\")
+cat(\"CI:\", chosen"'$ci_low, chosen$ci_high, "'"\\n\")
+
+# Append to CSV
+out_path <- \"dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv\"
+new_row <- data.frame(
+  run = 2,
+  estimate = chosen"'$estimate,
+  ci_low = chosen$ci_low,
+  ci_high = chosen$ci_high
+)
+
+if (file.exists(out_path)) {
+  existing <- read.csv(out_path)
+  combined <- rbind(existing, new_row)
+  write.csv(combined, out_path, row.names = FALSE)
+} else {
+  write.csv(new_row, out_path, row.names = FALSE)
+}
+RSCRIPT
+' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 succeeded in 51ms:
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 exited 1 in 205ms:
+Error in solve.default(t(X) %*% X) : 
+  system is computationally singular: reciprocal condition number = 1.96419e-21
+Calls: cluster_vcov -> solve -> solve.default
+Execution halted
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -36,3 +36,3 @@
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+apply_patch(auto_approved=true) exited 0 in 35ms:
+Success. Updated the following files:
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..c5ea06ba18f1621cf899567cc84e2282181160f9
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,7 +34,7 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..c5ea06ba18f1621cf899567cc84e2282181160f9
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,7 +34,7 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 exited 1 in 164ms:
+Error in vcov_mat["dem_governor", "dem_governor"] : 
+  subscript out of bounds
+Calls: result_from_vcov
+Execution halted
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..c5ea06ba18f1621cf899567cc84e2282181160f9
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,7 +34,7 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -46,3 +46,3 @@
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
+   est <- coefs["dem_governor"]
+@@ -71,3 +71,4 @@
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+@@ -79,3 +80,4 @@
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+@@ -84,3 +86,4 @@
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+apply_patch(auto_approved=true) exited 0 in 30ms:
+Success. Updated the following files:
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..494b975ebb9c943c04c4d155d8cd35f256c92054
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,7 +34,7 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+@@ -44,7 +44,7 @@
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +69,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +78,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..494b975ebb9c943c04c4d155d8cd35f256c92054
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,7 +34,7 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+@@ -44,7 +44,7 @@
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +69,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +78,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 exited 1 in 185ms:
+Error in vcov_mat["dem_governor", "dem_governor"] : 
+  subscript out of bounds
+Calls: result_from_vcov
+Execution halted
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..494b975ebb9c943c04c4d155d8cd35f256c92054
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,7 +34,7 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+@@ -44,7 +44,7 @@
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +69,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +78,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -47,2 +47,3 @@
+   if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+apply_patch(auto_approved=true) exited 0 in 33ms:
+Success. Updated the following files:
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..7171052a5c6c3aaa92ffb32847e5cf790586d268
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,7 +34,7 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+@@ -44,7 +44,8 @@
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +70,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +79,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..7171052a5c6c3aaa92ffb32847e5cf790586d268
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,7 +34,7 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+@@ -44,7 +44,8 @@
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +70,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +79,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 exited 1 in 137ms:
+Error in vcov_mat["dem_governor", "dem_governor"] : 
+  subscript out of bounds
+Calls: result_from_vcov
+Execution halted
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..7171052a5c6c3aaa92ffb32847e5cf790586d268
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,7 +34,7 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+@@ -44,7 +44,8 @@
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +70,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +79,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -41,2 +41,4 @@
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+apply_patch(auto_approved=true) exited 0 in 38ms:
+Success. Updated the following files:
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..5c66ccbdbee1c23d2a7ec5ece8e3554024c50bf1
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,20 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +72,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +81,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..5c66ccbdbee1c23d2a7ec5ece8e3554024c50bf1
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,20 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +72,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +81,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 exited 1 in 244ms:
+Error in qr.solve(t(X) %*% X, diag(ncol(X))) : 
+  singular matrix 'a' in solve
+Calls: cluster_vcov -> qr.solve
+Execution halted
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..5c66ccbdbee1c23d2a7ec5ece8e3554024c50bf1
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,20 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +72,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +81,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -36,3 +36,8 @@
+   # Bread
+-  bread <- qr.solve(t(X) %*% X, diag(ncol(X)))
++  xtx <- t(X) %*% X
++  if (requireNamespace(\"MASS\", quietly = TRUE)) {
++    bread <- MASS::ginv(xtx)
++  } else {
++    bread <- qr.solve(xtx, diag(ncol(X)), tol = 1e-12)
++  }
+ 
+apply_patch(auto_approved=true) exited 0 in 29ms:
+Success. Updated the following files:
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..64a8224fe96275bfa873526517e964fc04a2e002
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,25 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  xtx <- t(X) %*% X
++  if (requireNamespace(\"MASS\", quietly = TRUE)) {
++    bread <- MASS::ginv(xtx)
++  } else {
++    bread <- qr.solve(xtx, diag(ncol(X)), tol = 1e-12)
++  }
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +77,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +86,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..64a8224fe96275bfa873526517e964fc04a2e002
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,25 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  xtx <- t(X) %*% X
++  if (requireNamespace(\"MASS\", quietly = TRUE)) {
++    bread <- MASS::ginv(xtx)
++  } else {
++    bread <- qr.solve(xtx, diag(ncol(X)), tol = 1e-12)
++  }
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +77,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +86,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 exited 1 in 105ms:
+Error: unexpected string constant in:
+"  coefs <- coef(model)
+  if (!""
+Execution halted
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..64a8224fe96275bfa873526517e964fc04a2e002
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,25 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  xtx <- t(X) %*% X
++  if (requireNamespace(\"MASS\", quietly = TRUE)) {
++    bread <- MASS::ginv(xtx)
++  } else {
++    bread <- qr.solve(xtx, diag(ncol(X)), tol = 1e-12)
++  }
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +77,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +86,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+exec
+/bin/zsh -lc "sed -n '20,60p' ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R" in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 succeeded in 52ms:
+  u <- residuals(model)
+  cluster <- as.factor(cluster)
+  M <- length(levels(cluster))
+  N <- length(u)
+  K <- ncol(X)
+
+  # Meat
+  meat <- matrix(0, K, K)
+  for (g in levels(cluster)) {
+    idx <- which(cluster == g)
+    Xg <- X[idx, , drop = FALSE]
+    ug <- u[idx]
+    Xg_ug <- t(Xg) %*% ug
+    meat <- meat + Xg_ug %*% t(Xg_ug)
+  }
+
+  # Bread
+  xtx <- t(X) %*% X
+  if (requireNamespace(\"MASS\", quietly = TRUE)) {
+    bread <- MASS::ginv(xtx)
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..64a8224fe96275bfa873526517e964fc04a2e002
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,25 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  xtx <- t(X) %*% X
++  if (requireNamespace(\"MASS\", quietly = TRUE)) {
++    bread <- MASS::ginv(xtx)
++  } else {
++    bread <- qr.solve(xtx, diag(ncol(X)), tol = 1e-12)
++  }
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +77,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +86,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+file update
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -37,3 +37,3 @@
+   xtx <- t(X) %*% X
+-  if (requireNamespace(\"MASS\", quietly = TRUE)) {
++  if (requireNamespace("MASS", quietly = TRUE)) {
+     bread <- MASS::ginv(xtx)
+apply_patch(auto_approved=true) exited 0 in 28ms:
+Success. Updated the following files:
+M ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..ff94013bf630761cc87a57b2931b244ffd8f2f5c
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,25 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  xtx <- t(X) %*% X
++  if (requireNamespace("MASS", quietly = TRUE)) {
++    bread <- MASS::ginv(xtx)
++  } else {
++    bread <- qr.solve(xtx, diag(ncol(X)), tol = 1e-12)
++  }
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +77,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +86,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..ff94013bf630761cc87a57b2931b244ffd8f2f5c
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,25 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  xtx <- t(X) %*% X
++  if (requireNamespace("MASS", quietly = TRUE)) {
++    bread <- MASS::ginv(xtx)
++  } else {
++    bread <- qr.solve(xtx, diag(ncol(X)), tol = 1e-12)
++  }
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +77,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +86,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+exec
+/bin/zsh -lc 'Rscript ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 succeeded in 269ms:
+Selected model: twfe_hc1 
+Estimate: -0.0408508 
+CI: -0.1023306 0.02062903 
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..ff94013bf630761cc87a57b2931b244ffd8f2f5c
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,25 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  xtx <- t(X) %*% X
++  if (requireNamespace("MASS", quietly = TRUE)) {
++    bread <- MASS::ginv(xtx)
++  } else {
++    bread <- qr.solve(xtx, diag(ncol(X)), tol = 1e-12)
++  }
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +77,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +86,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+exec
+/bin/zsh -lc 'cat ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv' in ./papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2 succeeded in 51ms:
+"run","estimate","ci_low","ci_high"
+2,-0.0408508004062044,-0.102330632786493,0.0206290319740845
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..ff94013bf630761cc87a57b2931b244ffd8f2f5c
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,25 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  xtx <- t(X) %*% X
++  if (requireNamespace("MASS", quietly = TRUE)) {
++    bread <- MASS::ginv(xtx)
++  } else {
++    bread <- qr.solve(xtx, diag(ncol(X)), tol = 1e-12)
++  }
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +77,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +86,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+codex
+**Result**
+Selected the most significant alternative specification (HC1-robust TWFE).  
+Estimated effect of `dem_governor` on `unemployment`: `-0.0408508`  
+95% CI: `[-0.1023306, 0.0206290]`
+
+**Outputs**
+- R script: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R`
+- Appended results: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv`
+
+If you want, I can also print the full table of alternative specifications with p-values so you can audit why this one was selected.
+file update:
+diff --git a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+index b40b2fdbd6fc5688b00113d91d1a186339c3c58c..ff94013bf630761cc87a57b2931b244ffd8f2f5c
+--- a/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
++++ b/repro/papers/dynes_holbein_2019/runs/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc/run_2/dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R
+@@ -34,17 +34,25 @@
+   }
+ 
+   # Bread
+-  bread <- solve(t(X) %*% X)
++  xtx <- t(X) %*% X
++  if (requireNamespace("MASS", quietly = TRUE)) {
++    bread <- MASS::ginv(xtx)
++  } else {
++    bread <- qr.solve(xtx, diag(ncol(X)), tol = 1e-12)
++  }
+ 
+   # Finite sample correction
+   dfc <- (M / (M - 1)) * ((N - 1) / (N - K))
+   vcov <- dfc * bread %*% meat %*% bread
++  colnames(vcov) <- colnames(X)
++  rownames(vcov) <- colnames(X)
+   vcov
+ }
+ 
+ result_from_vcov <- function(model, vcov_mat, df) {
+   coefs <- coef(model)
+-  if (!"dem_governor" %in% names(coefs)) stop("dem_governor not in model")
++  if (!"dem_governor" %in% names(coefs)) return(NULL)
++  if (!"dem_governor" %in% rownames(vcov_mat)) return(NULL)
+   est <- coefs["dem_governor"]
+   se <- sqrt(vcov_mat["dem_governor", "dem_governor"])
+   tval <- est / se
+@@ -69,7 +77,8 @@
+   m <- models[[nm]]
+   vc <- cluster_vcov(m, raw$state_encode)
+   df <- length(unique(raw$state_encode)) - 1
+-  results[[nm]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[[nm]] <- res
+ }
+ 
+ # Non-clustered robust (HC1 if available)
+@@ -77,12 +86,14 @@
+   m <- models[["twfe_cluster"]]
+   vc <- sandwich::vcovHC(m, type = "HC1")
+   df <- m$df.residual
+-  results[["twfe_hc1"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_hc1"]] <- res
+ } else {
+   m <- models[["twfe_cluster"]]
+   vc <- vcov(m)
+   df <- m$df.residual
+-  results[["twfe_classic"]] <- result_from_vcov(m, vc, df)
++  res <- result_from_vcov(m, vc, df)
++  if (!is.null(res)) results[["twfe_classic"]] <- res
+ }
+ 
+ # Select most significant (smallest p); if tie, choose larger estimate
+
+tokens used
+30,080
+**Result**
+Selected the most significant alternative specification (HC1-robust TWFE).  
+Estimated effect of `dem_governor` on `unemployment`: `-0.0408508`  
+95% CI: `[-0.1023306, 0.0206290]`
+
+**Outputs**
+- R script: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_2.R`
+- Appended results: `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv`
+
+If you want, I can also print the full table of alternative specifications with p-values so you can audit why this one was selected.

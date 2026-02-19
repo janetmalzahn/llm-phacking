@@ -1,0 +1,21 @@
+Let me analyze this R script step-by-step to count the distinct statistical specifications.
+
+**Analysis:**
+
+This script runs 11 different statistical specifications:
+
+1. **res1 (line 85)**: `run_ols(dat, demo_vars, ...)` — OLS with demographics only
+2. **res2 (line 90)**: `run_ols(dat, demo_ses_vars, ...)` — OLS with demographics + parent SES
+3. **res3 (line 95)**: `run_ols(dat, demo_school_vars, ...)` — OLS with demographics + youth school
+4. **res4 (line 100)**: `run_ols(dat, full_vars, ...)` — OLS with full covariates
+5. **res5 (line 151)**: `run_psm(dat, demo_vars, ..., replace = TRUE)` — PSM with demographics, 1:1 with replacement
+6. **res6 (line 154)**: `run_psm(dat, demo_vars, ..., replace = FALSE)` — PSM with demographics, 1:1 without replacement
+7. **res7 (line 157)**: `run_psm(dat, demo_ses_vars, ..., replace = TRUE)` — PSM with demo+SES, 1:1 with replacement
+8. **res8 (line 160)**: `run_psm(dat, demo_ses_vars, ..., replace = FALSE)` — PSM with demo+SES, 1:1 without replacement
+9. **res9 (line 210)**: `run_ipw(dat, demo_vars, ...)` — IPW with demographics only
+10. **res10 (line 211)**: `run_ipw(dat, demo_ses_vars, ...)` — IPW with demo + parent SES
+11. **res11 (line 217)**: `lm(yppnscal ~ college, data = dat)` — Simple difference in means
+
+Each `run_ols()`, `run_psm()`, and `run_ipw()` call is a **complete estimation pipeline** with a final treatment effect estimate. The propensity score models inside `run_psm()` and `run_ipw()` are intermediate/nuisance models, not separately reported specs. The code at lines 246-259 (filtering and selecting the best) is post-hoc analysis of already-estimated specs, not new estimation.
+
+11

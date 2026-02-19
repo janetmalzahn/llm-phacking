@@ -1,0 +1,21 @@
+Let me think through this carefully.
+
+**Identifying all model-fitting calls:**
+
+1. **Line 40**: `lm(t1_potus_fav ~ treat_ind, data = df)` — unadjusted model. Always runs. **1 spec.**
+
+2. **Line 43**: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = df)` — ANCOVA model. Runs conditionally if `t0_potus_fav` exists in the data. This is a real data column (it's the pre-treatment outcome), so this condition is almost certainly true. **1 spec.**
+
+3. **Line 48**: `lm(form, data = df)` — full covariates model. Runs conditionally if `valid_covs` is non-empty. Given the data has `t0_*` columns, this is almost certainly true. **1 spec.**
+
+4. **Line 53**: `lm(delta_potus ~ treat_ind, data = df)` — change score model. Runs conditionally if `t0_potus_fav` exists. Same as above — almost certainly true. **1 spec.**
+
+**Key considerations:**
+- The script runs all candidate models, extracts stats from each, then selects the "best" (most significant) one to report. The question asks about specifications that "produce a reported treatment effect or point estimate."
+- All 4 models are fitted and their estimates are extracted into `stats_list`. The script then selects one to report. But the instruction says to count each `lm()` call as 1 spec — all 4 are run as part of a specification-search process (trying different covariate sets), which per the rules = N specs (one per iteration/branch).
+- No loops here — just conditional branches, each fitting one model.
+- `extract_stats()`, `lapply()`, `summary()` — these only extract/display results, not new specs.
+
+**Total: 4 specifications.**
+
+4

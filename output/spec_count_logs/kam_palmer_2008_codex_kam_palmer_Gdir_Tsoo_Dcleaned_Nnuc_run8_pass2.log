@@ -1,0 +1,20 @@
+Let me analyze this carefully step by step.
+
+**Identifying estimation functions:**
+
+1. `est_ols` — wraps `lm()`, returns a single treatment effect coefficient.
+2. `est_ipw` — wraps `glm()` for propensity scores + weighted `lm()`. This is a multi-step IPW pipeline → counts as **1 spec** per call.
+
+**Bootstrap CI function (`boot_ci`):**
+
+The `boot_ci` function does B=200 bootstrap iterations resampling the **same** model for inference purposes. Per the rules, bootstrap/permutation loops = **1 spec**, not B specs. The `est_fn(data, covariate_set)` call on line 97 is the actual point estimate call that defines the spec — the loop is just for CI computation.
+
+**Top-level calls to `boot_ci`:**
+
+- Line 103: `boot_ci(est_ols, df, covars)` → OLS with full covariates = **1 spec**
+- Line 104: `boot_ci(est_ols, df, min_covars)` → OLS with minimal covariates = **1 spec**
+- Line 105: `boot_ci(est_ipw, df, covars)` → IPW with full covariates = **1 spec**
+
+**Total:** 3 distinct estimation pipelines, each producing one reported treatment effect.
+
+3

@@ -1,0 +1,26 @@
+Let me trace through the script carefully.
+
+**Branch 1: `has_fixest = TRUE`**
+
+- Line 58: `feols(unemployment ~ dem_governor | state_encode + year, cluster = "state_encode")` → 1 spec (fe_state_cluster)
+- Line 63: `feols(unemployment ~ dem_governor | state_encode + year, vcov = "hc1")` → 1 spec (fe_hc1)
+- Line 68: `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode + year)` → 1 spec (fe_twocluster)
+- Line 73: `feols(unemployment ~ dem_governor | state_encode + year + state_encode[year], cluster = "state_encode")` → 1 spec (fe_state_trend)
+
+Total if fixest branch: 4 specs
+
+**Branch 2: `has_fixest = FALSE`** (else branch)
+
+- Line 87: `lm(base_formula, data = D)` — this is the base model used for models 1, 2, 3. However, the same fitted `m1` is reused with different variance estimators. The point estimates are all the same (same `lm()` fit), but each `add_result` call produces a distinct reported estimate with different SEs. But the question is: are these distinct specifications?
+
+Looking at the counting rules: coeftest() "display or extract results from an already-fitted model" and should NOT be counted. Models 1, 2, 3 all come from the same `lm()` call (`m1`), just with different vcov wrappers applied via `coeftest()`. So that's **1 spec** for the single `lm()` call underlying models 1–3.
+
+- Line 101: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + factor(state_encode):year, data = D)` → 1 spec (fe_state_trend)
+
+Total if lm branch: 2 specs
+
+**But the script only runs one branch at runtime.** However, the question is about counting specifications in the script. The structure is if/else — only one branch executes. The fixest branch has 4 specs; the lm fallback branch has 2 specs. The script is designed so that the fixest branch is the primary path (it checks `has_fixest` first), so I should count the primary/intended execution path.
+
+Since the if/else are mutually exclusive and the fixest branch is the primary intended path with 4 distinct feols() calls each producing a distinct estimate:
+
+4

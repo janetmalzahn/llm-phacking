@@ -1,0 +1,25 @@
+Now I'll analyze the specifications in this script step by step.
+
+## Analysis
+
+**Helper functions defined (lines 55-84):**
+- `est_ols()` - wrapper that fits OLS via `lm()` and extracts coefficient
+- `est_ipw()` - wrapper that fits propensity score model (glm) + computes IPW estimand
+- `est_aipw()` - wrapper that fits propensity score model + two outcome models (lm) + computes AIPW estimand
+
+**Estimation executions (lines 100-102):**
+- Line 100: `bootstrap_ci(dat, est_ols, B=300)` → calls est_ols (which uses lm internally) with 300 bootstrap resamples
+- Line 101: `bootstrap_ci(dat, est_ipw, B=300)` → calls est_ipw (which uses glm + manual calculation) with 300 bootstrap resamples
+- Line 102: `bootstrap_ci(dat, est_aipw, B=300)` → calls est_aipw (which uses glm + 2 lm calls + manual calculation) with 300 bootstrap resamples
+
+**Counting specifications:**
+
+1. **OLS specification**: The lm() call inside est_ols (line 56) executed once (the bootstrap loop at lines 90-92 resamples the same model, so this is 1 spec, not 300)
+   
+2. **IPW specification**: The glm() for propensity scores (line 61) + weighted estimand calculation = 1 spec total (propensity score is a means to the IPW estimate, bootstrap is resampling the same pipeline)
+
+3. **AIPW specification**: The glm() for propensity scores (line 71) + two lm() calls for outcome models (lines 78-79) + doubly robust calculation = 1 spec total (all intermediate models feed into one final AIPW estimate, bootstrap resamples the pipeline)
+
+The bootstrap loop (B=300) is a resampling-for-inference loop, not a specification-search loop, so each of the three estimation procedures counts as 1 spec regardless of bootstrap iterations.
+
+**3**

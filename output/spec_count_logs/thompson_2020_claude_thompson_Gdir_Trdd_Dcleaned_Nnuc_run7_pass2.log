@@ -1,0 +1,52 @@
+Let me count each section carefully.
+
+**Section A: Observation-level rdrobust**
+
+- A1 (line 74): 1 direct `safe_rd` call = **1 spec**
+- Lines 77-83: Loop `p_ord` in 1:3 (3 values) × `kern` in 3 values = 3×3 = **9 specs**
+- Lines 86-90: Loop `kern` in 3 values, p=4 fixed = **3 specs**
+- Lines 93-99: Loop `p_ord` in 1:3 × `kern` in 3 = 3×3 = **9 specs**
+
+Section A total: 1 + 9 + 3 + 9 = **22**
+
+**Section B: Alternative bandwidth selection**
+
+- Lines 108-114: `bw_methods` has 10 values × `p_ord` in 1:3 = 10×3 = **30 specs**
+
+**Section C: Manual bandwidth grid search**
+
+- `bw_grid` has 17 values (3,4,5,6,7,8,9,10,12,15,18,20,25,30,35,40,50)
+- Lines 122-133: For each h in bw_grid (17), for each p_ord in 1:3 (3): 2 `safe_rd` calls (uniform + triangular) = 17×3×2 = **102 specs**
+- Lines 136-142: Conventional, uniform only: 17×3 = **51 specs**
+
+Section C total: 102 + 51 = **153**
+
+**Section D: Bandwidth multipliers on MSE-optimal**
+
+- Note: line 149 is `rdrobust(Y, X, cluster=...)` — this is a helper call to get `h_mse`, not a reported estimate. Its result feeds into loop specs below, so it's a nuisance/intermediate step. **0 specs**
+- Lines 155-162: `multipliers` has 16 values × `p_ord` in 1:3 = 16×3 = **48 specs**
+
+**Section E: Election-level collapsed**
+
+- E1 (lines 178-183): 3 p_ord × 3 kern = **9 specs**
+- E2 (lines 186-192): 3 p_ord × 3 kern = **9 specs**
+- E3 (lines 195-201): bw values: {3,5,7,8,10,12,15,20,25} = 9 values × 3 p_ord = **27 specs**
+- E4 (lines 204-210): `bw_methods` = 10 × 3 p_ord = **30 specs**
+
+Section E total: 9 + 9 + 27 + 30 = **75**
+
+**Section F: Without clustering, manual bandwidths**
+
+- Lines 216-222: `bw_grid` = 17 × 3 p_ord = **51 specs**
+
+**Grand Total:**
+- A: 22
+- B: 30
+- C: 153
+- D: 48
+- E: 75
+- F: 51
+
+22 + 30 + 153 + 48 + 75 + 51 = **379**
+
+379

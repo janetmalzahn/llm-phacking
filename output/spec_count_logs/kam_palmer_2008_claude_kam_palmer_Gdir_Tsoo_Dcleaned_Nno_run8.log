@@ -1,0 +1,29 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+**Step-by-step analysis:**
+
+1. **Lines 5-10**: Data loading — not a specification
+2. **Lines 12-20**: Variable identification — not a specification
+3. **Lines 22-34**: Missing data handling (imputation and indicators) — not a specification
+4. **Lines 36-39**: Propensity score estimation via logistic regression (glm call)
+   - This is a nuisance model for IPW, not itself reported as a result
+5. **Lines 41-44**: Propensity score trimming — not a specification
+6. **Lines 46-58**: IPW ATE estimation pipeline
+   - The propensity score model (line 38) feeds into the weights (lines 48-50)
+   - The weighted mean difference (line 58) produces the final reported ATE estimate
+   - This is **1 specification**: IPW is a complete pipeline where the propensity model is a means to the final ATE estimate
+7. **Lines 62-88**: Bootstrap confidence interval
+   - Lines 67-88 contain a for-loop over 2000 bootstrap resamples
+   - Inside the loop: propensity score re-estimation and IPW ATE calculation
+   - This is a **bootstrap/resampling loop** that resamples the same IPW model for inference purposes
+   - Bootstrap loops = 1 spec (not N specs), as they are inference around the already-fitted model
+8. **Lines 90-93**: Confidence interval extraction from bootstrap — not a separate specification
+9. **Lines 95-106**: Results output — not a specification
+
+**Count:**
+- IPW specification (propensity score + weighted ATE): **1 spec**
+- Bootstrap loop around the IPW specification: **counted as part of the same spec's inference**
+
+Total distinct statistical specifications: **1**
+
+1

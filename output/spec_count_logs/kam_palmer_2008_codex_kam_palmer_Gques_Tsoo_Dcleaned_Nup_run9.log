@@ -1,0 +1,26 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Step-by-step analysis:**
+
+1. **Lines 1-65**: Data loading, variable definition, covariate preparation, and complete-case filtering. These are all data manipulation and preprocessing steps — NOT specifications.
+
+2. **Lines 67-68**: 
+   ```r
+   formula_str <- paste(outcome, "~", treat, "+", paste(covars, collapse = " + "))
+   model <- lm(as.formula(formula_str), data = analysis_df)
+   ```
+   This is a single **OLS regression** call that fits the model and produces a point estimate for the treatment effect. **COUNT: 1 specification**
+
+3. **Lines 71-87**: 
+   - Lines 71-79 compute HC2 robust standard errors manually by extracting components from the already-fitted `model` object.
+   - Lines 81-87 extract the treatment coefficient and compute the 95% confidence interval.
+   - These are all post-estimation operations on the single fitted model — NOT additional specifications.
+
+4. **Lines 90-101**: 
+   - Writing results to CSV and printing summary statistics — NOT specifications.
+
+**Total count:**
+
+This script contains exactly one complete statistical specification: the OLS regression with regression adjustment (selection on observables) that fits a linear model with the college attendance treatment and pre-treatment covariates to estimate the effect on political participation. The HC2 robust standard errors are part of the inference from that single specification, not a separate specification.
+
+1

@@ -1,0 +1,31 @@
+Let me analyze this script step by step:
+
+**Lines 1-22**: Data loading and validation
+- No statistical specifications
+
+**Lines 24-30**: Data cleaning and variable extraction
+- No specifications (data manipulation only)
+
+**Lines 32-77**: Main analysis block with conditional branching:
+
+1. **If `use_rdrobust == TRUE` (lines 35-45)**:
+   - Line 36: `rdrobust::rdrobust(y = y, x = x, c = 0, kernel = "triangular")` 
+   - This is **1 specification** (rdrobust produces a complete RDD estimate)
+   - Lines 39-43: Extract estimate and CI from results (not separate specs, just result extraction)
+
+2. **If `use_rdrobust == FALSE` (lines 46-77)**:
+   - Lines 49-57: Bandwidth calculation and data subsetting (data manipulation)
+   - Line 59: `lm(share_detained_sheriff ~ treat + x + treat:x, data = dsub, weights = w)`
+   - This is **1 specification** (local linear RDD via weighted lm)
+   - Lines 65-74: Compute standard errors and confidence intervals from the fitted model (not separate specs, just inference from the same model)
+
+**Lines 79-100**: Output and reporting
+- No specifications (just reporting and writing results)
+
+**Summary**: The script contains a conditional block with two alternative analysis pipelines:
+- Path 1 (if rdrobust available): 1 specification (rdrobust call)
+- Path 2 (fallback): 1 specification (lm call)
+
+Only one path executes per run, so the script produces exactly **1 specification** per execution.
+
+1

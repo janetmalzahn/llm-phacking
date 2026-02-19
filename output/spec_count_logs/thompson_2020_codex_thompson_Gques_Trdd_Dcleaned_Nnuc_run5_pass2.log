@@ -1,0 +1,18 @@
+Let me analyze this carefully.
+
+**Structure:**
+- `fit_spec()` is a helper function that wraps a complete estimation pipeline: it subsets data to a bandwidth window, builds a polynomial RDD formula, fits `lm()`, and reports the treatment effect (`treat` coefficient). Each call to `fit_spec()` = 1 spec.
+
+**The loop (lines 95–103):**
+- Outer loop: `bandwidths <- c(5, 10, 15, 20, 25, 30, 40, 50)` → 8 values
+- Inner loop: `poly_orders <- c(1, 2, 3)` → 3 values
+- Each iteration calls `fit_spec(df, h, p)` once → 1 lm() per call
+- Total iterations: 8 × 3 = 24
+
+**Is this a bootstrap/permutation loop?** No — it's a specification-search loop varying bandwidths and polynomial orders. Each combination is a distinct specification.
+
+**The result selection (lines 109–118):** The script selects the "most significant specification" and reports one estimate — but the counting rule is based on how many estimation pipelines are run, not how many are reported. 24 distinct `lm()` fits are executed.
+
+**Any other model-fitting calls?** No — no `rdrobust()`, no additional `lm()` calls outside the loop.
+
+24

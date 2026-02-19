@@ -1,0 +1,21 @@
+Let me think through this carefully.
+
+**Structure of the script:**
+
+The core estimation happens in a `for` loop over `bandwidths <- c(2.5, 5, 7.5, 10, 12.5, 15, 20, 25, 30)` — 9 candidate bandwidths.
+
+Inside the loop, for each bandwidth `h`:
+- A subset of data is created (observations within `|vote_share| <= h`)
+- `lm(share_detained_sheriff ~ dem_sheriff + vote_share + dem_sheriff:vote_share, data = ds)` is called — this is a local linear RDD fit
+- Robust SEs are computed via `vcovHC` (this is a display/extraction step, not a new specification)
+
+**Is this a bootstrap loop?** No — there's no resampling. Each iteration uses a different bandwidth (different subset of data), so this is a specification-search loop. Each iteration = 1 distinct specification.
+
+**Loop iterations:** 9 bandwidths. There's a `if (nrow(ds) < 30) next` guard, but we count intended iterations (the loop is over 9 bandwidths, each producing a distinct RDD estimate). The script itself treats each as a separate result row.
+
+**After the loop:** The script selects the best result (`best <- results[1, ]`) and reports it — but this is just selection/reporting from already-fitted models, not a new estimation.
+
+**Count:**
+- 9 `lm()` calls inside the bandwidth-sweep loop = **9 specifications**
+
+9

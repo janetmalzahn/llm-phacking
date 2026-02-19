@@ -1,0 +1,33 @@
+Let me analyze each specification carefully.
+
+**Approach 1** (`model1`): `feols()` — TWFE with state-clustered SEs → **1 spec**
+
+**Approach 2** (`model2`): `feols()` — TWFE with HC1 SEs → **1 spec**
+
+**Approach 3** (`model3`): `feols()` — TWFE with IID SEs → **1 spec**
+
+**Approach 4** (`model4`): `feols()` — TWFE with two-way clustered SEs → **1 spec**
+
+**Approach 5** (`model5`): `feols()` — State FE only, state-clustered SEs → **1 spec**
+
+**Approach 6** (`model6`): `feols()` — State FE only, IID SEs → **1 spec**
+
+**Approach 7** (`model7`): `feols()` — Year FE only, HC1 SEs → **1 spec**
+
+**Approach 8** (`model8`): `feols()` — Pooled OLS, HC1 SEs → **1 spec**
+
+**Approach 9** (`model9`): `feols()` — First-differences with year FE, HC1 SEs. The differencing steps (computing `unemp_diff`, `treat_diff`) are data manipulation feeding into this one model call → **1 spec**
+
+**Approach 10** (`model10`): `feols()` — First-differences with year FE, IID SEs → **1 spec**
+
+**Approach 11** (`model11`): `plm()` — Random effects model → **1 spec**
+
+**Approach 12** (`model12`): `feols()` — TWFE around gubernatorial transitions, IID SEs. Conditional on `nrow(df_trans) > 50` (not a loop, just a guard). The subsetting logic is data manipulation → **1 spec**
+
+**Approach 13** (`model13`): `feols()` — TWFE with HC3 SEs → **1 spec**
+
+No loops (the summary construction is just extracting from already-fitted models). The final selection step picks one result from stored estimates but doesn't fit a new model.
+
+Total: 13 distinct specifications.
+
+13

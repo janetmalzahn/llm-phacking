@@ -1,0 +1,29 @@
+Now I'll count the distinct statistical specifications in this script.
+
+**Step-by-step analysis:**
+
+1. **Lines 72-97: OLS with full controls (HC2 robust SEs)**
+   - `lm(ols_formula, data = df)` on line 74
+   - This is the primary specification
+   - Lines 77-90 compute HC2 robust standard errors, but these are post-estimation calculations on the already-fitted model (not a separate model-fitting call)
+   - Count: **1 specification**
+
+2. **Lines 99-118: IPW (Hajek estimator)**
+   - `glm(ps_formula, data = df, family = binomial(link = "logit"))` on line 102 (propensity score model)
+   - Lines 114-116 compute the IPW treatment effect using the propensity scores
+   - This is a complete pipeline: propensity model → IPW weights → treatment effect estimate
+   - The propensity model itself is not reported as a result; it feeds into the final IPW estimate
+   - Count: **1 specification**
+
+3. **Lines 120-138: AIPW (doubly robust)**
+   - `lm(...)` on line 121 (outcome model for treated units)
+   - `lm(...)` on line 124 (outcome model for control units)
+   - Lines 128-129 generate predictions from both outcome models
+   - Lines 135-137 compute the AIPW treatment effect combining propensity scores and outcome predictions
+   - This is a complete pipeline: propensity scores (from step 2) + two outcome models → AIPW estimate
+   - The two outcome models are not reported separately; they feed into the final AIPW treatment effect
+   - Count: **1 specification**
+
+**Total: 3 distinct statistical specifications**
+
+3

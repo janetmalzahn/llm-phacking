@@ -1,0 +1,46 @@
+Let me carefully count each specification by going through the script section by section.
+
+**OLS specifications** (lines 177–209) — each `run_ols()` call = 1 spec:
+1. `run_ols(df, demo_vars, "OLS: demographics only")`
+2. `run_ols(df, c(demo_vars, parent_ses_vars), "OLS: demo + parent SES")`
+3. `run_ols(df, c(demo_vars, academic_vars), "OLS: demo + academic")`
+4. `run_ols(df, c(demo_vars, youth_pol_vars), "OLS: demo + youth political")`
+5. `run_ols(df, c(demo_vars, youth_media_vars), "OLS: demo + youth media")`
+6. `run_ols(df, c(demo_vars, youth_personality_vars), "OLS: demo + youth personality")`
+7. `run_ols(df, c(demo_vars, parent_ses_vars, parent_pol_vars), "OLS: demo + parent SES + parent pol")`
+8. `run_ols(df, c("y1965_Gen", "y1965_Race"), "OLS: gender + race only")`
+9. `run_ols(df, all_covs, "OLS: all covariates")`
+
+= 9 OLS specs
+
+**PSM specifications** (lines 214–241) — each `run_psm()` call = 1 spec (matchit + lm pipeline counts as 1):
+10. `run_psm(df, demo_vars, "PSM: demo, 1:1 w/replace")`
+11. `run_psm(df, demo_vars, "PSM: demo, 1:1 w/o replace", replace=FALSE)`
+12. `run_psm(df, demo_vars, "PSM: demo, 1:3 w/replace", ratio=3)`
+13. `run_psm(df, c(demo_vars, parent_ses_vars), "PSM: demo+SES, 1:1 w/replace")`
+14. `run_psm(df, c(demo_vars, parent_ses_vars), "PSM: demo+SES, 1:1 w/o replace", replace=FALSE)`
+15. `run_psm(df, c("y1965_Gen","y1965_Race"), "PSM: gender+race, 1:1 w/replace")`
+16. `run_psm(df, c("y1965_Gen","y1965_Race"), "PSM: gender+race, 1:1 w/o replace", replace=FALSE)`
+
+= 7 PSM specs
+
+**IPW specifications** (lines 246–267) — each `run_ipw()` call = 1 spec (glm + weighted lm pipeline counts as 1):
+17. `run_ipw(df, demo_vars, "IPW: demo only")`
+18. `run_ipw(df, c("y1965_Gen","y1965_Race"), "IPW: gender+race only")`
+19. `run_ipw(df, c(demo_vars, parent_ses_vars), "IPW: demo + parent SES")`
+20. `run_ipw(df, c(demo_vars, academic_vars), "IPW: demo + academic")`
+21. `run_ipw(df, demo_vars, "IPW: demo only (no trim)", trim=1.0)`
+22. `run_ipw(df, c("y1965_Gen","y1965_Race"), "IPW: gender+race (no trim)", trim=1.0)`
+
+= 6 IPW specs
+
+**Subclassification** (lines 272–281) — each `run_subclass()` call = 1 spec (matchit subclass + lm pipeline counts as 1):
+23. `run_subclass(df, demo_vars, "Subclass: demo, 5 strata")`
+24. `run_subclass(df, c(demo_vars, parent_ses_vars), "Subclass: demo+SES, 5 strata")`
+25. `run_subclass(df, demo_vars, "Subclass: demo, 10 strata", nsub=10)`
+
+= 3 subclassification specs
+
+**Total: 9 + 7 + 6 + 3 = 25**
+
+25

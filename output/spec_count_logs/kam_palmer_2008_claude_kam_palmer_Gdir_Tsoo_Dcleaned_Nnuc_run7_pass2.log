@@ -1,0 +1,26 @@
+Let me trace through the script carefully:
+
+**OLS specifications (via `run_ols` helper — each call = 1 spec):**
+- `res1`: `run_ols(dat, demo_vars, ...)` → 1 spec (lm inside)
+- `res2`: `run_ols(dat, demo_ses_vars, ...)` → 1 spec
+- `res3`: `run_ols(dat, demo_school_vars, ...)` → 1 spec
+- `res4`: `run_ols(dat, full_vars, ...)` → 1 spec
+
+**PSM specifications (via `run_psm` helper — each call = 1 spec; matchit + lm = pipeline = 1 spec):**
+- `res5`: PSM demo, 1:1, replace=TRUE → 1 spec
+- `res6`: PSM demo, 1:1, replace=FALSE → 1 spec
+- `res7`: PSM demo+SES, 1:1, replace=TRUE → 1 spec
+- `res8`: PSM demo+SES, 1:1, replace=FALSE → 1 spec
+
+**IPW specifications (via `run_ipw` helper — each call = 1 spec; glm + lm = pipeline = 1 spec):**
+- `res9`: IPW demo only → 1 spec
+- `res10`: IPW demo + parent SES → 1 spec
+
+**Simple difference in means (direct `lm` call):**
+- `res11`: `lm(yppnscal ~ college, data = dat)` → 1 spec
+
+**Filtering and selection at the end:** The `rbind`/`which.max` selection logic just picks one of the already-computed results — it does not fit any new models. Not a new spec.
+
+Total: 4 OLS + 4 PSM + 2 IPW + 1 simple = 11
+
+11

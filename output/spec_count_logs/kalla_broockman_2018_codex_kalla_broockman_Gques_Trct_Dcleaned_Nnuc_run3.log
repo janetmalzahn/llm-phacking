@@ -1,0 +1,23 @@
+Let me analyze this step-by-step:
+
+**Specifications in the script:**
+
+1. **Lines 34–40**: Four candidate formulas are defined:
+   - `diff_means`: t1_potus_fav ~ treat_ind
+   - `ancova`: t1_potus_fav ~ treat_ind + t0_potus_fav
+   - `covs`: t1_potus_fav ~ treat_ind + [other covariates]
+   - `ancova_covs`: t1_potus_fav ~ treat_ind + t0_potus_fav + [other covariates]
+
+2. **Lines 45–68**: A `for` loop iterates through each formula in `formulas`, fitting one `lm()` model per formula name. This is a specification-search loop (trying different covariate specifications), so each iteration counts as a separate specification.
+
+3. **Lines 72–75**: The code selects the model with the largest t-statistic and reports it. This is post-hoc selection, not an additional specification—it's choosing which of the already-fitted models to report.
+
+4. **Lines 85–99**: Writing results to CSV is not a specification.
+
+**Count logic:**
+- The loop has 4 iterations (one per formula in the `formulas` list after filtering nulls)
+- Each iteration calls `lm(f, data = dat_use)` once
+- This is a specification-search loop (different covariate sets), not bootstrap/permutation
+- Total: **4 specifications**
+
+4

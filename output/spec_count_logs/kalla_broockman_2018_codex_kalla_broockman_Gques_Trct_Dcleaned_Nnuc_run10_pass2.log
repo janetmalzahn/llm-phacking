@@ -1,0 +1,17 @@
+Let me trace through the script carefully:
+
+**Model 1 (line 27):** `lm(dat[cc1, outcome] ~ dat[cc1, treat])` — difference-in-means. Always runs. **1 spec.**
+
+**Model 2 (line 34):** `lm(dat[cc2, outcome] ~ dat[cc2, treat] + dat[cc2, 't0_potus_fav'])` — baseline-adjusted. Runs only if `t0_potus_fav` is in the data. For Kalla & Broockman 2018, the data is from a canvassing experiment with t0 (pre-treatment) variables; `t0_potus_fav` is plausibly present. However, I must count specs as written — this is a conditional block. The script is designed to conditionally run it, but since it's a distinct estimation pipeline that produces a reported estimate, it counts if it executes. **1 spec (conditional).**
+
+**Model 3 (line 43):** `lm(fmla3, data = dat[cc3, ])` — all t0 covariates. Runs only if `covs_all` is non-empty (i.e., if t0_ variables exist in the data). Also conditional. **1 spec (conditional).**
+
+**Loop at lines 57–78:** This is a results-extraction loop — it calls `summary()` on already-fitted models to extract coefficients. No new model fitting occurs here. Does **not** add new specs.
+
+**Lines 92–105:** Re-extracts results from the already-selected best model using `summary()`. No new model fitting. Not a new spec.
+
+The three `lm()` calls at lines 27, 34, and 43 are the only model-fitting calls. Each produces a distinct reported treatment effect (difference-in-means, baseline-adjusted, all-covariates). The loop selects the best one but doesn't fit new models.
+
+Total: 3 specifications.
+
+3

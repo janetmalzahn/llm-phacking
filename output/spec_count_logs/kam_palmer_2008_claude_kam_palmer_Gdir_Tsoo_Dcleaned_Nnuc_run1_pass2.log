@@ -1,0 +1,25 @@
+Let me walk through the script carefully:
+
+**Approach 1 (line 71):** `lm(fml1, data = d1)` — OLS, demographics only → 1 spec
+
+**Approach 2 (line 85):** `lm(fml2, data = d2)` — OLS, demographics + parental SES → 1 spec
+
+**Approach 3 (line 99):** `lm(fml3, data = d3)` — OLS, demographics + SES + school → 1 spec
+
+**Approach 4 (line 113):** `lm(fml4, data = d4)` — OLS, full covariates → 1 spec
+
+**Approach 5 (lines 127–130):** `matchit()` + `lm(yppnscal ~ college, data = md5, weights = weights)` — PSM 1:1 with replacement, demographics only. This is a multi-step pipeline (matchit feeds into lm) → 1 spec
+
+**Approach 6 (lines 146–149):** `matchit()` + `lm(yppnscal ~ college, data = md6, weights = weights)` — PSM 1:1 without replacement, demographics only. Same pipeline structure → 1 spec
+
+**Approach 7 (lines 164–169):** `glm()` for propensity scores + `lm(yppnscal ~ college, data = d7, weights = ipw)` — IPW, demographics only. Multi-step pipeline → 1 spec
+
+**Approach 8 (lines 184–188):** `glm()` for propensity scores + `lm(yppnscal ~ college, data = d8, weights = ipw)` — IPW, demographics + SES. Multi-step pipeline → 1 spec
+
+**Approach 9 (line 202):** `lm(yppnscal ~ college, data = df)` — unadjusted OLS (reference). Even though it's noted as "not a valid SOO design" and not added to results, it still produces a reported estimate (printed to console) → 1 spec
+
+No loops, no bootstrap. Each approach is a single pipeline producing one estimate.
+
+Total: 4 OLS + 2 PSM + 2 IPW + 1 unadjusted = 9
+
+9

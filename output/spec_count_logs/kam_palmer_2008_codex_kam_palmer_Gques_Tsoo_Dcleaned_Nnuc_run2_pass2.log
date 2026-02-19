@@ -1,0 +1,22 @@
+Let me trace through each estimation pipeline:
+
+**Method 1: OLS with full covariates (lines 78-79)**
+- `lm(form_full, data = d)` → directly produces a treatment effect estimate
+- This is 1 specification.
+
+**Method 2: IPW via propensity score (lines 83-88)**
+- `glm(ps_form, ...)` → propensity score model (nuisance/component, not reported as final result)
+- `lm(..., weights = w)` → weighted regression using those scores → final estimate
+- This is a multi-step IPW pipeline → **1 specification**
+
+**Method 3: AIPW / doubly robust (lines 91-109)**
+- `lm(form_full, data = d)` as `fit_out` → outcome model (nuisance component)
+- The propensity scores `ps` from Method 2 are reused
+- The AIPW scores are computed analytically and combined into `ate_aipw`
+- No separate model-fitting call for the final estimate; it's all one pipeline combining the outcome model + propensity scores → **1 specification**
+
+No loops, no bootstrap resampling, no additional model calls.
+
+**Total: 3 specifications**
+
+3

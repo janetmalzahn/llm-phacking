@@ -1,0 +1,25 @@
+Let me analyze this script step by step to count the distinct statistical specifications.
+
+## Analysis
+
+Looking through the script, I need to identify each complete estimation pipeline that produces a reported treatment effect estimate:
+
+1. **Model 1** (lines 42-51): `feols()` - TWFE with state-clustered SEs
+2. **Model 2** (lines 61-70): `feols()` - TWFE with HC1 robust SEs
+3. **Model 3** (lines 80-89): `feols()` - TWFE with IID SEs
+4. **Model 4** (lines 99-108): `feols()` - TWFE with two-way clustered SEs
+5. **Model 5** (lines 118-127): `feols()` - State FE only with state-clustered SEs
+6. **Model 6** (lines 136-145): `feols()` - State FE only with IID SEs
+7. **Model 7** (lines 154-163): `feols()` - Year FE only with HC1 SEs
+8. **Model 8** (lines 172-181): `feols()` - Pooled OLS with HC1 SEs
+9. **Model 9** (lines 198-207): `feols()` - First-differences with year FE and HC1
+10. **Model 10** (lines 216-225): `feols()` - First-differences with year FE and IID SEs
+11. **Model 11** (lines 235-243): `plm()` - Random effects model
+12. **Model 12** (lines 271-280): `feols()` - TWFE around transitions with IID SEs (conditional: only if nrow(df_trans) > 50)
+13. **Model 13** (lines 290-299): `feols()` - TWFE with HC3 robust SEs
+
+Each model is a separate model-fitting call that produces a distinct reported treatment effect estimate. The varying standard error specifications (clustered, HC1, HC3, IID) and fixed effects structures make them distinct statistical specifications that could reasonably lead to different estimates and inference.
+
+Models 12 is conditionally included but appears to be part of the intended specification set.
+
+13

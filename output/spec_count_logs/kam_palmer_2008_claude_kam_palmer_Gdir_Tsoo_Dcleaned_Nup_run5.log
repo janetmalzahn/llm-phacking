@@ -1,0 +1,22 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **Lines 60-67: `matchit()` call** — Propensity score matching (logistic regression for propensity scores, nearest-neighbor 1:1 matching with replacement). This is the first component of a pipeline.
+
+2. **Lines 76: `lm()` call** — Weighted regression on the matched data with the outcome `yppnscal` as a function of `college`. This is the second component that produces the final ATE estimate.
+
+3. **Lines 79: `coeftest()` call** — This extracts/displays results from the already-fitted `lm()` model. Per the counting rules, this does NOT count as a separate specification; it's just extracting results from specification #2.
+
+**Pipeline assessment:**
+Lines 60-67 (matchit) + Line 76 (lm) form a single PSM pipeline that produces one final treatment effect estimate. According to the rules: "PSM: matchit() + lm() on matched data = 1 spec (the propensity model is a means to the matched estimate)."
+
+**Other code:**
+- Data loading, cleaning, variable conversion (lines 14-55): Not specifications
+- `summary()` on matching (line 70): Diagnostic, not a specification
+- `coeftest()` (line 79): Result extraction/display, not a separate specification
+- Writing results to CSV (lines 93-109): Output, not a specification
+
+**Total count:**
+
+1

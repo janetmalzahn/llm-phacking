@@ -1,0 +1,42 @@
+Let me analyze this R script step-by-step to count the distinct statistical specifications:
+
+**Helper functions and setup (not counted):**
+- Lines 48-50: `add_result()` function definition
+- Lines 53-57: `make_cc()` helper function definition
+- Lines 60-75: `run_psm_replace()` helper function definition
+- These are utility functions, not estimation calls
+
+**Actual model-fitting specifications:**
+
+1. **Line 80: PSM 1:1 with replacement, demographics only**
+   - Call to `run_psm_replace("demo", demo_vars)`
+   - This executes: `matchit()` + `lm()` = 1 specification (PSM pipeline)
+
+2. **Line 85: PSM 1:1 with replacement, demographics + SES**
+   - Call to `run_psm_replace("demo+ses", ses_vars)`
+   - This executes: `matchit()` + `lm()` = 1 specification
+
+3. **Lines 90-103: IPW with demographics only**
+   - `glm()` for propensity scores + `lm()` with IPW weights = 1 specification (IPW pipeline)
+
+4. **Lines 108-121: IPW with demographics + SES**
+   - `glm()` for propensity scores + `lm()` with IPW weights = 1 specification
+
+5. **Lines 126-135: OLS with demographics only**
+   - `lm()` on outcome with covariates = 1 specification
+
+6. **Lines 142-154: PSM 1:1 without replacement, demographics only**
+   - `matchit()` + `lm()` = 1 specification
+
+7. **Line 159: PSM 1:1 with replacement, school vars**
+   - Call to `run_psm_replace("demo+school", school_vars)`
+   - This executes: `matchit()` + `lm()` = 1 specification
+
+8. **Lines 164-176: PSM 1:1 without replacement, demographics + SES**
+   - `matchit()` + `lm()` = 1 specification
+
+The remaining code (lines 178-198) performs result selection and output writing, which do not constitute additional specifications.
+
+**Total count: 8**
+
+8

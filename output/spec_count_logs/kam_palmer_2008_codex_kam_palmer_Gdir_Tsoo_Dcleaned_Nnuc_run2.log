@@ -1,0 +1,32 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+The script performs a selection-on-observables analysis with three distinct estimation methods:
+
+1. **Lines 89-92: Unadjusted OLS**
+   - `lm(outcome_var ~ treat_var, data = df_cc)` 
+   - This is **1 specification** (simple OLS)
+
+2. **Lines 97-100: Fully adjusted OLS**
+   - `lm(outcome_var ~ treat_var + all_covariates, data = df_cc)`
+   - This is **1 specification** (OLS with covariates)
+
+3. **Lines 103-114: IPW (Inverse Probability Weighting)**
+   - This is a pipeline: propensity score estimation (glm) + weighted regression (lm)
+   - Lines 104-105: `glm(treat_var ~ covariates)` computes propensity scores
+   - Lines 108-109: Weights are computed from propensity scores
+   - Lines 111-112: `lm(outcome_var ~ treat_var, weights = weights_ipw)` produces the final weighted estimate
+   - The glm is a nuisance model that feeds into the final IPW estimate
+   - This is **1 specification** (IPW pipeline)
+
+The remaining code:
+- Lines 117-135: Selection logic (choosing among the three estimates)
+- Lines 137-145: Computing CI and reporting
+- Lines 148-167: Writing results to files
+
+These are post-estimation operations (selection, reporting, file writing) and do not constitute additional specifications.
+
+**Total specifications: 3**
+
+3

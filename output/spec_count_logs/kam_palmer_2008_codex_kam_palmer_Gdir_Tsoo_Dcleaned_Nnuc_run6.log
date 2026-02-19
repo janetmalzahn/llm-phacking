@@ -1,0 +1,30 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+## Step-by-step analysis:
+
+**Helper function definitions (lines 45-119):** These define reusable functions but are not themselves specifications. The specifications come from CALLS to these functions.
+
+**Model-fitting calls executed:**
+
+1. **Line 126:** `estimate_ols_cc(cc_full, covars)` → OLS with all covariates = **1 spec**
+2. **Line 127:** `estimate_ols_cc(cc_core, core_vars)` → OLS with core covariates = **1 spec**
+3. **Line 128:** `estimate_ipw_cc(cc_full, covars)` → IPW (propensity score + weighted estimation) pipeline = **1 spec**
+4. **Line 129:** `estimate_aipw_cc(cc_full, covars)` → AIPW/doubly robust (propensity + outcome models combined) pipeline = **1 spec**
+
+**Lines 138-174:** Selection logic and CI computation
+- Lines 138-140: Selection of the method with largest estimate (not a new estimation)
+- Lines 164-174: Computing confidence intervals
+  - HC1 robust CI (line 166-169) uses the already-estimated result
+  - Bootstrap CI (line 171-173) is for inference on the same estimate, not a separate specification
+
+**Bootstrap handling:** The `bootstrap_ci()` function (lines 109-119) is resampling the same model for confidence interval estimation, not trying different specifications. This is inference, not a new specification.
+
+**Final output (lines 182-192):** Writing results to CSV, not estimation.
+
+**Total count:**
+- OLS full covariates: 1
+- OLS core covariates: 1
+- IPW full covariates: 1
+- AIPW full covariates: 1
+
+4

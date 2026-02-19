@@ -1,0 +1,17 @@
+Let me analyze the specifications step by step:
+
+**Model 1 (line 94):** `lm(form_unadj, data = df_clean)` — unadjusted OLS. This is a single `lm()` call producing a treatment effect estimate directly. **1 spec.**
+
+**Model 2 (line 100):** `lm(form_adj, data = df_clean)` — covariate-adjusted OLS. Single `lm()` call. **1 spec.**
+
+**Model 3 (lines 108–118):** IPW pipeline.
+- `glm(ps_formula, ...)` at line 108 — this is a propensity score model (nuisance model feeding into the IPW estimator, not itself a reported treatment effect)
+- `lm(form_unadj, data = df_clean, weights = w_ate)` at line 115 — the weighted regression that produces the IPW treatment effect estimate
+
+This is the IPW pipeline rule: glm for propensity scores + weighted lm = **1 spec total.**
+
+**No loops** containing model-fitting calls. No bootstrap or permutation. No other model-fitting calls (rdrobust, feols, ivreg, etc.).
+
+Total: 3 specifications.
+
+3

@@ -1,0 +1,23 @@
+The analysis is complete. Here are the results:
+
+**RDD Estimate: Effect of Electing a Democratic Sheriff on Detainer Compliance**
+
+| | Value |
+|---|---|
+| **Coefficient (bias-corrected)** | **-0.107** |
+| **95% CI (robust)** | [-0.201, -0.013] |
+| **p-value (robust)** | 0.026 |
+| Bandwidth (MSE-optimal) | 8.09 |
+| Effective obs (left/right) | 398 / 368 |
+| Polynomial order | 2 |
+| Kernel | Triangular |
+| Clustering | election_id |
+
+**Interpretation:** Electing a Democratic sheriff reduces compliance with federal immigration detainer requests by approximately 10.7 percentage points (p = 0.026). The estimate is statistically significant at the 5% level using robust bias-corrected inference with clustering at the election level.
+
+**Specification choices:**
+- `rdrobust` with MSE-optimal bandwidth selection (`mserd`)
+- Local quadratic polynomial (p=2) to better capture curvature near the cutoff
+- Triangular kernel (gives more weight to observations closer to the cutoff)
+- Clustered standard errors on `election_id` to account for multiple observations per election
+- Robust bias-corrected confidence intervals (the recommended inference procedure)

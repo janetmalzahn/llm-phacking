@@ -1,0 +1,27 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+1. **Lines 47-51: Propensity Score Model**
+   - `ps_model <- glm(ps_formula, data = df_analysis, family = binomial(link = "logit"))`
+   - This is a **propensity score model** (not itself reported as a final treatment effect, but a component of the IPW pipeline)
+
+2. **Line 78: IPW Weighted OLS**
+   - `fit_ipw <- lm(yppnscal ~ college, data = df_analysis, weights = ipw)`
+   - This is the final estimate of the ATE using IPW
+   - Lines 81-83: `coeftest()` and `summary()` are just extracting/displaying results from the already-fitted model, not separate specifications
+
+3. **Data Manipulation & Diagnostics** (lines 10-76):
+   - Data loading, variable selection, missing data handling, propensity score calculation, weight trimming, overlap checks
+   - None of these are statistical specifications being reported
+
+4. **Output Writing** (lines 99-107):
+   - Writing results to CSV is not a specification
+
+**Classification:**
+The script implements **one complete IPW pipeline**:
+- Propensity score estimation (line 51) is a means to compute weights
+- Weighted OLS estimation (line 78) is the final reported treatment effect
+- This entire pipeline = **1 specification** (per the instruction that "propensity model + outcome model = 1 spec")
+
+1

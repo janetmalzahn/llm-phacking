@@ -1,0 +1,44 @@
+Now I'll identify and count the distinct statistical specifications in this R script.
+
+**Analysis:**
+
+Let me step through the estimation pipeline:
+
+1. **Lines 48, ps_model <- glm(...)**
+   - This fits a propensity score model via logistic regression (glm with binomial family)
+   - This is a nuisance model, not itself reported as a final treatment effect
+
+2. **Lines 87, wls_model <- lm(yppnscal ~ college, data = df, weights = ipw)**
+   - This is a weighted OLS model using IPW weights
+   - The treatment effect is extracted at line 88
+   - This produces a reported treatment effect (ATE) with robust standard errors
+   - **SPECIFICATION 1**: IPW (Hajek) estimation via weighted OLS
+
+3. **Lines 114-115, out_mod1 and out_mod0**
+   - These fit separate outcome models for treated and control groups
+   - These are nuisance models that feed into the AIPW estimator
+   - They are not themselves reported as final estimates
+
+4. **Lines 122-129, AIPW (Augly Robust) estimation**
+   - This combines the propensity score predictions (from the glm) and outcome model predictions (from out_mod1 and out_mod0) into a single doubly robust estimator
+   - The AIPW scores are computed and the mean is taken to produce ate_aipw with bootstrap-style SE calculation
+   - This is one complete multi-step pipeline that produces a final reported treatment effect
+   - **SPECIFICATION 2**: AIPW (Doubly Robust) estimation
+
+**What does NOT count:**
+- Lines 5-8: Data loading
+- Lines 10-11, 19: Summary statistics/printing
+- Lines 23-36: Missing value imputation (data cleaning)
+- Lines 38-43: Dropping missing cases
+- Lines 52-53: Propensity score summary (output from already-fitted ps_model)
+- Lines 59-61: Trimming propensity scores (data manipulation)
+- Lines 65-79: Computing IPW weights and Hajek estimator manually (this is part of the weighted OLS specification, not separate)
+- Lines 90-109: Computing robust standard errors (inference on already-fitted wls_model)
+- Lines 118-119: Predicted potential outcomes (feeding into AIPW)
+- Lines 148-164: Writing results to CSV
+
+**Total count:**
+- IPW/Weighted OLS: 1
+- AIPW (Doubly Robust): 1
+
+2

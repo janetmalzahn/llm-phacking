@@ -1,0 +1,19 @@
+Both output files are in place. Here's a summary of the results:
+
+## Results
+
+**Specification:** Local linear RDD (`rdrobust`), triangular kernel, MSE-optimal bandwidth (h = 5.37), clustered on `election_id`, robust bias-corrected inference.
+
+| | Value |
+|---|---|
+| **Conventional estimate** | **-0.075** |
+| Robust 95% CI | [-0.173, -0.009] |
+| Robust p-value | 0.029 |
+| Effective N (left/right) | 249 / 252 |
+
+**Interpretation:** Electing a Democratic sheriff reduces compliance with federal immigration detainer requests by about 7.5 percentage points. The robust bias-corrected confidence interval excludes zero (p = 0.029), indicating a statistically significant negative effect at the 5% level.
+
+**Methodology notes:**
+- Used the default MSE-optimal bandwidth (`mserd`) with local-linear estimation (p=1) — the standard workhorse RDD specification per Cattaneo, Idrobo & Titiunik (2020).
+- Clustered standard errors on `election_id` to account for mass points (multiple observations per election).
+- Reported the conventional point estimate with robust bias-corrected confidence intervals, following current best practice (Calonico, Cattaneo & Titiunik, 2014).

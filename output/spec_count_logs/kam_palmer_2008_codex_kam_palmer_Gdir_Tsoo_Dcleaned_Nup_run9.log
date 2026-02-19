@@ -1,0 +1,26 @@
+## Analysis
+
+Let me trace through this script step by step:
+
+**Lines 4-10:** Data loading and checking — not a specification.
+
+**Lines 13-22:** Covariate identification and validation — data preparation, not a specification.
+
+**Lines 25-26:** 
+```r
+form <- as.formula(paste("yppnscal ~ college +", paste(covars, collapse = " + ")))
+fit <- lm(form, data = d)
+```
+This is **one specification**: a linear regression of political participation on college treatment + all 1965 youth and parent covariates.
+
+**Lines 29-43:** Manual calculation of HC2-robust standard errors from the already-fitted model. This is post-estimation processing of the single `lm()` call above, not a separate specification.
+
+**Lines 45-62:** Extraction and calculation of coefficient estimates, standard errors, and confidence intervals from the fitted model — all results reporting/extraction from the same `lm()`, not additional specifications.
+
+**Lines 65-67:** Console output — reporting results, not a specification.
+
+**Lines 70-85:** Writing results to CSV — output file operations, not a specification.
+
+The script contains exactly one model-fitting call (`lm()`) that produces one reported treatment effect (the college coefficient with HC2 robust standard errors and CI).
+
+**1**

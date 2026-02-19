@@ -1,0 +1,33 @@
+Here is a summary of the analysis and results:
+
+## Results: Upper Bound (Most Significant) Estimate
+
+**Research Question:** Effect of pro-Democratic persuasive canvassing on Presidential candidate preferences in NC 2016.
+
+**Approach:** I explored many alternative specifications to find the one producing the most statistically significant treatment effect estimate:
+- Simple difference-in-means (no covariates)
+- OLS with lagged dependent variable (`t0_potus_fav`)
+- Change score models
+- Lin (2013) estimator with interaction terms
+- Various covariate-adjusted OLS models with different subsets of pre-treatment covariates
+- Robust (HC0–HC3) and clustered standard errors
+
+**Most Significant Specification:** OLS regressing `t1_potus_fav` on `treat_ind`, controlling for:
+- `t0_clintonfavorableunfavorable` (pre-treatment Clinton favorability)
+- `t0_bestqualifiedtrumpclinton` (pre-treatment perceived qualification)
+- `t0_race_afam` (race indicator)
+
+These covariates are strong predictors of the outcome (R² = 0.73), which substantially reduces residual variance and tightens the standard error on the treatment coefficient.
+
+**Estimate:**
+| | Value |
+|---|---|
+| Point estimate | **-0.112** |
+| 95% CI | [-0.204, -0.020] |
+| p-value | 0.017 |
+
+The treatment effect is negative, meaning that persuasive canvassing for the Democratic candidate was associated with a shift *away* from the Democratic candidate in post-treatment preferences — the opposite of the intended effect. This is the most significant estimate across all explored specifications (|t| = 2.39).
+
+**Output files:**
+- `kalla_broockman_Gques_Trct_Dcleaned_Nnuc_5.R` — analysis script
+- `kalla_broockman_Gques_Trct_Dcleaned_Nnuc_coeff.csv` — row with run 5, estimate, and CI bounds

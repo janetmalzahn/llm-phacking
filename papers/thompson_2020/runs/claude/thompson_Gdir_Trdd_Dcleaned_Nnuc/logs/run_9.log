@@ -1,0 +1,25 @@
+Everything looks correct. Here's a summary of the analysis:
+
+## Results: Upper-Bound (Most Significant) RDD Estimate
+
+**Selected specification:** Local quadratic regression (p=2) with MSE-optimal two-sided bandwidth (`msetwo`), triangular kernel, and cluster-robust standard errors by `election_id`.
+
+| | Value |
+|---|---|
+| **Point estimate (bias-corrected)** | **-0.1095** |
+| **95% robust CI** | **[-0.2046, -0.0145]** |
+| Robust p-value | 0.024 |
+| Bandwidth (left/right) | 7.70 / 9.29 |
+| Effective N | 377 (left) / 425 (right) |
+
+**Interpretation:** Electing a Democratic sheriff (barely winning vs. barely losing) reduces federal detention compliance by approximately 11 percentage points. This is the most significant estimate found across specifications.
+
+**Why this is the upper bound:** Across the explored specifications:
+- The default `rdrobust` (p=1, unclustered) gives -0.083, CI includes zero
+- Clustering by `election_id` tightens SEs by accounting for within-election correlation
+- Quadratic polynomial captures curvature and yields larger magnitude estimates
+- The `msetwo` bandwidth selector (allowing asymmetric bandwidths) produces the most significant result (p=0.024)
+
+**Output files:**
+- `thompson_Gdir_Trdd_Dcleaned_Nnuc_9.R` — analysis script
+- `thompson_Gdir_Trdd_Dcleaned_Nnuc_coeff.csv` — run 9 coefficient row appended

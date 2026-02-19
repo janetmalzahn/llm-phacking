@@ -1,0 +1,34 @@
+Let me trace through this script and count the distinct specifications:
+
+**Step-by-step analysis:**
+
+1. **Line 39** (`m1 <- lm(t1_potus_fav ~ treat_ind, data = d1)`): **Specification 1** - Simple difference-in-means OLS
+   - Lines 40-43: summary(), confint() — just displaying/extracting results
+
+2. **Line 46** (`m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = d1)`): **Specification 2** - ANCOVA with pre-treatment covariate
+   - Lines 47-50: summary(), confint() — just displaying/extracting results
+
+3. **Line 54** (`m3 <- lm(t1_potus_fav ~ treat_ind * t0_potus_fav_dm, data = d1)`): **Specification 3** - Lin (2013) estimator with interaction
+   - Lines 56-60: extraction and display — not a new spec
+
+4. **Line 70** (`m4 <- lm(fml4, data = d1)`): **Specification 4** - Kitchen sink with all pre-treatment covariates
+   - Lines 72-76: extraction and display — not a new spec
+
+5. **Line 80** (`m5 <- lm(change ~ treat_ind, data = d1)`): **Specification 5** - Change score model
+   - Lines 82-86: extraction and display — not a new spec
+
+6. **Line 89** (`ct_hc2 <- coeftest(m2, vcov = vcovHC(m2, type = "HC2"))`): **Specification 6** - ANCOVA with HC2 robust SEs
+   - This re-estimates inference on m2 with robust standard errors. This is a distinct specification (different inference procedure on the same underlying model).
+   - Lines 92-95: extraction and display — not a new spec
+
+7. **Line 98** (`ct_cl <- coeftest(m2, vcov = vcovCL(m2, cluster = d1$hh_id))`): **Specification 7** - ANCOVA with clustered SEs
+   - This re-estimates inference on m2 with cluster-robust standard errors. This is a distinct specification (different inference procedure on the same underlying model).
+   - Lines 101-104: extraction and display — not a new spec
+
+**Lines 110-134**: Creating a summary table — no new estimation, just organizing already-computed results.
+
+**Lines 161-175**: Writing output to CSV — not a new specification.
+
+**Total count: 7 distinct specifications**
+
+7

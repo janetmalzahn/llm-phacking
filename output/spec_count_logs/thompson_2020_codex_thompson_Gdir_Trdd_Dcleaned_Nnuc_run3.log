@@ -1,0 +1,28 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+**Step-by-step analysis:**
+
+1. **Lines 15-19**: `tri_weights()` function definition — helper function, NOT a specification.
+
+2. **Lines 22-45**: `robust_se_wls()` function definition — helper function for computing robust SEs, NOT a specification.
+
+3. **Lines 48-85**: `fit_rdd()` function definition — this is a wrapper function that contains lm() calls inside it, but the actual specifications are counted at the top-level calls, not within the function body.
+
+4. **Lines 92-98**: Specification-search loop
+   - Nested for-loops iterating over:
+     - `bandwidths`: 6 values (0.05, 0.1, 0.2, 0.3, 0.5, 1.0)
+     - `orders`: 2 values (1, 2)
+   - Each iteration calls `fit_rdd(h, o)`, which internally calls `lm()` once
+   - This is a specification-search loop (different bandwidths and polynomial orders = different specifications)
+   - Total count: 6 bandwidths × 2 orders = **12 specifications**
+
+5. **Lines 101-114**: Selection logic to choose the best-fitting specification from the results — this is NOT a new specification, just post-hoc selection.
+
+6. **Lines 116-124**: Computing confidence interval and reporting results — diagnostic/output steps, NOT specifications.
+
+7. **Lines 127-141**: Writing results to CSV file — output step, NOT a specification.
+
+**Summary:**
+The script performs an RDD (regression discontinuity design) analysis with a specification search across 6 different bandwidths and 2 different polynomial orders. Each bandwidth-order combination produces one RDD specification (one lm() call per combination). The loop counts as a specification-search loop because different bandwidths and polynomial orders are genuinely different analytical choices (not bootstrap resampling of the same model).
+
+12

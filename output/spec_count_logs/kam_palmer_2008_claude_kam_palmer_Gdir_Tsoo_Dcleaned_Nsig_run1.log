@@ -1,0 +1,24 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+**Script Analysis:**
+
+1. **Line 25: `glm(ps_formula, data = d, family = binomial(link = "logit"))`** 
+   - This fits a propensity score model, but it's a component/nuisance model whose sole purpose is to feed into the IPW pipeline. Per the instructions, intermediate models are not counted separately.
+
+2. **Lines 48-49: `lm(yppnscal ~ college, data = d_trim, weights = ipw)` followed by `coeftest(fit, vcov. = vcovHC(fit, type = "HC2"))`**
+   - This is the weighted regression on trimmed data with HC2 robust standard errors
+   - The propensity score model (line 25) + IPW weighting (line 35) + weighted outcome regression (line 48) form ONE complete IPW pipeline
+   - `coeftest()` is just extracting/displaying results from the already-fitted model (not a separate specification)
+   - This constitutes **1 specification** (IPW estimation of ATE)
+
+**What does NOT count:**
+- `read.csv()` - data loading
+- `as.factor()` - data preparation
+- `predict(ps_model, type = "response")` - extracting propensity scores (feeding into IPW)
+- Summary statistics and diagnostics (lines 29-31, 44-45)
+- `coeftest()` and manual CI construction (lines 56-57) - extracting results
+- `write.csv()` - output writing
+
+**Total count: 1 specification** (the IPW pipeline producing one ATE estimate)
+
+1

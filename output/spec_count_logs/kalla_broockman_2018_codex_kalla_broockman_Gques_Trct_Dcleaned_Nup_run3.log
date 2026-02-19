@@ -1,0 +1,21 @@
+Let me analyze this R script step by step:
+
+**Data loading and cleaning (lines 1-32):**
+- Loading data
+- Type conversions and NA handling
+- Identifying baseline covariates (t0_vars)
+- Building formula for estimation
+
+**Statistical estimation (lines 34-75):**
+- **Line 34:** `fit <- stats::lm(fml, data = d)` — This is ONE model-fitting call that produces the treatment effect estimate for an ANCOVA specification with controls and household-clustered SEs.
+- Lines 36-64: Definition of `cluster_vcov()` helper function (not a model fit itself)
+- Line 66: `vc <- cluster_vcov(fit, d$hh_id)` — Applies the clustering adjustment to compute the VCOV matrix for the already-fitted model (lines 67-75 extract and report results from this single model)
+
+**Output (lines 77-94):**
+- Printing and writing results (not counted as separate specs)
+
+**Specification count:**
+The script contains exactly **1** statistical specification:
+- One OLS/ANCOVA model with treatment indicator and controls, with household-clustered standard errors (estimated via lm() on line 34, then adjusted via manual clustered VCOV computation)
+
+1

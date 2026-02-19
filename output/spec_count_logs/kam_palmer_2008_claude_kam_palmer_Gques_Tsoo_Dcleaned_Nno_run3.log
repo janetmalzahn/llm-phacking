@@ -1,0 +1,36 @@
+Let me analyze this R script step by step to count the distinct statistical specifications:
+
+**Line-by-line analysis:**
+
+1. **Lines 7-30:** Data loading and cleaning — NOT a specification (data manipulation)
+
+2. **Lines 32-36:** Propensity score model via `glm()` 
+   - This is a NUISANCE/COMPONENT model, not reported as a final result
+   - It feeds into the IPW estimator below
+
+3. **Lines 39-42:** `summary()` calls on propensity scores — NOT specifications (diagnostic output, not a model fitting call)
+
+4. **Lines 44-63:** IPW estimation pipeline:
+   - Lines 46-48: Calculate IPW weights from propensity scores
+   - Lines 51-53: Trim weights (data manipulation)
+   - Lines 56-63: Calculate weighted ATE using Hajek estimator
+   - **This is ONE SPECIFICATION** — the propensity model (line 34) + weight calculation + final ATE estimate is one complete IPW pipeline
+
+5. **Lines 65:** `cat()` output — NOT a specification
+
+6. **Lines 68-84:** Weighted least squares model via `lm()`
+   - This is fitting an outcome model with IPW weights to get standard errors
+   - **This is ONE SPECIFICATION** — a distinct estimation approach (WLS on IPW-weighted data)
+   - Lines 77, 82-83: `coeftest()`, `coef()`, `summary()` are just extracting/computing from this already-fitted model
+
+7. **Lines 86-92:** Computing confidence intervals and printing — NOT specifications (derived from already-fitted model)
+
+8. **Lines 94-112:** Writing results to CSV — NOT a specification (output/file handling)
+
+**Summary:**
+- Specification 1: IPW (propensity score model + weight calculation + Hajek ATE)
+- Specification 2: Weighted least squares (`lm()` with IPW weights)
+
+These are two distinct estimation approaches both applied to estimate the same treatment effect.
+
+2

@@ -1,0 +1,17 @@
+Let me walk through the script carefully.
+
+**Approach 1 (line 38):** `m1 <- lm(t1_potus_fav ~ treat_ind, data = dr)` — simple difference in means. **1 spec.**
+
+**Approach 2 (line 48):** `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = dr)` — ANCOVA with pre-treatment outcome. **1 spec.**
+
+**Approach 3 (line 61):** `m3 <- lm(fml3, data = dr)` — ANCOVA with all pre-treatment covariates + age. **1 spec.**
+
+**Approach 4 (line 72):** `m4 <- lm(change ~ treat_ind, data = dr)` — change score as outcome. **1 spec.**
+
+**Approach 5 (line 89):** `m5 <- lm(fml5, data = dr2)` — Lin (2013) interacted estimator. **1 spec.**
+
+The loop at lines 83–85 is data manipulation (mean-centering variables), not model fitting. The `confint()` and `summary()` calls are result extraction, not separate specs. The final `confint(m1,...)` at line 125 re-extracts from the already-fitted `m1` — not a new spec.
+
+Total: 5 distinct specifications.
+
+5

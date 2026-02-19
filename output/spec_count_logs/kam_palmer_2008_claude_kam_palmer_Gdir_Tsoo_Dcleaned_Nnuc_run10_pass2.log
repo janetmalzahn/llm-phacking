@@ -1,0 +1,17 @@
+Let me trace through each approach carefully:
+
+**Approach A (line 43):** `lm()` with demographics only → 1 spec (OLS, direct estimate)
+
+**Approach B (lines 54-58):** `matchit()` + `lm()` on matched data → 1 spec (PSM pipeline producing one treatment effect)
+
+**Approach C (lines 68-71):** `matchit()` + `lm()` on matched data (demo + parent SES) → 1 spec (PSM pipeline)
+
+**Approach D (lines 81-86):** `glm()` for propensity scores + `lm()` with IPW weights → 1 spec (IPW pipeline, the glm is a nuisance model feeding into the final lm estimate)
+
+**Approach E (lines 97-100):** `matchit()` + `lm()` on matched data (1:2 ratio) → 1 spec (PSM pipeline)
+
+No loops over specifications, no bootstrap loops. The final "selection" step (lines 107-125) just picks among already-computed results — it doesn't fit any new models.
+
+Total: 5 specifications.
+
+5

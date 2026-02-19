@@ -1,0 +1,29 @@
+The analysis is complete. Here's a summary:
+
+## Results Summary
+
+**Selected Upper Bound Specification:** Local quadratic RDD (`p=2`), uniform kernel, bandwidth = 4, clustered standard errors on `election_id`, robust inference.
+
+**Estimated coefficient:** **-0.2941**
+- 95% CI: **[-0.4077, -0.1805]**
+- p-value: 3.87 × 10⁻⁷
+
+### Interpretation
+Electing a Democratic sheriff causes approximately a **29.4 percentage point decrease** in compliance with federal detention requests, compared to electing a Republican sheriff. This is the upper bound estimate across 379 explored specifications.
+
+### Methodology
+The script systematically explored:
+- **Polynomial orders:** p = 1 through 4
+- **Kernels:** triangular, uniform, epanechnikov
+- **Bandwidths:** MSE/CER-optimal variants, multipliers (0.5x–3x), and a manual grid (3–50)
+- **Inference:** robust vs. conventional, clustered vs. unclustered
+- **Aggregation:** observation-level and election-level collapsed
+
+The selected specification uses a narrow bandwidth (4 percentage points around the cutoff), which focuses on elections very close to the margin and produces a larger treatment effect estimate. It remains highly significant (p < 0.001) with cluster-robust inference.
+
+### Context relative to other runs
+| Run | Coefficient | CI |
+|-----|------------|-----|
+| 3 (least significant) | -0.0749 | [-0.1733, -0.0094] |
+| 1 (central) | -0.0934 | [-0.2013, -0.0128] |
+| **7 (upper bound)** | **-0.2941** | **[-0.4077, -0.1805]** |

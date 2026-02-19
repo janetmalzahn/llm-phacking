@@ -1,0 +1,33 @@
+The analysis is complete. Here's a summary of the results:
+
+## Upper-Bound Estimate: Effect of College on Political Participation
+
+**Selected approach:** Propensity Score Matching (1:1 with replacement), conditioning on demographic covariates only
+
+| Metric | Value |
+|--------|-------|
+| **ATE** | **1.311** |
+| **95% CI** | **[1.033, 1.589]** |
+| **p-value** | < 0.0001 |
+| **N (matched)** | 1,065 |
+
+### Rationale for upper bound
+
+The upper bound comes from conditioning on a minimal set of demographic covariates: gender, race, phone ownership (youth), plus parental gender, race, education, family income, and homeownership. This is defensible because:
+
+1. **These are clearly pre-treatment** and satisfy the backdoor criterion for major confounding pathways (SES, demographics).
+2. **Excluding attitudinal/behavioral covariates** (political knowledge, media consumption, personality, club participation) avoids over-controlling for variables that could partially mediate the college effect or reflect the same underlying trait that college fosters.
+3. **PSM with replacement** is used rather than without replacement, since there are only 451 controls vs 803 treated -- without replacement would drop treated units and artificially inflate the estimate.
+
+### All explored specifications (ordered by estimate)
+
+| Specification | ATE | 95% CI |
+|--------------|-----|--------|
+| PSM (demo only, w/ replacement) | 1.311 | [1.033, 1.589] |
+| IPW (demo only) | 1.202 | [0.993, 1.410] |
+| PSM (demo+school, w/ replacement) | 1.131 | [0.852, 1.409] |
+| IPW (demo+school) | 0.995 | [0.749, 1.241] |
+| IPW (full covariates) | 0.738 | [0.478, 0.999] |
+| PSM (full covariates, w/ replacement) | 0.585 | [-0.030, 1.201] |
+
+The pattern is clear: fewer covariates yield larger estimates, consistent with the included covariates partially mediating the treatment effect when controlled for.

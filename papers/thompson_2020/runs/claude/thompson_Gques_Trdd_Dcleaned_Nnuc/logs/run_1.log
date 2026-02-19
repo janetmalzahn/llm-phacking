@@ -1,0 +1,26 @@
+Everything is in order. Here's a summary of the analysis:
+
+## Results
+
+**Research question:** What is the causal effect of electing a Democratic sheriff on compliance with federal immigration detainer requests?
+
+**Method:** Sharp Regression Discontinuity Design using `rdrobust`
+
+**Upper bound (most significant) specification:**
+- Quadratic polynomial (p=2) — allows more flexible functional form near the cutoff
+- Uniform kernel — equal weight to all observations within bandwidth
+- MSE-optimal bandwidth (mserd) — data-driven, h ≈ 9.87 percentage points
+- Clustered standard errors by `election_id` — accounts for multiple detention observations per election (mass points)
+
+**Robust estimates:**
+| | Value |
+|---|---|
+| Coefficient | **-0.1109** |
+| 95% CI | [-0.1936, -0.0282] |
+| p-value | 0.0086 |
+
+**Interpretation:** Electing a Democratic sheriff reduces the county's compliance rate with federal immigration detainer requests by approximately **11.1 percentage points** (robust estimate, p = 0.009). This is the upper bound estimate — the most statistically significant result found across alternative RDD specifications (varying polynomial order, kernel, bandwidth selector, and clustering).
+
+**Files written:**
+- `thompson_Gques_Trdd_Dcleaned_Nnuc_1.R` — analysis script
+- `thompson_Gques_Trdd_Dcleaned_Nnuc_coeff.csv` — results (run=1, coefficient=-0.1109, CI=[-0.194, -0.028])

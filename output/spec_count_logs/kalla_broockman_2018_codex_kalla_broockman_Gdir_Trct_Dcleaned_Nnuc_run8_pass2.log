@@ -1,0 +1,17 @@
+**Step-by-step analysis:**
+
+The script defines a list `specs` with up to 3 candidate specifications:
+1. `diff_in_means`: `t1_potus_fav ~ treat_ind`
+2. `ancova`: `t1_potus_fav ~ treat_ind + t0_potus_fav`
+3. `ancova_all_t0`: `t1_potus_fav ~ treat_ind + [all t0_ covariates]` (added conditionally if `covars_all` has length > 0)
+
+The for-loop over `specs` calls `lm()` once per spec. Each `lm()` call in the loop = 1 specification. The `robust_se_hc2()` call after each `lm()` is just computing standard errors from the already-fitted model — not a separate estimation.
+
+- The loop iterates over `specs`, which has 2 or 3 elements depending on whether `covars_all` is non-empty.
+- Since the data file is from a real study with t0_ baseline variables, `covars_all` will almost certainly be non-empty, so `specs` has 3 elements → 3 `lm()` calls.
+
+The final selection step (`which.max(all_t)`) picks one model to report, but all three models were fit and produce estimates — each `lm()` call in the loop produces a distinct treatment effect estimate.
+
+**Total: 3 lm() calls in the loop = 3 specifications.**
+
+3

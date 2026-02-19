@@ -1,0 +1,24 @@
+Let me analyze this R script step by step to count the distinct statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Lines 3-10**: Data loading and subsetting — NOT a specification (data manipulation)
+
+2. **Lines 12-13**: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = nc_resp)` — This is a **model-fitting call** that produces the primary treatment effect estimate
+
+3. **Lines 15-40**: `cluster_vcov()` function definition — This is a helper function definition that computes cluster-robust variance-covariance matrix. The function itself is NOT a specification.
+
+4. **Line 42**: `vc <- cluster_vcov(model, nc_resp$hh_id)` — This applies the helper function to the already-fitted model from line 13. This is part of the specification-fitting pipeline for the same model, not a separate specification.
+
+5. **Lines 43-48**: `se`, `coef_est`, `se_est`, `ci_low`, `ci_high` — These extract/calculate results from the already-fitted model. NOT separate specifications (they extract from the existing model).
+
+6. **Lines 50-59**: Output formatting and writing to CSV — NOT a specification (data output/writing)
+
+7. **Line 62**: Printing results — NOT a specification (visualization/output)
+
+**Summary:**
+- There is **1 complete estimation pipeline**: 
+  - The OLS model fitted on line 13 (`lm()`) with cluster-robust variance adjustments computed in lines 42-48
+  - This single pipeline produces one final treatment effect estimate for `treat_ind`
+
+1

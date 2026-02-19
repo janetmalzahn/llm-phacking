@@ -1,0 +1,33 @@
+Let me analyze this R script step by step to count distinct statistical specifications:
+
+**Step-by-step breakdown:**
+
+1. **Lines 7-51: Data loading and cleaning** — No estimation; diagnostic summaries only.
+
+2. **Lines 55-73: Propensity Score Estimation**
+   - Line 58: `glm(ps_formula, ...)` — Propensity score model
+   - This is a component model used later in AIPW, not reported as a standalone result.
+
+3. **Lines 75-112: Doubly-Robust (AIPW) Estimation**
+   - Lines 80-82: Two outcome models (on control and treated subsets) — these are component models feeding into the final AIPW estimator
+   - Lines 95-99: AIPW influence function calculation and ATE estimate
+   - This is **ONE complete AIPW specification** (propensity model + two outcome models + combining step = 1 final reported estimate)
+
+4. **Lines 115: IPW calculation**
+   - Line 115: `mean(D * Y / e - (1 - D) * Y / (1 - e))` — IPW ATE
+   - This is **ONE specification** (inverse probability weighting, reported on line 116)
+
+5. **Lines 119-125: OLS with full controls**
+   - Line 121: `lm(ols_formula, ...)` — OLS model
+   - This is **ONE specification** (OLS, reported on lines 124-125)
+
+6. **Lines 128-138: Writing results** — No estimation; output only.
+
+**Count:**
+- AIPW (propensity + 2 outcome models + combining): 1 spec
+- IPW: 1 spec
+- OLS: 1 spec
+
+**Total: 3**
+
+3

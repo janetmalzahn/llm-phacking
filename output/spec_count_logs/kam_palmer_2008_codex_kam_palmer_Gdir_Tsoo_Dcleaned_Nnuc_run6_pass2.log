@@ -1,0 +1,27 @@
+Here's my step-by-step analysis:
+
+**Function definitions (lines 20–119):** These define helper functions — `coerce_covariates`, `make_formula`, `complete_data`, `estimate_ols_cc`, `estimate_ipw_cc`, `estimate_aipw_cc`, `bootstrap_ci`. These are definitions, not calls. Don't count.
+
+**Line 126: `res_ols_full <- estimate_ols_cc(cc_full, covars)`**
+→ Calls `lm()` inside the function. OLS with full covariates. **1 spec.**
+
+**Line 127: `res_ols_core <- estimate_ols_cc(cc_core, core_vars)`**
+→ Calls `lm()` inside the function. OLS with core covariates. **1 spec.**
+
+**Line 128: `res_ipw_full <- estimate_ipw_cc(cc_full, covars)`**
+→ `glm()` (propensity) + Hajek IPW estimator = 1 pipeline. **1 spec.**
+
+**Line 129: `res_aipw_full <- estimate_aipw_cc(cc_full, covars)`**
+→ `glm()` (propensity) + `lm()` (outcome model) + AIPW combining step = 1 pipeline. **1 spec.**
+
+**Lines 143–174 (conditional block):** This selects whichever of the above four had the largest estimate and optionally re-runs it to get a CI. The re-run at line 166 (`chosen_fun(chosen_data, chosen_covs)`) calls one of the already-counted estimators again — but only for SE extraction of the chosen method. However, this is a separate call that produces a reported result (the final reported estimate + CI). 
+
+Looking more carefully: the four estimates on lines 126–129 are intermediate — they're used only to pick the "best." The final reported output is from `chosen_est` (taken from `results[[chosen_name]]`) plus the CI. The CI for OLS is obtained by re-calling `chosen_fun` at line 166, and for IPW/AIPW via `bootstrap_ci` at line 171. But the point estimate (`chosen_est`) comes from one of the four initial calls.
+
+The script's intent is to run 4 methods, pick the largest, and report that one. The 4 calls are real estimation pipelines that each produce a distinct point estimate. The selection logic + CI computation is just post-processing on those 4. All 4 are complete estimation pipelines producing reported treatment effects.
+
+**Bootstrap loop at lines 113–116:** Inside `bootstrap_ci`, `method_fun(d[idx, ], covs)` is called B=300 times, but this is a bootstrap for inference on the same specification — counts as 1 spec (the parent call).
+
+**Total specifications: 4**
+
+4

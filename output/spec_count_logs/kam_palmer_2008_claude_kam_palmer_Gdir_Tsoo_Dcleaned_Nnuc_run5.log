@@ -1,0 +1,40 @@
+Let me analyze this R script step-by-step to count the distinct statistical specifications:
+
+**Key observations:**
+
+1. **Lines 82-97**: `run_ols()` is a helper function definition that wraps an OLS pipeline. Each *call* to this function counts as 1 spec.
+
+2. **Lines 132-158**: `run_psm()` is a helper function definition that wraps a PSM pipeline (matchit + lm on matched data). Each *call* counts as 1 spec (the propensity score model feeds into the final matched estimate).
+
+3. **Lines 181-204**: `run_ipw()` is a helper function definition that wraps an IPW pipeline (glm for propensity scores + weighted lm). Each *call* counts as 1 spec.
+
+**Counting the top-level calls:**
+
+- **OLS calls (lines 102-127)**: 8 calls to `run_ols()` with different covariate sets
+  - Line 102: demographics only
+  - Line 105: demo + parent SES
+  - Line 108: demo + academic
+  - Line 111-112: demo + parent SES + parent pol
+  - Line 115-116: demo + youth political
+  - Line 119: all covariates
+  - Line 122-123: demo + youth media
+  - Line 126-127: demo + youth personality
+
+- **PSM calls (lines 160-176)**: 6 calls to `run_psm()`
+  - Line 160: demo, 1:1 w/ replace
+  - Line 162-163: demo+SES, 1:1 w/ replace
+  - Line 165-166: demo, 1:3 w/ replace
+  - Line 168-169: demo+academic, 1:1 w/ replace
+  - Line 172-173: demo, 1:1 w/o replace
+  - Line 175-176: demo+youth pol, 1:1 w/ replace
+
+- **IPW calls (lines 206-208)**: 3 calls to `run_ipw()`
+  - Line 206: demo only
+  - Line 207: demo + parent SES
+  - Line 208: demo + academic
+
+**Lines 210-232**: Result collection, sorting, selection, and output writing — these are post-processing steps, not estimation specs.
+
+**Total: 8 + 6 + 3 = 17**
+
+17

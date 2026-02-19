@@ -1,0 +1,15 @@
+The script has a branching structure: it uses `if (use_rdrobust)` to choose between two estimation paths. Only one branch executes at runtime, but structurally these are two alternative pipelines for producing the single reported treatment effect.
+
+**Analysis:**
+
+- **Branch 1 (lines 34-41):** `rdrobust::rdrobust(...)` — a single RD estimation call producing one treatment effect estimate. This is 1 spec.
+
+- **Branch 2 (lines 54):** `lm(y[in_band] ~ x[in_band] + I(x[in_band] >= 0) + x[in_band]:I(x[in_band] >= 0))` — a fallback local linear regression producing one treatment effect estimate. This is 1 spec.
+
+These two branches are mutually exclusive alternatives (if/else), not both executed. However, the question asks to count distinct specifications in the script. Each represents a complete, distinct estimation pipeline with a single reported estimate.
+
+No loops, no bootstrap, no multi-step pipelines feeding into each other — each branch is a direct single estimator.
+
+Total distinct specifications: 2 (one per branch of the if/else).
+
+2

@@ -1,0 +1,22 @@
+Let me trace through the specifications carefully:
+
+**IPW (Horvitz-Thompson/Hajek) estimator** (lines 70-79):
+- `ps_model <- glm(...)` is the propensity score model (nuisance/intermediate)
+- The IPW ATE is computed manually from weights (no separate model-fitting call, just arithmetic on the propensity scores)
+- This is an IPW pipeline: glm() for propensity + weighted arithmetic = 1 spec
+
+**AIPW / doubly-robust estimator** (lines 81-109):
+- `out_model_1 <- lm(...)` on treated — intermediate nuisance model
+- `out_model_0 <- lm(...)` on control — intermediate nuisance model
+- These feed into the AIPW combining step → 1 spec total
+
+**OLS for comparison** (lines 111-120):
+- `ols_model <- lm(ols_formula, data = adf)` — this directly produces a reported treatment effect
+- 1 spec
+
+So the three estimators are:
+1. IPW (Hajek) — 1 spec
+2. AIPW (doubly-robust) — 1 spec
+3. OLS — 1 spec
+
+3

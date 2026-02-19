@@ -1,0 +1,39 @@
+Let me analyze this script step by step to count distinct statistical specifications.
+
+**Identified specifications:**
+
+1. **Line 42-44**: `feols()` - TWFE with state-clustered SEs
+2. **Line 56-58**: `feols()` - TWFE with IID SEs
+3. **Line 71-73**: `feols()` - State FE only with IID SEs
+4. **Line 86-88**: `feols()` - Year FE only with IID SEs
+5. **Line 101-103**: `feols()` - Pooled OLS with IID SEs
+
+**Time period subset loops (lines 125-159):**
+- These are nested loops searching over different time windows to find the best positive coefficient
+- Each iteration produces a different specification (year FE only with different time periods)
+- This is a specification-search loop, not a resampling/bootstrap loop
+- The code iterates through (n_years - 9) × (remaining years), extracting the BEST one found
+- **Count: 1 spec** (only the best result from the search is stored and reported in `results$best_period_year_fe`)
+
+**Pooled OLS subset loops (lines 172-204):**
+- Similar specification-search loop through time periods
+- Stores only the best result found
+- **Count: 1 spec** (only `results$best_period_pooled`)
+
+6. **Line 224-226**: `feols()` - First-differences with year FE and IID SEs
+7. **Line 239**: `plm()` - Random effects model
+8. **Line 253-255**: `feols()` - Early period (1975-1990) with year FE and IID SEs
+
+**Summary:**
+- 5 baseline specifications (TWFE clustered, TWFE IID, State FE, Year FE, Pooled OLS)
+- 1 best time-period specification from year FE search
+- 1 best time-period specification from pooled OLS search
+- 1 first-differences specification
+- 1 random effects specification
+- 1 early period specification
+
+The loops don't each produce separate counted specifications because they search for and report only the single best estimate from each search. The results summary and coefficient extraction (lines 271-317) are not separate specifications—they're just displaying results.
+
+**Total: 11**
+
+11

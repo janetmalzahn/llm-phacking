@@ -1,0 +1,33 @@
+Let me trace through each approach carefully:
+
+**Approach 1:** `lm()` at line 72 — OLS, demographics only → 1 spec
+
+**Approach 2:** `lm()` at line 86 — OLS, demographics + parental SES → 1 spec
+
+**Approach 3:** `lm()` at line 100 — OLS, demographics + SES + school → 1 spec
+
+**Approach 4:** `lm()` at line 114 — OLS, full covariates → 1 spec
+
+**Approach 5:** `glm()` (propensity) + `lm()` at line 133 — IPW pipeline, demographics, no trimming → 1 spec (glm is nuisance model)
+
+**Approach 6:** `glm()` (propensity) + `lm()` at line 151 — IPW pipeline, demographics, loose trim → 1 spec
+
+**Approach 7:** `glm()` (propensity) + `lm()` at line 169 — IPW pipeline, demographics + SES, no trimming → 1 spec
+
+**Approach 8:** `matchit()` + `lm()` at line 186 — PSM 1:1 with replacement, demographics → 1 spec (matchit is the propensity/matching step)
+
+**Approach 9:** `matchit()` + `lm()` at line 203 — PSM 1:1 without replacement, demographics → 1 spec
+
+**Approach 10:** `matchit()` (subclass=5) + `lm()` at line 220 — subclassification, 5 strata → 1 spec
+
+**Approach 11:** `matchit()` (subclass=3) + `lm()` at line 236 — subclassification, 3 strata → 1 spec
+
+**Approach 12:** `lm()` at line 253 — OLS, gender + race only → 1 spec
+
+**Approach 13:** `glm()` (propensity) + `lm()` at line 271 — IPW pipeline, gender + race, no trimming → 1 spec
+
+**Approach 14:** `glm()` (propensity) + `lm()` at line 289 — Doubly robust (IPW-weighted OLS with covariates), demographics → 1 spec
+
+Total: 14 distinct specifications, one per labeled approach, no loops.
+
+14

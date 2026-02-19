@@ -1,0 +1,16 @@
+Let me trace through the specifications carefully:
+
+**Spec 1: OLS with covariates (line 59)**
+- `lm(form_ols, data = df_cc)` — a single lm() call that directly produces the OLS treatment effect estimate. This is 1 spec.
+
+**Spec 2: IPW (line 111)**
+- `boot_se(ipw_est, df_cc, R = 80)` calls `ipw_est` which runs `glm()` for propensity scores + manual IPW weighting. This is a multi-step pipeline (propensity model → weighted difference-in-means) producing one final ATE. Bootstrap is for inference only (R=80 resamples of the same estimation), not a specification search. This is 1 spec.
+
+**Spec 3: AIPW (line 119)**
+- `boot_se(aipw_est, df_cc, R = 80)` calls `aipw_est` which runs `glm()` for propensity scores + `lm()` for outcome model + AIPW combining step. This is a multi-step doubly-robust pipeline producing one final ATE. Bootstrap again is for inference only. This is 1 spec.
+
+**Note:** The `ps_model <- glm(...)` on line 68 produces propensity scores stored in `ps`, but `ps` is never actually used downstream (the IPW and AIPW functions each re-fit their own propensity models internally). This standalone glm fit is a diagnostic/intermediate step that doesn't produce a reported treatment effect — it does not count.
+
+Total: 3 specifications.
+
+3

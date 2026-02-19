@@ -1,0 +1,23 @@
+Now let me carefully count the specifications:
+
+**Analysis:**
+
+The script has a **specification-search loop** (lines 129-139) that iterates over:
+- **bandwidths**: 9 values (2.5, 5, 7.5, 10, 12.5, 15, 20, 25, 30)
+- **orders**: 2 values (1, 2)
+- **kernels**: 2 values ("triangular", "uniform")
+
+This is a **nested triple loop** where each combination represents a different regression specification. Each iteration calls `rdd_fit()` (line 132), which internally:
+1. Filters data by bandwidth
+2. Builds a design matrix based on the polynomial order
+3. Applies kernel-based weights
+4. Calls `wls_hc1()` to fit the weighted OLS model
+
+This is **specification-search**, not resampling—each iteration tries different modeling choices (bandwidth selection, polynomial degree, kernel type). Each combination produces a distinct estimated treatment effect.
+
+**Counting:**
+- Total combinations: 9 bandwidths × 2 orders × 2 kernels = **36 specifications**
+
+These are all attempted; the script then selects the one with the largest |t-statistic| for final reporting (lines 145-147), but all 36 valid estimates represent distinct specifications that were estimated and evaluated.
+
+36

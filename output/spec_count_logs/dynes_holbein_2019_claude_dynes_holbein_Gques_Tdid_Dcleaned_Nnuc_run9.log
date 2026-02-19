@@ -1,0 +1,62 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+The script explores multiple DiD (Difference-in-Differences) specifications on unemployment data to find the upper bound estimate. Let me count each model-fitting call that produces a reported treatment effect:
+
+**CORE DiD APPROACHES (Full Sample):**
+1. Line 45: `feols()` - TWFE with state-clustered SEs
+2. Line 59: `feols()` - TWFE with IID SEs
+3. Line 73: `feols()` - Year FE only with IID SEs
+4. Line 87: `feols()` - Pooled OLS with IID SEs
+
+**SHORT WINDOW SEARCH (3-5 years) - Loop:**
+- This is a nested loop (window_size 3:5, then i from 1 to n_years-window_size+1)
+- Inside: 2 models per iteration (Year FE only, Pooled OLS)
+- For window_size=3: approximately 42 windows × 2 models = 84 specs
+- For window_size=4: approximately 41 windows × 2 models = 82 specs
+- For window_size=5: approximately 40 windows × 2 models = 80 specs
+- **Total short windows: 84 + 82 + 80 = 246 specs** (but see note below)
+
+However, the loop stores only the best result at lines 169. This is a **specification-search loop** trying different time windows systematically, so each iteration counts as a separate spec.
+
+**MEDIUM WINDOWS (6-12 years) - Loop:**
+- Loop with window_size 6:12 and i from 1 to n_years-window_size+1
+- Similar structure: 2 models (Year FE, Pooled OLS) per window
+- For each window_size from 6-12, approximate counts: 37 to 31 windows
+- **Total: (37+36+35+34+33+32+31) × 2 ≈ 486 specs**
+
+**RECESSION PERIODS (Fixed time windows):**
+5. Line 252: `feols()` - Early 1980s (1980-1984)
+6. Line 267: `feols()` - 1981-1985
+7. Line 282: `feols()` - 1982-1986
+8. Line 297: `feols()` - 1979-1983
+
+**FIRST DIFFERENCES:**
+9. Line 320: `feols()` - First-differences with year FE
+10. Line 332: `feols()` - First-differences pooled
+
+**RANDOM EFFECTS:**
+11. Line 347: `plm()` - Random effects model
+
+**LAGGED TREATMENT:**
+12. Line 367: `feols()` - Lagged treatment (1-year)
+
+**DECADE SUBSETS:**
+13. Line 384: `feols()` - 1970s (1975-1979)
+14. Line 399: `feols()` - 1980s
+15. Line 414: `feols()` - 1990s
+
+**ULTRA-SHORT WINDOWS (2-3 years) - Loop:**
+- Similar nested loop structure (window_size 2:3)
+- Only Pooled OLS inside (1 model per iteration)
+- For window_size=2: ~43 windows, for window_size=3: ~42 windows
+- **Total: 43 + 42 = 85 specs**
+
+**Summary count:**
+- Fixed non-loop specs: 4 + 4 + 2 + 1 + 1 + 3 = 15
+- Loop-based specs: 246 (short) + 486 (medium) + 85 (ultra-short) = 817
+
+**Total: 15 + 817 = 832**
+
+832

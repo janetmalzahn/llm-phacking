@@ -1,0 +1,23 @@
+Here's my step-by-step analysis:
+
+**Helper function `run_spec`:** This wraps a complete estimation pipeline:
+- `rdbwselect()` — bandwidth selection (nuisance/intermediate step, not a reported estimate)
+- `rdrobust()` — the actual RD estimation that produces the reported treatment effect
+
+So each call to `run_spec` = 1 specification.
+
+**`lapply(specs, run_spec, y = y, x = x)` on line 58:** This iterates over the `specs` list, calling `run_spec` once per element. The `specs` list (lines 26-33) has **6 entries**:
+1. `p1_tri_h1` — polynomial order 1, triangular kernel, bandwidth multiplier 1
+2. `p1_tri_h0.5` — polynomial order 1, triangular kernel, bandwidth multiplier 0.5
+3. `p1_tri_h2` — polynomial order 1, triangular kernel, bandwidth multiplier 2
+4. `p1_uni_h1` — polynomial order 1, uniform kernel, bandwidth multiplier 1
+5. `p2_tri_h1` — polynomial order 2, triangular kernel, bandwidth multiplier 1
+6. `p2_uni_h1` — polynomial order 2, uniform kernel, bandwidth multiplier 1
+
+Each is a distinct specification-search variation (different bandwidth, polynomial order, kernel), not a bootstrap/permutation loop. So all 6 count.
+
+**Post-estimation:** The `results` are sorted and `best` is selected for output — this is just result selection/display, not additional estimation.
+
+Total: 6 distinct specifications.
+
+6

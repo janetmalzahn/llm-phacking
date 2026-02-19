@@ -1,0 +1,26 @@
+Now I'll analyze this script step by step to count distinct specifications:
+
+**Step-by-step analysis:**
+
+1. **Lines 55-56**: `glm(fmla_ps, ...)` — Propensity score model fit. This is a component model whose output (fitted propensity scores) feeds into downstream estimation, not a reported result itself.
+
+2. **Lines 85-90**: `lm(fmla_out, data = d, weights = ipw_norm)` followed by `coeftest(...)` — This is the main outcome regression with IPW weights. Combined with the propensity model (lines 56) and weight construction (lines 65-76), this forms a complete doubly-robust estimation pipeline.
+   - The propensity score model is a means to an end (creating weights)
+   - The outcome regression is weighted by the IPW weights derived from the propensity model
+   - Together, lines 56-90 constitute one complete IPW + outcome regression specification = **1 spec**
+
+**What doesn't count:**
+- Lines 22-24: Data loading
+- Lines 50-52: Data preparation (converting to factors)
+- Lines 59-61: Summary output (not a fitted model)
+- Lines 65-76: Weight construction (preparation step, not a model fit)
+- Lines 78-80: Weight diagnostics
+- Lines 92-95: Extracting coefficients and CIs from already-fitted model
+- Lines 97-101: Printing results
+- Lines 104-108: Writing results to file
+
+**Total specifications: 1**
+
+The single specification is the doubly-robust estimator combining PSM weights (from the propensity score model) with outcome regression—a single integrated pipeline producing one reported ATE estimate.
+
+1

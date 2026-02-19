@@ -1,0 +1,14 @@
+Let me count carefully:
+
+**Line 45-51: `rd_fit <- rdrobust(...)`**
+One standalone `rdrobust()` call → 1 spec.
+
+**Lines 70-91: The `specs` list + for-loop**
+The `specs` list defines 5 entries, and the for-loop calls `do.call(rdrobust, s$args)` once per entry. This is a specification-search loop (varying polynomial order, bandwidth selector, clustering) — not a bootstrap/permutation loop. That's 5 separate specifications, one per iteration.
+
+However, the 4th entry in `specs` (label "p=2, msetwo, clustered (SELECTED)") is identical to `rd_fit` on lines 45-51. Nonetheless, counting rules are based on estimation calls, not uniqueness — each call produces an estimate.
+
+**Total:**
+- 1 (standalone `rd_fit`) + 5 (loop iterations) = **6**
+
+6

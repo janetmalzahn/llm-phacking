@@ -1,0 +1,30 @@
+Let me analyze this R script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **fit_rdd function (lines 57-78)**: This is a helper function that wraps a complete RDD analysis pipeline. It:
+   - Takes bandwidth `h` and polynomial order `p` as inputs
+   - Fits an lm() model with the appropriate polynomial specification
+   - Extracts the treatment coefficient and its standard error
+   - Returns the results
+
+2. **Nested loop structure (lines 81-86)**:
+   - Outer loop: iterates over `bandwidths` (16 values after line 51: quantiles at 8 levels + 8 fixed values, then unique and sorted)
+   - Inner loop: iterates over `orders` (2 values: 1 and 2)
+   - Total iterations: 16 × 2 = **32 iterations**
+   - Each iteration calls `fit_rdd(h, p)` which fits one lm() model
+   - This is a **specification-search loop** (trying different bandwidths and polynomial orders), NOT a bootstrap/resampling loop
+   - Therefore, each iteration produces a distinct specification
+
+3. **Selection step (lines 92-95)**: The script selects the "most significant" specification (highest |t-statistic|) but does NOT fit a new model—it just ranks the already-fitted specifications.
+
+4. **Output steps (lines 102-119)**: 
+   - `cat()` statements display results (not a new specification)
+   - `write.csv()` writes results to file (not a new specification)
+
+**Counting:**
+- The nested loop produces 32 distinct lm() fits (16 bandwidths × 2 polynomial orders)
+- Each lm() call is one specification
+- The subsequent selection and output steps don't create new specifications
+
+32

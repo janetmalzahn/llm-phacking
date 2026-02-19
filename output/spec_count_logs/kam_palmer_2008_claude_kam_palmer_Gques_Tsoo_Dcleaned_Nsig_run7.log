@@ -1,0 +1,24 @@
+Now I'll analyze this script step-by-step to count the distinct statistical specifications:
+
+**Script Analysis:**
+
+1. **Lines 8-10**: Library loading — NOT a specification
+2. **Lines 12-19**: Data loading and preparation — NOT a specification
+3. **Lines 21-76**: Variable preparation and complete-case filtering — NOT a specification
+4. **Lines 79-90**: Propensity Score Matching via `matchit()` — this is a component model, not a reported estimate yet
+5. **Lines 92-93**: `summary(m_out)` — diagnostic output, NOT a specification
+6. **Lines 95-99**: Extract matched data and run weighted OLS regression via `lm(outcome ~ treat, ...)` — **THIS IS SPECIFICATION #1**
+   - The matchit() is the first step of a PSM pipeline
+   - The lm() on matched data with weights is the final estimator that produces the treatment effect
+   - Together: PSM + weighted regression = 1 specification
+7. **Lines 100-112**: `summary(fit)`, coefficient extraction, CI calculation, output — these are displays/extractions from the already-fitted lm() model, NOT additional specifications
+8. **Lines 114-132**: Writing results to CSV — NOT a specification
+
+**Conclusion:**
+
+This script runs one complete propensity score matching pipeline:
+- First component: `matchit()` for propensity score matching
+- Second component: `lm()` weighted regression on the matched sample
+- Together they form **1 specification** (a multi-step pipeline producing a single treatment effect estimate)
+
+1

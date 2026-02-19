@@ -1,0 +1,32 @@
+Let me trace through the script step-by-step to count distinct statistical specifications:
+
+**Lines 1-49: Data loading and preprocessing**
+- `read.csv()`, type conversion, filtering to complete cases
+- These are data manipulation steps, not specifications
+
+**Lines 50-60: Propensity score model**
+- Line 55: `glm(ps_formula, data = dat, family = binomial())` — fits a logistic regression to estimate propensity scores
+- This is a component model (propensity score), not a reported specification by itself
+
+**Lines 62-86: Outcome models**
+- Lines 78-79: Two separate `lm.fit()` calls for treated (X1, Y1) and control (X0, Y0) groups
+- These fit outcome models stratified by treatment status
+- These are component models (nuisance parameters used to compute predicted outcomes m1_hat and m0_hat), not reported specifications
+
+**Lines 88-100: AIPW estimation**
+- Lines 89-96: Compute the AIPW influence function (phi), average treatment effect (ate_hat), standard error, and confidence interval
+- This is ONE complete doubly-robust estimation pipeline:
+  - Takes the propensity scores (e_hat) from the logistic model
+  - Takes the predicted outcomes (m1_hat, m0_hat) from the outcome models
+  - Combines them into a single AIPW estimator
+  - Reports one final ATE with 95% CI
+
+The entire pipeline (propensity model → outcome models → AIPW combination) produces **one reported treatment effect estimate**.
+
+**Lines 102-119: Output writing**
+- Writing results to CSV, not a specification
+
+**Summary:**
+- 1 specification: AIPW (Augmented Inverse Probability Weighted) estimator with all covariates included, producing a single ATE estimate with 95% CI
+
+1

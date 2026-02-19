@@ -1,0 +1,9 @@
+The script defines a `specs` list with 3 named formula entries: `twfe`, `twfe_trend`, and `twfe_lag`. It then loops over `names(specs)` and calls `fixest::feols()` once per iteration. This is a specification-search loop (different covariates/formulas), so each iteration counts as a separate specification.
+
+- `twfe`: `feols(unemployment ~ dem_governor | state_encode + year, ...)` — 1 spec
+- `twfe_trend`: `feols(unemployment ~ dem_governor + year:factor(state_encode) | state_encode + year, ...)` — 1 spec
+- `twfe_lag`: `feols(unemployment ~ dem_governor + unemployment_lag1 | state_encode + year, ...)` — 1 spec
+
+No bootstrap loops, no nested loops, no PSM pipelines, no other model-fitting calls outside this loop.
+
+3

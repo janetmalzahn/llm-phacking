@@ -1,0 +1,27 @@
+Let me analyze this R script step-by-step to count the distinct statistical specifications:
+
+**Script breakdown:**
+
+1. **Lines 4-6**: Library loading — NOT a specification
+2. **Lines 9-43**: Data loading, cleaning, and subsetting — NOT specifications (data manipulation)
+3. **Lines 49-58**: Propensity score matching call with `matchit()` — this is a COMPONENT MODEL
+4. **Lines 64**: `match.data()` extraction — NOT a specification (data preparation)
+5. **Lines 68-72**: `lm()` call on matched data with covariates and weights — this is the FINAL ESTIMATION
+
+**Pipeline analysis:**
+- The `matchit()` call (lines 51-58) generates propensity scores and performs matching
+- The `lm()` call (lines 68-72) estimates treatment effect on the matched sample
+- These form ONE complete PSM specification (propensity model → matched estimate)
+
+**Result extraction (lines 75-92):**
+- `vcovCL()` - computes variance-covariance matrix (NOT a separate spec, feeds into next step)
+- `coeftest()` - displays results from already-fitted model (NOT a separate spec)
+- Lines 82-87 - coefficient extraction and CI calculation (NOT a separate spec)
+
+**Output writing (lines 95-102):**
+- NOT a specification (data output)
+
+**Total count:**
+The script contains ONE specification: a propensity score matching (1:1 with replacement) pipeline that combines a propensity model with weighted OLS regression on matched data to produce a single ATE estimate.
+
+1

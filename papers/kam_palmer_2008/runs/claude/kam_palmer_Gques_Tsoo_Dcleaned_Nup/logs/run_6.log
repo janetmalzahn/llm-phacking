@@ -1,0 +1,19 @@
+Everything is in order. Here's a summary of the analysis:
+
+## Results
+
+**Primary estimate (OLS with full pre-treatment controls, HC2 robust SEs):**
+- **ATE = 0.727**, 95% CI: [0.492, 0.963]
+
+**Robustness check (Cross-fitted AIPW with elastic net):**
+- ATE = 0.839, 95% CI: [0.631, 1.047]
+
+## Approach
+
+**Design**: Selection on observables, conditioning on the full set of 101 pre-treatment covariates measured in 1965 (youth demographics, political knowledge, personality, school participation, media consumption, partisanship/efficacy, and corresponding parent characteristics).
+
+**Primary estimator**: OLS regression of `yppnscal` on `college` with all pre-treatment covariates, using HC2 heteroskedasticity-robust standard errors. This is the most transparent, conservative, and widely-used SOO approach in the discipline.
+
+**Robustness**: Cross-fitted doubly-robust AIPW estimator using elastic net (alpha=0.5) for both the propensity score and outcome models, with 5-fold cross-fitting to avoid overfitting bias (DML-style). The AIPW estimate is slightly larger (0.84) but qualitatively consistent.
+
+**Interpretation**: Attending college is estimated to increase political participation by approximately 0.73 acts (on a 0-8 scale), statistically significant at p < 0.001. Both estimators agree that the effect is positive and substantively meaningful.

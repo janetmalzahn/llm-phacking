@@ -1,0 +1,20 @@
+Let me analyze this script step by step:
+
+**Line-by-line breakdown:**
+
+- **Lines 1-9**: Data loading and cleaning. No estimation.
+- **Line 11**: `lm(unemployment ~ dem_governor + state_encode + year, data = panel)` — This is a linear regression model. This is **1 specification**.
+- **Lines 13-31**: Definition of `cluster_vcov()` helper function. This is not a specification; it's a utility function definition.
+- **Line 33**: `cluster_vcov(model, panel$state_encode)` — This calls the helper function to compute cluster-robust variance-covariance matrix. This is NOT a new estimation; it's computing standard errors for the model already fitted in line 11.
+- **Lines 34-45**: Extracting coefficients, standard errors, and confidence intervals from the already-fitted model. These are result extraction/display operations, not new estimations.
+- **Lines 47-54**: Writing results to CSV file. Data output, not estimation.
+- **Lines 57-58**: Printing results. Display, not estimation.
+
+**Counting specifications:**
+- The only model-fitting call is `lm()` on line 11.
+- The `cluster_vcov()` function computes robust standard errors for that same model.
+- All subsequent code extracts, displays, or writes results from that single fitted model.
+
+**Total: 1 specification**
+
+1

@@ -1,0 +1,29 @@
+Let me analyze this script step by step to count the distinct statistical specifications.
+
+**Step-by-step analysis:**
+
+1. **OLS full** (line 95): `lm(outcome ~ treat + covars_full)` on full_dat → **1 spec**
+
+2. **OLS reduced** (line 103): `lm(outcome ~ treat + covars_reduced)` on red_dat → **1 spec**
+
+3. **IPW full** (lines 111-117): 
+   - Point estimate computed via `ipw_estimate()` function (line 111)
+   - Bootstrap loop (replicate B=50 times, lines 112-116) computes SE only
+   - This is a single IPW specification with bootstrap inference, not 50 separate specs
+   - → **1 spec**
+
+4. **AIPW full** (lines 120-126):
+   - Point estimate computed via `aipw_estimate()` function (line 120)
+   - Bootstrap loop (replicate B=50 times, lines 121-125) computes SE only
+   - This is a single AIPW specification with bootstrap inference, not 50 separate specs
+   - → **1 spec**
+
+**Key observations:**
+- Lines 128-139 assemble the four candidate estimates and select one by maximum point estimate (upper bound selection), but this is post-estimation selection logic, not a new specification.
+- Lines 143-149 compute CI and display results from the selected estimate—no new estimation.
+- Lines 152-164 output/append results to files—no new estimation.
+- Helper functions (coerce_covars, hc2_vcov, ipw_estimate, aipw_estimate) are function definitions, not specification counts.
+
+**Total count:** 4 distinct statistical specifications (OLS_full, OLS_reduced, IPW_full, AIPW_full)
+
+4

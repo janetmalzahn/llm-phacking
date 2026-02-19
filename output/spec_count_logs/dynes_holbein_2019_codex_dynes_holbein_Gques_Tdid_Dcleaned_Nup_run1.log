@@ -1,0 +1,27 @@
+**Analysis:**
+
+This R script performs a difference-in-differences (DiD) estimation with state and year fixed effects. Let me identify the specifications:
+
+**Model-fitting calls:**
+
+1. **Line 36**: `fixest::feols(unemployment ~ dem_governor | state_encode + year, ...)` — Two-way fixed effects with clustered SE by state
+
+This is the primary (and only) specification attempt. The script includes three conditional branches (lines 34-59) that represent fallback methods when certain packages are unavailable:
+- If `fixest` is available: use `feols()` (line 36)
+- Else if `sandwich` + `lmtest` available: use `lm()` + clustered VCov (line 43)
+- Else: use base `lm()` with conventional SE (line 52)
+
+All three branches estimate **the same model** (unemployment ~ dem_governor + state/year FE). They differ only in software implementation and standard error computation, not in the specification itself. The conditional structure means only ONE of these three will actually execute and produce results.
+
+Since they all estimate the same causal relationship (dem_governor's effect on unemployment with the same fixed effects structure), this counts as **1 specification**, not 3.
+
+**Other code elements (not counted):**
+- Data loading and cleaning (lines 6-27): data manipulation
+- Lines 29-32: variable initialization
+- Lines 37-40, 45-48, 54-57: coefficient extraction via `coef()`, `vcov()`, `summary()` — these extract from already-fitted models, not separate estimations
+- Lines 62-64: reporting
+- Lines 67-80: writing output to file
+
+**Total specifications: 1**
+
+1

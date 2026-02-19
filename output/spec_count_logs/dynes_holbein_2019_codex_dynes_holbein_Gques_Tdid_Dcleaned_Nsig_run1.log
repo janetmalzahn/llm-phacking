@@ -1,0 +1,30 @@
+Let me analyze this R script step by step to count the distinct statistical specifications:
+
+**Script structure:**
+
+1. **Data loading and cleaning** (lines 4-17): `read.csv()` + filtering for complete cases — this is data preparation, not a specification.
+
+2. **Fixed effects linear regression** (line 20): 
+   ```r
+   fit <- lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)
+   ```
+   This is ONE specification — a single `lm()` call that produces the treatment effect estimate for `dem_governor`.
+
+3. **Cluster-robust variance calculation** (lines 23-44): The `cluster_vcov()` function is a helper function definition, not itself a specification. It computes the variance-covariance matrix for the model already fitted above.
+
+4. **Extracting results** (lines 46-65): 
+   - `V_hat <- cluster_vcov(fit, df$state_encode)` — applies the variance computation to the already-fitted model
+   - Extracting coefficient and standard error
+   - Computing confidence interval using t-critical value
+   
+   These are all post-estimation extractions from the single `lm()` call, not separate specifications.
+
+5. **Output writing** (lines 66-78): Writing results to file and printing — not a specification.
+
+**Summary:**
+- One model-fitting call: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)`
+- The cluster-robust variance is a computational step applied to adjust inference for this already-fitted model, not a separate specification
+- No loops over different specifications
+- No multiple model-fitting calls
+
+1

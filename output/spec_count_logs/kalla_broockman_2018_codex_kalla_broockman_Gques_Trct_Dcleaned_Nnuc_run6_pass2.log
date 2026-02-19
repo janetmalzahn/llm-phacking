@@ -1,0 +1,11 @@
+Let me trace through the specifications carefully:
+
+**Line 46:** `m1 <- lm(t1_potus_fav ~ treat_ind, data = analysis)` — Spec 1: Unadjusted OLS
+
+**Line 50:** `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = analysis)` — Spec 2: ANCOVA with baseline outcome
+
+**Lines 54-58:** `m3 <- lm(f3, data = analysis)` inside an `if (length(other_t0) > 0)` block — Spec 3: ANCOVA + all other pre-treatment covariates. This is a conditional single call (not a loop), so it counts as 1 spec.
+
+No loops (bootstrap or specification-search), no multi-step pipelines (PSM/IPW/etc.), no other model-fitting calls. The `get_coef()` function just extracts results from already-fitted models and does not fit any model itself.
+
+3

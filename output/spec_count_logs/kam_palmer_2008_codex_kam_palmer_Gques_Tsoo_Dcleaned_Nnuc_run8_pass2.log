@@ -1,0 +1,22 @@
+Here's my step-by-step analysis:
+
+**Spec 1: Unadjusted OLS** (line 67)
+- `lm(dat_cc[[outcome]] ~ dat_cc[[treat]])` — direct fit, produces one estimate.
+
+**Spec 2: OLS with full covariate adjustment** (line 82)
+- `lm(y ~ college + ., data = model_df)` — direct fit, produces one estimate.
+
+**Spec 3: IPW** (lines 92–100)
+- `glm(college ~ ., ...)` is a propensity score model (nuisance/intermediate step).
+- `lm(dat_cc[[outcome]] ~ dat_cc[[treat]], weights = wt)` (line 98) is the final estimator.
+- This is one pipeline → 1 spec.
+
+**Spec 4: Doubly-robust AIPW** (line 107)
+- `lm(y ~ college + ., data = model_df, weights = wt)` uses the IPW weights from above plus covariates.
+- The propensity model (`glm` at line 92) is a shared nuisance component; the final estimator here is this `lm` call → 1 spec.
+
+No loops over specifications, no bootstrap loops, no helper function calls at the top level. The post-processing (lines 117–158) just selects among the 4 already-computed results and writes output — no new estimation.
+
+Total: 4 distinct specifications.
+
+4

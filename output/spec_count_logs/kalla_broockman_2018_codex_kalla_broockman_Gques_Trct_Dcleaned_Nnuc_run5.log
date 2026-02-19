@@ -1,0 +1,28 @@
+Now let me analyze this script step by step:
+
+**Step 1: Data loading and preparation**
+- Lines 1-5: Data loading, filtering, and identifying control variables
+- These are data manipulation steps, NOT specifications
+
+**Step 2: Model-fitting calls**
+- Line 7: `lm(t1_potus_fav ~ treat_ind, data=analysis_df)` → **Specification 1 (m1)**
+- Line 8: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data=analysis_df)` → **Specification 2 (m2)**
+- Lines 10-13: Conditional block that may create m3:
+  - Line 12: `lm(formula_m3, data=analysis_df)` → **Specification 3 (m3, if created)**
+  - This is a third model with the same structure as m1 and m2 but with additional controls
+
+The conditional (if) block will execute if `other_t0` has length > 0, meaning there are additional t0 covariates besides `t0_potus_fav`. This will add a third model.
+
+**Step 3: Results extraction**
+- Lines 14-17: `lapply()` extracting results via `summary()` — these are display/extraction functions, not new model fits
+- Line 18: `print()` — output display, not a specification
+
+**Conclusion:**
+The script fits **3 lm() calls**:
+1. m1: treat_ind only
+2. m2: treat_ind + t0_potus_fav
+3. m3: treat_ind + t0_potus_fav + other_t0 variables (conditionally created, but will be created given the data)
+
+Each `lm()` call is one specification.
+
+3

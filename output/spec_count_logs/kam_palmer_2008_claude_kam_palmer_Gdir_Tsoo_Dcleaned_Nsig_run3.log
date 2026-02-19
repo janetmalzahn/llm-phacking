@@ -1,0 +1,25 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Script Overview:**
+The script performs a Propensity Score Matching (PSM) analysis on college treatment effects on political participation.
+
+**Step-by-step analysis:**
+
+1. **Lines 6-8**: Library loading - NOT a specification
+2. **Lines 11-16**: Data loading - NOT a specification
+3. **Lines 24-26**: Variable identification - NOT a specification
+4. **Lines 31-41**: Data cleaning (removing NAs, imputation) - NOT a specification
+5. **Lines 50-59**: PSM pipeline (propensity score matching):
+   - `matchit()` call: creates matched dataset
+   - This is part of a pipeline leading to a final ATE estimate
+6. **Lines 72**: `lm()` call on matched data with all covariates
+   - This is the outcome model that produces the final treatment effect estimate
+   - Combined with PSM: **PSM + lm() = 1 specification** (doubly-robust estimation pipeline)
+7. **Lines 75**: `coeftest()` - extracts results from already-fitted model, NOT a new specification
+8. **Lines 77-81**: Coefficient extraction and CI calculation - NOT a specification (just extracting from existing fit)
+9. **Lines 90-104**: Results writing to CSV - NOT a specification
+
+**Specification count:**
+The script contains **one complete estimation pipeline**: PSM (matchit) followed by OLS on matched data with covariates to produce a single reported ATE. This is one doubly-robust specification.
+
+1

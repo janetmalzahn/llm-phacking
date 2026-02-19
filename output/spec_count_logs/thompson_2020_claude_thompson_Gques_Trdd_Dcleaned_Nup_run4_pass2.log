@@ -1,0 +1,19 @@
+Let me work through this step by step.
+
+**Identified `rdrobust()` calls:**
+
+1. **`rd_main`** (line 34): Main RDD estimate — local linear (p=1, default), MSE-optimal bandwidth, triangular kernel, clustered SEs. → **1 spec**
+
+2. **`rd_p2`** (line 61): Robustness check — local quadratic (p=2), MSE-optimal bandwidth. → **1 spec**
+
+3. **`rd_half`** (line 71): Robustness check — half bandwidth. → **1 spec**
+
+4. **`rd_double`** (line 81): Robustness check — double bandwidth. → **1 spec**
+
+Each `rdrobust()` call is a complete estimation pipeline producing a single treatment effect estimate. The robustness checks are labeled "for diagnostic purposes, not reported," but by the counting rules, they are distinct estimation pipelines with different specifications (different polynomial order or bandwidth), so they count.
+
+No loops, no PSM pipelines, no helper function calls to count.
+
+**Total: 4**
+
+4

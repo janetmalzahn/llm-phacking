@@ -1,0 +1,30 @@
+Let me analyze the specifications in this script step by step:
+
+**Code Analysis:**
+
+1. **Lines 41-50**: Four candidate model formulas are defined (m1, m2, m3, m4). These are formula objects, not yet fitted models.
+
+2. **Lines 55-70**: A `for` loop iterates over the four models (nm in names(models)):
+   - **Line 62**: `lm(fml, data = dat)` is called once per iteration
+   - This is a specification-search loop: trying different model specifications to find the "most significant"
+   - Each iteration fits a distinct model specification
+
+3. **Post-loop selection (lines 74-77)**: The results are sorted by t-statistic and the "best" model is selected. This is data-driven model selection, not a separate specification—it's part of the search process.
+
+4. **Lines 79-83**: Confidence interval calculation using the selected model. This is post-processing of an already-fitted model, not a new specification.
+
+5. **Lines 91-101**: Writing results to CSV. This is output, not a specification.
+
+**Specification Count:**
+
+The loop at lines 55-70 fits models across 4 iterations:
+- Iteration 1 (m1): `lm()` call → 1 specification
+- Iteration 2 (m2): `lm()` call → 1 specification  
+- Iteration 3 (m3): `lm()` call (if covariates exist) → 1 specification
+- Iteration 4 (m4): `lm()` call (if covariates exist) → 1 specification
+
+This is a specification-search loop (not bootstrap/permutation), so each iteration counts separately.
+
+Total: 4 distinct specifications (the 4 different model specifications being searched across)
+
+4

@@ -1,0 +1,29 @@
+Now I'll count the distinct statistical specifications step by step:
+
+**Analysis:**
+
+1. **Lines 61-66: `matchit()` call** - This initiates propensity score matching (estimating propensity scores internally via logit).
+
+2. **Lines 78: `lm()` call** - This fits the outcome model on the matched data with the treatment variable.
+
+These two form a single specification pipeline:
+- The `matchit()` call estimates propensity scores (nuisance/intermediate step)
+- The `match.data()` extracts the matched dataset
+- The `lm()` call on the matched data with robust SEs produces the final ATE estimate
+
+This is a complete PSM pipeline = **1 specification total**
+
+**What I did NOT count:**
+- Line 4-6: Library loading
+- Lines 9-14: Data loading
+- Lines 16-20: Summary statistics/diagnostics
+- Lines 28-43: Covariate selection (data setup)
+- Lines 46-53: Data subsetting and NA removal
+- Line 59: Formula construction
+- Line 69: Printing summary (diagnostic output)
+- Line 72: Extracting matched data (intermediate step of PSM pipeline)
+- Line 79: `coeftest()` and `vcovHC()` — these are extracting/displaying results from the already-fitted model, not fitting a new one
+- Lines 85-95: Result extraction and printing
+- Lines 101-109: Writing output to CSV
+
+1

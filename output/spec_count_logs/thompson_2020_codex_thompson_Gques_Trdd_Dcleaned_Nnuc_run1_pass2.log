@@ -1,0 +1,21 @@
+Let me think through this step by step.
+
+**Structure:**
+- `wls_hc1()` — a helper that performs weighted OLS with HC1 robust SEs. It's not called independently; it's only called inside `rdd_fit()`.
+- `rdd_fit()` — a helper that wraps a complete RDD pipeline: builds design matrix, calls `wls_hc1()`, and returns one treatment effect estimate. Each call to `rdd_fit()` = 1 specification.
+
+**The loop (lines 129–139):**
+```
+bandwidths <- c(2.5, 5, 7.5, 10, 12.5, 15, 20, 25, 30)  → 9 values
+orders <- c(1, 2)                                          → 2 values
+kernels <- c("triangular", "uniform")                      → 2 values
+```
+Triple nested loop: 9 × 2 × 2 = **36** calls to `rdd_fit()`.
+
+Each call produces one treatment effect estimate from a distinct combination of bandwidth, polynomial order, and kernel — these are specification-search loops (varying modeling choices), not bootstrap/permutation loops. Each = 1 spec.
+
+**Is only 1 selected for reporting?** Yes — line 147 selects the most significant. But the question asks to count distinct specifications in the script, not just reported ones. All 36 pipelines are executed and each produces a final estimate.
+
+**Total: 36**
+
+36

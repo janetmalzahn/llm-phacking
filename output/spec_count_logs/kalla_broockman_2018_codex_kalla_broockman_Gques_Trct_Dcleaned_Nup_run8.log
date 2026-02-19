@@ -1,0 +1,24 @@
+Let me analyze this R script step by step to count the distinct statistical specifications:
+
+**Script Analysis:**
+
+1. **Lines 1-18**: Data loading and preparation. Not a specification (data manipulation).
+
+2. **Lines 21-26**: `lm()` model fitting. This is the main model-fitting call:
+   - Fits an OLS model with treatment indicator and baseline outcome covariate
+   - This is **1 specification**
+
+3. **Lines 29-59**: `cluster_vcov()` function definition. This is a helper function that computes cluster-robust variance-covariance matrix. It is not itself a model fitting or estimation call—it's a utility function for computing standard errors. **Not counted as a specification**.
+
+4. **Line 61**: `cluster_vcov(model, ana$hh_id)` is called to compute cluster-robust variance estimates for the already-fitted model. This is post-estimation variance computation, not a new specification. **Not counted separately**.
+
+5. **Lines 62-68**: Extraction of treatment effect, standard errors, and confidence intervals from the already-fitted model using `coef()` and manual CI calculation. These are just extracting/displaying results. **Not counted separately**.
+
+6. **Lines 71-87**: Output preparation and file writing. **Not counted** (data output/IO).
+
+7. **Line 90**: `print()` for displaying results. **Not counted** (output only).
+
+**Summary:**
+The script contains exactly one model-fitting call: `lm()` on line 26, which produces one reported treatment effect estimate. All other operations are either data preparation, post-estimation variance computation, or result extraction/output.
+
+1

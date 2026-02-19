@@ -1,0 +1,17 @@
+## Analysis
+
+Let me trace through this R script step by step:
+
+1. **Lines 14-32**: Data loading and cleaning — not a specification
+2. **Line 35**: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` — This is a **two-way fixed effects DID model** that directly produces the treatment effect estimate. This is **1 specification**.
+3. **Lines 38-66**: Definition of a helper function `cluster_vcov()` for computing cluster-robust variance-covariance matrices — this is a function definition, not a specification count
+4. **Line 68**: `cluster_vcov(fit, df$state_encode)` — This applies the helper function to the already-fitted model `fit` to compute standard errors. This is not a separate specification; it's part of extracting inference from the specification already counted in line 35
+5. **Lines 71-79**: Extraction of coefficient, SE, and CI construction — these are result extraction and presentation steps, not separate specifications
+6. **Lines 82-96**: Writing results to CSV — this is output/reporting, not a specification
+
+**Summary**: The script contains exactly one complete estimation pipeline:
+- A single `lm()` call (line 35) with state and year fixed effects
+- Cluster-robust standard errors computed via a helper function
+- One reported treatment effect estimate for the `dem_governor` coefficient
+
+1

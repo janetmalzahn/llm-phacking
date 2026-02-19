@@ -1,0 +1,14 @@
+Let me analyze this carefully:
+
+**Specifications in the script:**
+
+1. **`fit_base`** (line 33): `rdrobust()` with mserd bandwidth, triangular kernel, no clustering — 1 spec
+2. **`fit_clust`** (line 39-40): `rdrobust()` with mserd bandwidth, triangular kernel, clustered by election_id — 1 spec
+3. **`fit_msetwo`** (line 48-49): `rdrobust()` with msetwo bandwidth, clustered by election_id — 1 spec
+4. **`fit_certwo`** (line 58-59): `rdrobust()` with certwo bandwidth, clustered by election_id — 1 spec
+
+Line 72: `fit_final <- fit_msetwo` — this is just an alias assignment, not a new estimation call. No new spec.
+
+No loops. Each `rdrobust()` call is a distinct specification (different bandwidth selection method and/or clustering choice). Total = 4.
+
+4

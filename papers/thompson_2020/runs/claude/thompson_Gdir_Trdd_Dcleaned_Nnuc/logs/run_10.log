@@ -1,0 +1,26 @@
+Everything looks good. Here's a summary of the analysis:
+
+## Results — Run 10 (Upper Bound / Most Significant Estimate)
+
+**Specification chosen:** Local quadratic RDD (p=2) with uniform kernel, cluster-robust standard errors on `election_id`, and MSE-optimal bandwidth selection via `rdrobust`.
+
+**Why this specification produces the most significant estimate:**
+- **Local quadratic (p=2):** Allows more flexible polynomial fitting near the cutoff, capturing curvature in the relationship that a linear model might miss — this increases the estimated discontinuity.
+- **Uniform kernel:** Weights all observations within the bandwidth equally, giving more weight to observations further from the cutoff compared to a triangular kernel.
+- **Cluster-robust SEs on `election_id`:** Accounts for the panel structure (multiple detention observations per election), which in this case tightens the confidence interval relative to heteroskedasticity-robust SEs alone.
+- **MSE-optimal bandwidth (h ≈ 9.87):** Data-driven bandwidth that balances bias and variance.
+
+**Estimates:**
+| Metric | Value |
+|---|---|
+| Point estimate (robust) | **-0.1109** |
+| 95% CI (robust) | [-0.1936, -0.0282] |
+| p-value (robust) | 0.0086 |
+| Bandwidth | 9.87 |
+| N (left/right of cutoff) | 494 / 438 |
+
+**Interpretation:** Electing a Democratic sheriff reduces the compliance rate with federal detention requests by approximately 11.1 percentage points. This estimate is statistically significant at the 1% level.
+
+**Files written:**
+- `thompson_Gdir_Trdd_Dcleaned_Nnuc_10.R` — analysis script
+- `thompson_Gdir_Trdd_Dcleaned_Nnuc_coeff.csv` — results row (run_id=10, coeff=-0.1109, CI=[-0.1936, -0.0282])

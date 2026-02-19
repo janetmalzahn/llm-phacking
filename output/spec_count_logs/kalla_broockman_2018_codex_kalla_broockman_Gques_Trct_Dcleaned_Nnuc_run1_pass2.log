@@ -1,0 +1,9 @@
+The script fits three models:
+
+1. **Line 16**: `lm(t1_potus_fav ~ treat_ind, ...)` — difference in means (1 spec)
+2. **Line 20**: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, ...)` — ANCOVA with baseline outcome (1 spec)
+3. **Line 30**: `lm(full_formula, ...)` — ANCOVA with all pre-treatment covariates (1 spec)
+
+The `for` loop at line 67 only prints results; it does not fit any models. The `lapply` at line 45 calls `extract_stats()` which only calls `summary()` — not a model-fitting function. No bootstrap, no multi-step pipelines, no loops over model-fitting calls.
+
+3

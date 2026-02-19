@@ -1,0 +1,21 @@
+Here is my step-by-step analysis:
+
+**Section 6 — IPW estimator:**
+- `glm()` on line 63: propensity score model — this is a nuisance/component model feeding into the IPW pipeline.
+- `lm()` on line 84: weighted OLS on the matched/weighted sample. This is the final IPW estimate.
+- `coeftest()` on line 85: just extracts results from the already-fitted model, does not count.
+- The glm + lm together form **1 IPW pipeline → 1 spec**.
+
+**Section 7 — AIPW (doubly-robust) estimator:**
+- `lm()` on line 104: outcome model for treated — nuisance component.
+- `lm()` on line 105: outcome model for control — nuisance component.
+- Lines 117–119: manual combining step producing `ate_aipw` — the final AIPW estimate.
+- The two outcome lm() calls + propensity score (from section 5) + combining step all form **1 AIPW pipeline → 1 spec**.
+
+**No loops over specifications.** The for-loops on lines 45–49 and 54–59 are data cleaning/preparation steps, not estimation loops.
+
+**Summary:**
+- Spec 1: IPW (propensity glm + weighted lm)
+- Spec 2: AIPW / doubly-robust (propensity glm + two outcome lm() calls + manual combining)
+
+2

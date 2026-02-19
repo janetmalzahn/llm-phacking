@@ -1,0 +1,47 @@
+Let me carefully analyze this R script to count distinct statistical specifications.
+
+**Step-by-step analysis:**
+
+**Block 1 (lines 78-92): rdrobust with kernel × bwselect × poly × clustering**
+- Loop structure: 3 kernels × 6 bw_methods × 3 poly_orders × 2 clustering options (with/without)
+- Each `run_rdrobust()` call produces 2 results (conv + robust), but counts as 1 specification per call
+- Per iteration: 2 calls (one without cluster, one with cluster) = 2 specs per iteration
+- Total: 3 × 6 × 3 × 2 = 108 rdrobust calls = **108 specs**
+
+**Block 2 (lines 98-117): Manual bandwidth variations**
+- Loop structure: 21 bandwidth multipliers × 3 poly orders × 3 kernels × 2 clustering options
+- Per iteration: 2 calls (with/without cluster) = 2 specs per iteration
+- Total: 21 × 3 × 3 × 2 = 378 rdrobust calls = **378 specs**
+
+**Block 3 (lines 123-138): Bias bandwidth variations**
+- Loop structure: 4 h_multipliers × 4 b_multipliers × 2 poly orders × 2 kernels × 2 clustering options
+- Per iteration: 2 calls (with/without cluster) = 2 specs per iteration
+- Total: 4 × 4 × 2 × 2 × 2 = 128 rdrobust calls = **128 specs**
+
+**Block 4 (lines 144-258): Manual parametric RDD regressions**
+- Loop structure: ~40 manual_bandwidths × 3 poly orders × 3 kernels × 3 SE types (HC1, HC3, clustered)
+- Need to count actual lm() calls:
+  - For each bandwidth: 
+    - Uniform kernel: 3 SE variants (HC1, HC3, clust if n_elections >= 5)
+    - Triangular kernel: 2 SE variants (HC1, clust if n_elections >= 5)
+    - Epanechnikov kernel: 2 SE variants (HC1, clust if n_elections >= 5)
+  - Per polynomial order (p=1,2,3): roughly 7 lm() calls per bw (3 kernels with varying SE types)
+- Expected: ~40 bandwidths × 3 poly × ~7 specs per combo ≈ **840 specs** (conservative, accounting for HC1+HC3+clust per kernel)
+- More precisely: for each of ~40 bw × 3 poly: 3 kernels, and each kernel generates 2-3 lm() calls (HC1 always, HC3 always, clust conditionally)
+- Actual count: 40 × 3 × (3 + 2 + 2) = **1,320 specs** (assuming all clusters are ≥5 for clustering variant)
+
+Actually, let me recount Block 4 more carefully. Each bandwidth iteration:
+- Uniform: 1 lm() with HC1, 1 lm() (same) with HC3, 1 lm() (same) with cluster = 3 SE treatments, but 1 model → **1 spec** (not 3), as these are just different SE calculations on the same model
+- Same for triangular (1 lm, 2 SE types) = **1 spec**
+- Same for epanechnikov (1 lm, 2 SE types) = **1 spec**
+- So per bandwidth per poly: 3 kernels = **3 specs**
+- Total: ~40 × 3 × 3 = **360 specs**
+
+**Block 5 (lines 264-275): rdrobust with masspoints options**
+- Loop structure: 2 masspoints × 2 poly orders × 2 kernels × 2 clustering options
+- Per iteration: 2 calls (with/without cluster) = 2 specs per iteration
+- Total: 2 × 2 × 2 × 2 = 16 rdrobust calls = **32 specs**
+
+**Total: 108 + 378 + 128 + 360 + 32 = 1,006**
+
+1006

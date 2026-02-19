@@ -1,0 +1,20 @@
+Now I'll analyze this R script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **Lines 72-80**: `matchit()` call — This creates a propensity score model internally (logistic regression for distance = "glm"), but matchit() itself is not reporting this as a result; it's a means to the matched sample.
+
+2. **Lines 94**: `lm()` call on the matched sample with weights and covariates — This is the final estimation that produces the reported treatment effect (ATE estimate on lines 106-108).
+
+3. **Lines 97-98**: `coeftest()` with `vcovCL()` — This extracts and recalculates standard errors for the already-fitted model from line 94. This is NOT a separate specification; it's just computing inference for the lm() model that was already fit.
+
+**Pipeline evaluation:**
+The propensity score matching process (lines 72-80: matchit) → (lines 94: lm on matched data) forms a single complete PSM pipeline. The matchit() call produces the matched dataset, and the lm() call on that matched data produces the final reported estimate. According to the rules, PSM = matchit() + lm() = 1 spec total.
+
+The `coeftest()` call (line 97) does not constitute a separate specification—it's just extracting and displaying results from the lm() model already fit at line 94.
+
+**Total count: 1 specification**
+
+This is a single PSM approach (1:1 nearest-neighbor matching with bias correction via OLS on matched sample) that produces one reported treatment effect estimate with one set of confidence intervals.
+
+1

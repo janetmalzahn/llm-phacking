@@ -1,0 +1,30 @@
+Now I'll analyze this script step-by-step to count the distinct statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Lines 3-8**: Data loading and subsetting — NOT a specification (data manipulation)
+
+2. **Line 11**: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = ana)`
+   - This is a single ANCOVA model fitting call
+   - This is **1 specification**
+
+3. **Lines 14-37**: `cluster_vcov()` function definition
+   - This is a helper function definition, NOT a call to it
+   - The function itself is just a means to compute variance-covariance matrix
+   - NOT counted (it's a definition, not a call producing a reported estimate)
+
+4. **Lines 39-56**: Extracting and reporting results from the already-fitted model
+   - `cluster_vcov()` call at line 39 computes variance estimates (nuisance parameter calculation)
+   - `coef()`, `resid()`, square root, and t-value calculations are all post-estimation processing
+   - These feed into the same treatment effect from the one `lm()` call
+   - NOT additional specifications (all part of the same pipeline from the single lm() call)
+
+5. **Lines 58-66**: Writing results to file
+   - NOT a specification (output/reporting)
+
+**Conclusion:**
+
+There is exactly **1 statistical specification** in this script:
+- The ANCOVA model: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = ana)` with cluster-robust variance estimation (which is part of the same specification pipeline for reporting the treatment effect)
+
+1

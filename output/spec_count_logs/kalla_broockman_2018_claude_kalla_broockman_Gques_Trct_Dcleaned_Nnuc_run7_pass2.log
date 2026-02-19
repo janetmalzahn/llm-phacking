@@ -1,0 +1,15 @@
+Let me think through this carefully.
+
+**Primary analysis:**
+- Line 34: `lm(t1_potus_fav ~ treat_ind, data = df)` — simple OLS difference in means. This is the reported/selected estimate. **1 spec.**
+
+**Alternative approaches explored (comparison only, not reported as the final result, but each is a distinct estimation pipeline with its own reported estimate):**
+- Line 57: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = df)` — ANCOVA with lagged outcome. The script reports coef, |t|, and p for this. **1 spec.**
+- Line 63: `lm(I(t1_potus_fav - t0_potus_fav) ~ treat_ind, data = df)` — Change score regression. Reports coef, |t|, p. **1 spec.**
+- Line 77: `lm(fml4, data = df)` — OLS with all covariates. Reports coef, |t|, p. **1 spec.**
+
+Each of m2, m3, m4 produces a reported treatment effect (coefficient, t-stat, p-value are printed), so they are complete estimation pipelines producing reported point estimates — not merely diagnostic checks.
+
+Total: 4 specifications.
+
+4

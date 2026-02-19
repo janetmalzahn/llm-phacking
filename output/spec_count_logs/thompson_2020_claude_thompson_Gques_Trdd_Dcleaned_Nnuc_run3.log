@@ -1,0 +1,29 @@
+Now I'll count the distinct statistical specifications in this script.
+
+## Step-by-step analysis:
+
+**Direct rdrobust() calls (each = 1 spec):**
+- Line 35-36: `rd1` — rdrobust MSE-optimal triangular (spec 1)
+- Line 48-49: `rd2` — rdrobust MSE-optimal uniform (spec 2)
+- Line 61-62: `rd3` — rdrobust MSE-optimal epanechnikov (spec 3)
+- Line 74-75: `rd4` — rdrobust CER-optimal triangular (spec 4)
+- Line 87-88: `rd5` — rdrobust MSE-optimal triangular p=2 (spec 5)
+- Line 100-102: `rd6` — rdrobust MSE-optimal triangular clustered (spec 6)
+- Line 136-137: `rd12` — rdrobust wide BW uniform (spec 7)
+
+**For-loop with manual bandwidths (lines 116-131):**
+- Loop iterates over 5 values: bw_mult = c(0.5, 0.75, 1.0, 1.25, 1.5)
+- Each iteration calls `rdrobust()` once with a different bandwidth
+- This is a specification-search loop (varying bandwidth systematically), so = 5 specs (specs 8-12)
+
+**lm_robust() calls (each = 1 spec):**
+- Line 150: `lm1` — Local linear OLS with robust SEs (spec 13)
+- Line 162-163: `lm2` — Local linear OLS with clustered SEs (spec 14)
+
+**Lines 177-197:** This is summary/reporting code that extracts results already computed; not a new estimation.
+
+**Lines 210-227:** Data output/writing; not an estimation specification.
+
+**Total count: 7 + 5 + 2 = 14 specifications**
+
+14

@@ -1,0 +1,28 @@
+Let me analyze this script step by step to count the distinct statistical specifications.
+
+**Step-by-step analysis:**
+
+1. **Lines 90-97 (Model 1 - Unadjusted OLS):** 
+   - `lm(form_unadj, data = df_clean)` at line 94
+   - This is 1 specification
+
+2. **Lines 100-103 (Model 2 - Adjusted OLS):**
+   - `lm(form_adj, data = df_clean)` at line 100
+   - This is 1 specification
+
+3. **Lines 105-118 (Model 3 - IPW):**
+   - `glm(ps_formula, ...)` at line 108 is a nuisance model (propensity score estimation)
+   - `lm(form_unadj, data = df_clean, weights = w_ate)` at line 115 is the final weighted estimate
+   - This pipeline (propensity model + weighted outcome model) = 1 specification
+
+4. **Lines 120-168 (Results collection and output):**
+   - Lines 121-126: Creating a results data frame (data manipulation, not estimation)
+   - Lines 128-168: Selecting the maximum estimate and writing to CSV (post-processing, not estimation)
+   - These are NOT specifications
+
+**Summary:**
+- 1 unadjusted OLS
+- 1 adjusted OLS  
+- 1 IPW (propensity model + weighted outcome model as one pipeline)
+
+3

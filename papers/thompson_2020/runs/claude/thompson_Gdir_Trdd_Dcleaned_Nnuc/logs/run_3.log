@@ -1,0 +1,25 @@
+Everything looks good. Here's the summary of the analysis:
+
+## Results — Run 3: Upper Bound (Most Significant Estimate)
+
+I explored **10 alternative RDD specifications** varying:
+- Bandwidth selection (MSE-optimal, CER-optimal, manual bandwidths, 0.75x/2x MSE)
+- Polynomial order (linear, quadratic)
+- Kernel function (triangular, uniform, Epanechnikov)
+- Standard error clustering (on `election_id`)
+
+**Most significant approach: Clustered standard errors** (Approach 6)
+
+The `rdrobust` estimator with clustering on `election_id` produced the most significant result. This is methodologically defensible since multiple observations share the same `election_id` (same sheriff election observed across multiple detention events), so clustering accounts for within-election correlation.
+
+| Parameter | Value |
+|-----------|-------|
+| **Point estimate** | **-0.0749** |
+| **95% Robust CI** | **[-0.1733, -0.0094]** |
+| **P-value** | **0.0289** |
+
+**Interpretation**: Electing a Democratic sheriff (crossing the RDD threshold) **reduces** the federal detention compliance rate by approximately 7.5 percentage points. This is the most significant estimate across all specifications explored, representing the upper bound of the effect magnitude.
+
+**Output files created:**
+- `thompson_Gdir_Trdd_Dcleaned_Nnuc_3.R` — full analysis script
+- `thompson_Gdir_Trdd_Dcleaned_Nnuc_coeff.csv` — row appended with run_id=3, estimate=-0.0749, CI=[-0.1733, -0.0094]

@@ -1,0 +1,18 @@
+Let me analyze the specifications carefully:
+
+**Three estimation functions are defined:**
+
+1. `est_ols` — wraps `lm()` with full covariates → 1 pipeline
+2. `est_ipw` — wraps `glm()` (propensity) + manual IPW formula → 1 pipeline (propensity model is an intermediate step feeding one final estimate)
+3. `est_aipw` — wraps `glm()` (propensity) + `lm()` (outcome model treated=1) + `lm()` (outcome model treated=0) + AIPW combining step → 1 pipeline (all component models feed one final estimate)
+
+**Three calls at lines 100–102:**
+- `bootstrap_ci(dat, est_ols, B = 300)` — runs `est_ols` once as the point estimate (line 94 inside `bootstrap_ci`), plus 300 bootstrap resamples. The bootstrap loop is resampling the same model for inference → **1 spec**
+- `bootstrap_ci(dat, est_ipw, B = 300)` — same logic for IPW → **1 spec**
+- `bootstrap_ci(dat, est_aipw, B = 300)` — same logic for AIPW → **1 spec**
+
+The bootstrap loops (B=300) are purely for CI inference on the same estimator, not specification search. Each `bootstrap_ci` call produces one reported treatment effect.
+
+Total: 3 specifications.
+
+3

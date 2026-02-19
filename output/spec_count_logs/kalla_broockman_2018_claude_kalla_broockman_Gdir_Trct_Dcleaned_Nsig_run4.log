@@ -1,0 +1,25 @@
+**Analysis:**
+
+Let me trace through this script step by step:
+
+**Lines 4-8:** Data loading and filtering — no estimation
+- `read.delim()` — data import
+- Subsetting to follow-up respondents — data manipulation
+
+**Line 12:** `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = d)` — **SPECIFICATION #1**
+- This is a single OLS regression that estimates the treatment effect of `treat_ind` on post-treatment preference, controlling for baseline preference
+- This directly produces the reported treatment effect
+
+**Lines 14-26:** Results extraction and display
+- `summary(fit)` — displays results from the already-fitted model
+- `coef(fit)["treat_ind"]` — extracts coefficient
+- `confint(fit, ...)` — extracts confidence interval
+- These are all extractions from the already-estimated model, not separate specifications
+
+**Lines 28-45:** Results output
+- Data frame construction and CSV writing — output/recording, not estimation
+
+**Summary:**
+There is one complete estimation pipeline: the linear regression at line 12 that produces the treatment effect estimate. All subsequent operations are either extraction from that model, display, or file I/O.
+
+1

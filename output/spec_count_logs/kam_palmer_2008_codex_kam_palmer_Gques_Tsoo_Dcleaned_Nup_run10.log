@@ -1,0 +1,20 @@
+**Analysis:**
+
+This R script implements a single AIPW (Augmented Inverse Probability Weighting) estimation pipeline:
+
+1. **Data loading & cleaning** (lines 8-32): Data prep, covariate identification, type coercion, complete-case filtering
+2. **Propensity score model** (lines 35-41): `glm()` fits the propensity score model (nuisance component, not reported separately)
+3. **Outcome models** (lines 44-56): Two `lm.fit()` calls (treated vs. control) fit conditional outcome models (nuisance components feeding into AIPW)
+4. **AIPW combination** (lines 58-69): Combines propensity scores and outcome predictions into one final treatment effect estimate using the AIPW formula, then computes standard error via influence functions
+5. **Output** (lines 72-92): Writes results to CSV and prints
+
+**Specification count:**
+
+The script executes one complete AIPW pipeline:
+- `glm()` for propensity score = nuisance component (not a reported estimate)
+- Two `lm.fit()` calls = nuisance components (predictions feed into AIPW, not reported separately)
+- AIPW combination (line 62) = **1 final specification** producing one reported ATE with CI
+
+The propensity model and outcome models are intermediate steps that feed into one final doubly-robust estimate. This is a multi-step pipeline that produces a single reported treatment effect, counted as 1 specification per the rules.
+
+1

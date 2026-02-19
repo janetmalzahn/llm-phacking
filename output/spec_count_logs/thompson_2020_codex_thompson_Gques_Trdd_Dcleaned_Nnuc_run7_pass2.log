@@ -1,0 +1,38 @@
+**Analysis:**
+
+The script defines a helper function `rdd_fit(h, p)` that implements a complete weighted least squares RDD estimation pipeline (triangular kernel weights, WLS solve, HC1 robust variance, extract treatment coefficient). Each call to `rdd_fit()` produces one final treatment effect estimate — so each call = 1 spec.
+
+**The loop:**
+```r
+for (h in bandwidths) {
+  for (p in c(1, 2)) {
+    fit <- rdd_fit(h, p)
+    ...
+  }
+}
+```
+
+This is a specification-search loop (varying bandwidths and polynomial orders), not a bootstrap/permutation loop. Each iteration = 1 distinct spec.
+
+**Counting bandwidths:**
+- `qs` = quantiles at probs: 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 → **10 values**
+- `fixed_h` = 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5 → **8 values**
+- Combined via `unique()`: the quantile values and fixed values overlap depending on data, but we must count unique bandwidths. The quantile values are data-dependent and may or may not overlap with fixed values. However, the loop iterates over the actual unique combined set. Since we can't know the exact data, we count based on what the loop structure produces.
+
+The maximum possible unique bandwidths = up to 10 + 8 = 18, but deduplication via `unique()` occurs. In the worst case, all 18 are distinct. In the best case, many overlap. Without the actual data, I use the structural count: the loop is defined to iterate over all unique bandwidths × 2 polynomial orders.
+
+The fixed bandwidths (0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5) appear in both lists, so at minimum 7 overlap with `qs`. This gives at minimum 10 + 1 (0.05 unique to fixed) = 11 unique bandwidths, and at most 18.
+
+Since quantile values are data-driven and unlikely to exactly match fixed values (other than possibly some), the conventional approach here is to count the structural maximum minus known overlaps. The fixed values 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5 could match quantile values; 0.05 is unique to fixed_h. But this is uncertain.
+
+Given that the script is designed to search over bandwidths and we cannot run it, I count the structural iteration: **bandwidths** has up to 18 values, **p** has 2 values → up to **36 specs**. But many fixed bandwidths duplicate quantile values (e.g., 0.5 is the 50th percentile → likely matches `qs[7]`). A reasonable count given the overlap pattern: ~11–18 unique bandwidths × 2 = 22–36.
+
+The most defensible structural count is: the loop iterates over `length(bandwidths)` × 2. Since `bandwidths` is determined at runtime, I count the number of unique values from the union of 10 quantile values and 8 fixed values. The fixed values include 0.05 (not a standard quantile breakpoint) and 7 others (0.1–0.5) that likely match 7 of the 10 quantile probs. Remaining unique quantile-based: 3 (0.6, 0.7, 0.8 quantile values, data-dependent magnitudes distinct from fixed values). Total unique bandwidths ≈ 10 + 1 = 11 (if all quantile values are absorbed by fixed, plus 0.05). More likely ~13–15 unique. 
+
+Given the ambiguity, the most accurate structural answer is: the script tries all combinations of bandwidths × polynomial orders. With 10 quantile-based + 8 fixed bandwidths after `unique()`, and assuming the 7 matching fixed values collapse with 7 of the 10 quantiles: 3 remaining quantile + 8 fixed = 11 unique × 2 = 22. Or if we assume minimal overlap: up to 18 × 2 = 36.
+
+The script selects the **best one** to report, but ALL the `rdd_fit()` calls are complete estimation pipelines producing distinct treatment effect estimates — each is a spec.
+
+Given that `qs` has 10 values and `fixed_h` has 8 values, after `unique()` the combined set has between 10 and 18 values. Structural maximum: 18 × 2 = 36.
+
+36

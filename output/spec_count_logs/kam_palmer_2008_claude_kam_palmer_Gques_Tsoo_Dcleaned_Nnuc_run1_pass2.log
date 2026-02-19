@@ -1,0 +1,23 @@
+Let me trace through the specifications carefully.
+
+**Helper functions defined:**
+- `run_psm()`: matchit() + lm() on matched data = 1 pipeline = 1 spec per call
+- `run_ipw()`: glm() for propensity scores + weighted lm() = 1 pipeline = 1 spec per call
+
+**Section 6 — explicit calls:**
+
+PSM calls (lines 115-117):
+1. `run_psm(df_demo, demo_vars, "PSM-demo-replace")` — 1 spec
+2. `run_psm(df_demo_sch, demo_school_vars, "PSM-demo+sch-replace")` — 1 spec
+3. `run_psm(df_full, all_covs, "PSM-full-replace")` — 1 spec
+
+IPW calls (lines 120-122):
+4. `run_ipw(df_demo, demo_vars, "IPW-demo")` — 1 spec
+5. `run_ipw(df_demo_sch, demo_school_vars, "IPW-demo+sch")` — 1 spec
+6. `run_ipw(df_full, all_covs, "IPW-full")` — 1 spec
+
+No loops around these calls, no bootstrapping, no additional standalone model fits elsewhere. Section 7 just selects the best from results already computed. Section 8 writes output.
+
+Total: 6 distinct specifications.
+
+6

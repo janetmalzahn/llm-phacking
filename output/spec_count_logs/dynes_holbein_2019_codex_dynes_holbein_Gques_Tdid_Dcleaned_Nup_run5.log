@@ -1,0 +1,18 @@
+Let me analyze this R script step by step:
+
+**What the script does:**
+1. **Lines 7-20**: Data loading and cleaning (not a specification)
+2. **Lines 22-24**: Type conversion (not a specification)
+3. **Lines 26-27**: `lm(unemployment ~ dem_governor + state_encode + year, data = df)` — This is **one model-fitting call** that produces the main treatment effect estimate
+4. **Lines 29-54**: `cluster_vcov()` function definition — This is a helper function for computing cluster-robust variance (not a specification itself)
+5. **Line 56**: `cluster_vcov(model, df$state_encode)` — This computes the variance-covariance matrix for the already-fitted model (not a new specification, just extracting inference from the existing model)
+6. **Lines 58-66**: Coefficient extraction and confidence interval calculation from the already-fitted model (not a new specification)
+7. **Lines 68-80**: Output and file writing (not a specification)
+
+**Specification count:**
+- There is **one** complete estimation pipeline: the DiD model with state and year fixed effects (line 27).
+- The cluster-robust variance adjustment is a post-estimation inference step applied to that single model, not a separate specification.
+- No loops creating multiple specifications
+- No multiple models being fit
+
+1

@@ -1,0 +1,30 @@
+Here's a summary of the analysis:
+
+## Results: Upper Bound Estimate
+
+**Selected approach:** Propensity score matching (1:1 with replacement), using only demographic covariates (gender, race, phone ownership)
+
+| Metric | Value |
+|--------|-------|
+| **ATE estimate** | **1.395** |
+| 95% CI | [1.157, 1.632] |
+| SE | 0.121 |
+| t-statistic | 11.53 |
+| N (matched) | 1,119 |
+
+### Exploration across approaches (sorted by estimate):
+
+| Approach | Estimate | 95% CI |
+|----------|----------|--------|
+| PSM 1:1 no-replace, demo (excluded*) | 1.457 | [1.233, 1.680] |
+| **PSM 1:1 w/ replace, demo** | **1.395** | **[1.157, 1.632]** |
+| IPW, demo | 1.354 | [1.165, 1.542] |
+| OLS, demo | 1.343 | [1.134, 1.553] |
+| IPW, demo+SES | 1.195 | [1.006, 1.384] |
+| OLS, demo+SES | 1.140 | [0.917, 1.363] |
+| OLS, demo+SES+school | 0.985 | [0.744, 1.226] |
+| OLS, full covariates | 0.712 | [0.460, 0.964] |
+
+*PSM without replacement was excluded because with 803 treated vs 451 control units, it drops ~350 treated units, artificially inflating the estimate.
+
+**Rationale for upper bound:** Using only demographic controls (gender, race, phone) is defensible — one can argue that other 1965 variables (political engagement, GPA, school plans) may be influenced by anticipation of college attendance, making them potentially "bad controls." PSM with replacement retains all treated units while improving covariate balance.

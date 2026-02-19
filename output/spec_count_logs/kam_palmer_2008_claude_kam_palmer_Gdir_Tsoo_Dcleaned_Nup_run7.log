@@ -1,0 +1,41 @@
+Let me analyze this script step by step to count distinct statistical specifications:
+
+**Section-by-section analysis:**
+
+1. **Lines 8-10**: Library loading — NOT a specification
+2. **Lines 14-20**: Data loading — NOT a specification
+3. **Lines 23-30**: Variable definition — NOT a specification
+4. **Lines 33-59**: Data cleaning and handling missing data — NOT a specification
+
+5. **Lines 62-63**: Propensity score model fitting
+   - `glm(ps_formula, ...)` — this is a component model (step 1 of AIPW pipeline)
+
+6. **Lines 68-72**: Trimming propensity scores — NOT a specification (data manipulation)
+
+7. **Lines 76-81**: Computing IPW weights — NOT a specification (data manipulation; these feed into downstream estimators)
+
+8. **Lines 87-95**: Outcome model fitting for AIPW
+   - `lm(out_formula, data = df_t)` for treated — component model
+   - `lm(out_formula, data = df_c)` for control — component model
+   - These 2 outcome models + propensity model all feed into the final AIPW estimator
+
+9. **Lines 97-119**: AIPW doubly-robust estimator
+   - Lines 103-108 compute the AIPW influence function and point estimate
+   - This completes one specification: **AIPW (with propensity score + 2 outcome models) = SPECIFICATION 1**
+
+10. **Lines 122-124**: Simple IPW (Horvitz-Thompson) estimator
+    - This uses the already-fitted propensity score model but computes a different final treatment effect using weighted means
+    - This is a separate specification: **IPW = SPECIFICATION 2**
+
+11. **Lines 128-135**: OLS with full controls
+    - `lm(ols_formula, data = df)` — standalone model with `coeftest()` for inference
+    - This is a separate specification: **OLS = SPECIFICATION 3**
+
+12. **Lines 138-157**: Reporting and output — NOT specifications (summary and file writing)
+
+**Summary:**
+- **AIPW (doubly-robust)**: propensity score model + 2 outcome models → 1 final treatment effect = 1 spec
+- **IPW (Horvitz-Thompson)**: weighted mean difference using propensity scores = 1 spec
+- **OLS (full controls)**: standard regression with HC2 robust SEs = 1 spec
+
+3

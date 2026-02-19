@@ -1,0 +1,34 @@
+Now I'll analyze this script step-by-step to count distinct statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Lines 55-58**: Propensity score model
+   - `glm(ps_formula, ...)` fits a logit model for propensity scores
+   - This is a **component model** that feeds into the final AIPW estimator, NOT a reported estimate itself
+
+2. **Lines 80-82**: Outcome models
+   - `lm(outcome_formula, ...)` for treated group (out_model_1)
+   - `lm(outcome_formula, ...)` for control group (out_model_0)
+   - These are **component models** that feed into the AIPW pipeline via predicted outcomes
+
+3. **Lines 88-109**: AIPW estimator
+   - Lines 85-86: `predict()` calls generate μ̂₁ and μ̂₀ (nuisance/component model predictions)
+   - Lines 95-96: Compute AIPW influence function components (aipw_1 and aipw_0)
+   - Lines 99-109: Aggregate individual treatment effects into ATE with SE and CI
+   - This is a **single multi-step estimation pipeline** that combines:
+     - Propensity score model (component)
+     - Two outcome models (components)
+     - AIPW combining step to produce one final ATE estimate
+   - This entire pipeline = **1 specification** (a doubly-robust/AIPW analysis)
+
+**Data cleaning, diagnostics, and output (lines 7-51, 60-73, 119-130):**
+- Data loading and manipulation
+- Propensity score diagnostics (overlap checks)
+- Outcome variable prediction
+- CSV output writing
+- None of these count as specifications
+
+**Conclusion:**
+The script implements a single AIPW/doubly-robust estimation pipeline with multiple component models (propensity score + outcome models) that feed into one final reported treatment effect (ATE). This is 1 specification.
+
+1

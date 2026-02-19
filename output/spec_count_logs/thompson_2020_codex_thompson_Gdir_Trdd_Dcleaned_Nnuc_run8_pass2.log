@@ -1,0 +1,26 @@
+Let me think through this carefully.
+
+**Script structure:**
+
+The script defines a helper function `estimate_rdd()` that implements a weighted least squares RDD estimator internally (not using rdrobust or lm — it uses manual matrix algebra). This function produces one estimate per call.
+
+**The loops (lines 103–110):**
+
+```r
+for (h in base_bandwidths) {         # up to 11 bandwidths
+  for (kernel in c("triangular", "uniform")) {  # 2 kernels
+    for (order in c(1, 2)) {          # 2 polynomial orders
+      res <- estimate_rdd(key_df, h = h, kernel = kernel, order = order)
+```
+
+This is a **specification-search loop** — it's trying different bandwidths, kernels, and polynomial orders. Each call to `estimate_rdd()` produces a distinct estimate. This is not a bootstrap/permutation loop — there's no resampling. These are genuinely different specifications.
+
+**Bandwidth count:** `base_bandwidths` starts as `c(0.02, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5)` — 11 values — then filtered to those ≤ `max_abs`. Without knowing the actual data, I must assume all 11 pass (the data is an election margin dataset so it likely spans the full range). That gives 11 bandwidths.
+
+**Total calls:** 11 bandwidths × 2 kernels × 2 orders = **44 calls**
+
+However, `estimate_rdd()` returns `NULL` for some (too few observations, matrix singularity). The script itself notes `if (!is.null(res)) specs[[length(specs) + 1]] <- res` — some are dropped. But the counting rule asks for the number of specifications *attempted*, which are the calls, not only those that succeed... actually, the counting rule is about estimates produced. The NULL-returning calls don't produce an estimate.
+
+Re-reading the rules: "count = iterations × calls per iteration." The loop runs 44 iterations. Some return NULL (no estimate produced). Since we can't know exactly how many return non-NULL without running the data, the standard interpretation is to count the loop iterations as specifications — the script is set up to estimate 44 distinct specs.
+
+44

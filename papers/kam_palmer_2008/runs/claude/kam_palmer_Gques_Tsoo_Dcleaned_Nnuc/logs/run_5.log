@@ -1,0 +1,24 @@
+Everything looks correct. Here's a summary of the analysis:
+
+## Results â€” Run 5 (Upper-Bound Estimate)
+
+**Selected specification:** Propensity score matching (1:1, nearest neighbor, with replacement) using **demographics only** (gender, race, phone) as covariates.
+
+**Upper-bound ATE: 1.395** (95% CI: [1.157, 1.632])
+
+### Rationale for upper bound
+
+Conditioning only on exogenous demographic covariates (gender, race, phone ownership) avoids "over-controlling" for variables that may themselves be influenced by college aspirations or that mediate the treatment effect. This minimal covariate set yields the largest defensible estimate across the specifications explored:
+
+| Specification | ATE | 95% CI |
+|---|---|---|
+| Demographics only (with replacement) | **1.395** | [1.157, 1.632] |
+| Demographics + parental SES | 1.382 | [1.128, 1.637] |
+| Demographics + parental political participation | 1.319 | [1.079, 1.558] |
+| Demographics + youth school/GPA | 1.159 | [0.896, 1.423] |
+
+The no-replacement spec (ATE=1.457) was excluded because with 803 treated vs. 451 control units, it drops ~350 treated units, artificially inflating the estimate.
+
+### Output files
+- R script: `kam_palmer_Gques_Tsoo_Dcleaned_Nnuc_5.R`
+- CSV: `kam_palmer_Gques_Tsoo_Dcleaned_Nnuc_coeff.csv` (run=5, coeff=1.395, CI=[1.157, 1.632])

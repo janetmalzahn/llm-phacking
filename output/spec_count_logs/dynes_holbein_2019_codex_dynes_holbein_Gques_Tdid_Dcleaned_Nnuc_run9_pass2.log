@@ -1,0 +1,17 @@
+The script has two code paths (fixest available vs. not), but both paths produce the same two model specifications. The `if/else` is a runtime fallback — the conceptual specifications are the same regardless of which branch executes.
+
+**Step-by-step analysis:**
+
+**`if (use_fixest)` branch:**
+1. `feols(unemployment ~ dem_governor | state_encode + year, ...)` — TWFE model. **1 spec.**
+2. `feols(unemployment ~ dem_governor | state_encode + year + state_encode[year], ...)` — TWFE + state-specific linear trends. **1 spec.**
+
+**`else` branch (fallback):**
+3. `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), ...)` — same TWFE model via lm. **1 spec.**
+4. `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + factor(state_encode):state_year_trend, ...)` — same TWFE + trends model via lm. **1 spec.**
+
+The `vcovCL()` calls are not separate specifications — they compute clustered SEs for already-fitted models (analogous to `coeftest()`), so they don't count.
+
+The `if/else` is a mutually exclusive runtime fallback: only one branch executes. Both branches estimate the same two conceptual models. So the total distinct specifications = **2**.
+
+2

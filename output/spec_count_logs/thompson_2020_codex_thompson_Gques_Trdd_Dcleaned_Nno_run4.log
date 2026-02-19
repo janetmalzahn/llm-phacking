@@ -1,0 +1,26 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+## Analysis:
+
+**Main estimation workflow (lines 34-70):**
+- Lines 40-47: `rdrobust::rdrobust()` call — 1 specification
+  - This is a complete RDD estimation that produces a single treatment effect estimate
+  - The extraction of `rd$Estimate`, `rd$se`, `rd$ci` are just accessing results from the same model
+
+- Lines 48-70: Fallback manual local linear RDD
+  - This is an alternative implementation of the same RDD approach (conditional on rdrobust not being available)
+  - Lines 61: `lm(y ~ treat + x + treat:x, weights = w)` — this produces a single treatment effect estimate
+  - Lines 62-69: `summary()` and CI calculations are extraction/reporting of results from that model
+
+**Key consideration:** Lines 40-47 and 48-70 represent two *alternative implementations* of what is fundamentally **the same specification** — a local linear RDD with triangular kernel at the cutoff. One uses `rdrobust()` if available, the other implements it manually. These are mutually exclusive paths (if/else), so the script produces **one final RDD estimate** per execution, not two.
+
+**Other code (lines 1-33, 72-81):**
+- Data loading, cleaning, variable creation: not specifications
+- Printing results (cat statements): not specifications  
+- Writing to CSV: not specifications
+
+## Conclusion:
+
+Despite having two code paths (rdrobust vs. manual), the script executes **one** of them per run and produces **one** RDD estimate. This constitutes **1 specification**.
+
+1

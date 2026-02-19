@@ -1,0 +1,21 @@
+Let me analyze this carefully:
+
+**Helper function definitions (lines 23-80):**
+- `fit_ols()`: defines a pipeline with `lm()` — not counted here, counted when called
+- `fit_iptw()`: defines a pipeline with `glm()` + `lm()` — not counted here, counted when called
+- `fit_aipw()`: defines a doubly-robust pipeline with `glm()` + `lm()` inside a bootstrap loop — not counted here, counted when called
+
+**Top-level calls (lines 95-107):**
+
+1. **Line 95: `fit_ols(full_df)`** — calls the OLS helper, which runs `lm()` with full covariates. One complete pipeline → **1 spec**
+
+2. **Line 99: `fit_iptw(ps_df)`** — calls the IPTW helper: `glm()` for propensity scores + weighted `lm()`. This is a multi-step IPW pipeline producing one final treatment effect → **1 spec**
+
+3. **Lines 104-107: `fit_aipw(full_df)`** — calls the AIPW (doubly-robust) helper: `glm()` for propensity + `lm()` for outcome + combining step + bootstrap for SE (bootstrap resamples the same model for inference, not a specification search). The bootstrap loop on lines 74-77 uses `sample.int()` and is resampling the same model — this is a bootstrap for SE, not separate specs. The entire AIPW = **1 spec**
+
+**Total:**
+- OLS: 1
+- IPTW: 1
+- AIPW (doubly robust with bootstrap SE): 1
+
+3

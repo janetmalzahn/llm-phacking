@@ -1,0 +1,17 @@
+**Step-by-step analysis:**
+
+1. **Data loading and preparation (lines 1-26):** Data manipulation, variable validation, and factor conversion. These are not specifications.
+
+2. **Main estimation block (lines 28-48):** This is a single conditional branch with two paths:
+   - **Primary path (lines 29-33):** `fixest::feols()` call with cluster-robust standard errors. This is **1 specification**.
+   - **Fallback path (lines 36-47):** `lm()` call with cluster-robust SEs via sandwich package. This is **1 specification**.
+
+   However, only ONE of these two paths executes (they are mutually exclusive via the `if/else` statement). The code produces a single reported treatment effect estimate from whichever method is available. The two paths represent alternative implementations of the same specification strategy (DiD with state and year FE and cluster-robust SEs), not two distinct specifications being estimated.
+
+   **Counting rule:** Since only one model is actually fit and reported per run, this counts as **1 specification**.
+
+3. **Output and reporting (lines 50-70):** Writing results to CSV and printing. Not specifications.
+
+**Total count: 1**
+
+1

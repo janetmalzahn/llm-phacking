@@ -1,0 +1,17 @@
+Let me trace through the script carefully:
+
+**Model 1 (line 35):** `lm(t1_potus_fav ~ treat_ind, data = resp)` — diff-in-means. 1 spec.
+
+**Model 2 (line 40):** `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = resp)` — ANCOVA. 1 spec.
+
+**Model 3 (line 47):** `lm(f3, data = resp)` — full covariate adjustment (inside an `if`, but it's a single call, not a loop). 1 spec.
+
+**Model 4 (line 54):** `lm(I(t1_potus_fav - t0_potus_fav) ~ treat_ind, data = resp)` — change score. 1 spec.
+
+**Model 5 (lines 68+74):** IPW pipeline — `glm()` fits the response/propensity model (nuisance, feeds into weights), then `lm()` on weighted respondents is the final reported estimate. This is a single IPW pipeline → 1 spec total.
+
+No loops, no bootstrap resampling. Each model is a distinct specification (different estimator or different covariate set).
+
+Total: 1 + 1 + 1 + 1 + 1 = 5
+
+5

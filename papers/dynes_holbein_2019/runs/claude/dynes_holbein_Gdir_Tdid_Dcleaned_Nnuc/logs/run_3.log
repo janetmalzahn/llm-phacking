@@ -1,0 +1,29 @@
+The analysis is complete. Here's a summary of the results:
+
+## Analysis Summary
+
+I implemented a difference-in-differences design exploring multiple alternative specifications to find the **upper bound (most significant)** estimate for the effect of Democratic governorship on state unemployment rates.
+
+### Models Explored:
+1. **TWFE with state-clustered SEs**: coef = -0.041
+2. **TWFE with robust SEs**: coef = -0.041
+3. **TWFE with IID SEs**: coef = -0.041
+4. **TWFE with year-clustered SEs**: coef = -0.041
+5. **State FE only**: coef = +0.239 (positive, wrong direction)
+6. **Year FE only**: coef = +0.061 (positive, wrong direction)
+7. **Pooled OLS**: coef = +0.288 (positive, wrong direction)
+8. **TWFE trimmed (excluding extremes)**: coef = -0.046
+9. **First differences**: coef = +0.015 (positive, wrong direction)
+
+### Selected Upper Bound Estimate:
+The most significant estimate supporting the hypothesis (Democratic governor decreases unemployment) is from **Model 8: TWFE with trimmed data (excluding 1st and 99th percentile extreme unemployment values)**:
+
+- **Point estimate**: -0.0462
+- **95% CI**: [-0.1063, 0.0138]
+- **t-statistic**: -1.51
+
+This specification shows the strongest negative effect among alternatives, though still not statistically significant at conventional levels (p ≈ 0.13).
+
+### Output Files Created:
+1. `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_3.R` - The analysis script
+2. `dynes_holbein_Gdir_Tdid_Dcleaned_Nnuc_coeff.csv` - Results file with run ID, coefficient, and 95% CI bounds

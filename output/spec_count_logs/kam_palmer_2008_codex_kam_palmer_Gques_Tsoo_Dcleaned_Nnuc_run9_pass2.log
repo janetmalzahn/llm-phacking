@@ -1,0 +1,16 @@
+Let me analyze the specifications step by step.
+
+**OLS loop (lines 53–70):**
+- Iterates over `names(specs)`: `OLS_full`, `OLS_core`, `OLS_youth_only`, `OLS_parent_only` — 4 names
+- Each iteration calls `lm()` once → 4 OLS specifications
+
+**IPW pipeline (lines 79–113):**
+- `glm()` fits a propensity score model — this is a nuisance model feeding into the final estimate
+- The ATE is computed via weighted means (not a separate model call)
+- The bootstrap loop (lines 96–106) uses `sample.int()` with `replace = TRUE` and variable named `boot_ates` — this is a **bootstrap for inference**, not a specification search → counts as **1 spec total**
+- So the entire IPW block = **1 specification**
+
+**Total:**
+- 4 OLS specs + 1 IPW spec = **5**
+
+5

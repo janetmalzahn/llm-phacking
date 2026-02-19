@@ -1,0 +1,21 @@
+Now I'll analyze the specifications step by step:
+
+**Step-by-step counting:**
+
+1. **Line 46**: `lm(t1_potus_fav ~ treat_ind, data = analysis)` → **Specification 1 (Unadjusted OLS)**
+   - This is a complete model-fitting call that produces a reported treatment effect estimate.
+
+2. **Line 50**: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = analysis)` → **Specification 2 (ANCOVA)**
+   - This is a separate model-fitting call with different covariates, producing a different treatment effect estimate.
+
+3. **Lines 54-57**: `lm(f3, data = analysis)` where f3 includes `treat_ind + t0_potus_fav + other_t0` → **Specification 3 (ANCOVA + all pre-treatment covariates)**
+   - This is a third distinct model-fitting call with a different covariate set.
+
+**What does NOT count:**
+- Lines 17-40: `get_coef()` function definition — this is a helper that extracts results from already-fitted models; the counting happens when the helper is called on each fitted model.
+- Lines 61-69: Model selection logic — this is post-estimation comparison and selection; it doesn't fit a new model.
+- Lines 72-89: Reporting, output writing — these are not estimation steps.
+
+**Summary:** The script fits exactly 3 distinct linear models via `lm()` calls, each with different specifications (different covariate sets), and each produces a reported treatment effect estimate.
+
+3

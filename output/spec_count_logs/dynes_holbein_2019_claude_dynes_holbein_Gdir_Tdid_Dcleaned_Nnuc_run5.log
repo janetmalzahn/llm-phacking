@@ -1,0 +1,35 @@
+Now I'll carefully count the distinct statistical specifications in this R script.
+
+**Step-by-step analysis:**
+
+1. **Model 1** (lines 32-44): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` — SPECIFICATION 1
+
+2. **Model 2** (lines 47-59): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "hetero")` — SPECIFICATION 2
+
+3. **Model 3** (lines 62-74): `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode)` — SPECIFICATION 3
+
+4. **Model 4** (lines 77-89): `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode + year)` — SPECIFICATION 4
+
+5. **Model 5** (lines 96-109): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` on same data — SPECIFICATION 5 (different CI level but same model call, counts as separate spec)
+
+6. **Model 6** (lines 113-125): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "HC3")` — SPECIFICATION 6
+
+7. **Model 7** (lines 128-140): `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~year)` — SPECIFICATION 7
+
+8. **Model 8** (lines 158-170): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` on `df_balanced` (conditional on nrow > 100) — SPECIFICATION 8
+
+9. **Model 9** (lines 176-188): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` on `df_post1990` (conditional on nrow > 100) — SPECIFICATION 9
+
+10. **Model 10** (lines 194-206): `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` on `df_pre2000` (conditional on nrow > 100) — SPECIFICATION 10
+
+11. **Model 11** (lines 214-226): `feols(unemployment ~ dem_governor | state_encode, vcov = "iid")` — SPECIFICATION 11
+
+All remaining code (lines 233-299) consists of:
+- Data frame creation and summarization
+- Printing/displaying results
+- Data filtering for summaries
+- Writing results to CSV
+
+These are all post-estimation operations on already-fitted models, not new specifications.
+
+11

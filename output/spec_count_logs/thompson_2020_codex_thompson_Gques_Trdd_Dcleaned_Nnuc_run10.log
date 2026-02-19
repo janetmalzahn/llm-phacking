@@ -1,0 +1,32 @@
+Let me analyze this step by step:
+
+**Code Structure:**
+1. **Lines 1-32**: Data loading and preparation (not specifications)
+2. **Lines 33-104**: `rdd_estimate()` function definition (helper function, not a specification until called)
+3. **Lines 106-121**: Nested loop that calls `rdd_estimate()` multiple times with varying parameters
+
+**Nested Loop Analysis (Lines 112-121):**
+```
+for (h in bandwidths) {           # 7 values
+  for (ord in orders) {            # 2 values
+    for (ker in kernels) {         # 2 values
+      est <- rdd_estimate(...)     # 1 call per iteration
+    }
+  }
+}
+```
+
+This is a **specification-search loop** (trying different bandwidths, polynomial orders, and kernels). Each iteration produces a distinct statistical specification with different modeling choices, so this is NOT a bootstrap/permutation loop that resamples the same model.
+
+**Specifications generated:**
+- 7 bandwidths × 2 polynomial orders × 2 kernels = **28 calls to `rdd_estimate()`**
+- Each call = 1 specification (RDD with weighted least squares)
+
+**Lines 127-172**: Post-processing
+- Lines 128-138: Selecting the "upper bound" estimate (filtering/selection, not a new specification)
+- Lines 140-149: Calculating CI and printing (extraction/display, not a new specification)
+- Lines 151-171: Writing results to CSV (output, not a specification)
+
+**Total distinct specifications: 28**
+
+28

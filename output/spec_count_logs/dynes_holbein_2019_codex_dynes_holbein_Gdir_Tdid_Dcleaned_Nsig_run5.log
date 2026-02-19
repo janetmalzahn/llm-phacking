@@ -1,0 +1,17 @@
+Let me analyze the statistical specifications in this R script step by step:
+
+**Line-by-line analysis:**
+
+1. **Lines 1-22**: Data loading and validation — NOT a specification
+2. **Line 25**: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` — This is a **difference-in-differences model** with state and year fixed effects. This is the primary model fitting call = **1 specification**
+3. **Lines 28-51**: `cluster_vcov()` function definition — This is a helper function that computes cluster-robust variance-covariance matrix. It's NOT reported as a result itself; it's only used to adjust standard errors for the model already fitted on line 25.
+4. **Line 53**: `cl <- cluster_vcov(model, df$state_encode)` — This is calling the helper function to extract cluster-robust inference for the already-fitted model. This does NOT create a new specification; it just computes adjusted standard errors for the specification from line 25.
+5. **Lines 62-69**: Extracting the coefficient, computing standard error, and calculating confidence intervals from the existing model — This is reporting/summarizing results, NOT a new specification.
+6. **Lines 72-88**: Outputting results and writing to CSV — NOT a specification
+
+**Summary:**
+- There is exactly **1 model-fitting call**: `lm()` on line 25
+- The `cluster_vcov()` function provides cluster-robust inference for that model, but this is a post-estimation adjustment, not a separate specification
+- All subsequent code extracts and reports results from that single model
+
+**1**

@@ -1,0 +1,37 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+**Statistical specifications identified:**
+
+1. **Propensity score model** (line 56): `glm(ps_formula, data = df_complete, family = binomial)`
+   - This estimates propensity scores for college attendance
+   - It is a nuisance/component model that feeds into the IPW pipeline
+
+2. **IPW-weighted regression** (line 81): `svyglm(yppnscal ~ college, design = design)`
+   - This is the final outcome model using IPW weights derived from the propensity score
+   - This combines the propensity score estimation (step 1) + the outcome model into one complete IPW pipeline
+   - The propensity model and the weighted regression together form ONE specification (an IPW estimation pipeline)
+
+**Code that does NOT count as specifications:**
+- Lines 5: library loading
+- Lines 8-13: data loading
+- Lines 16-18: data cleaning/conversion
+- Lines 24-44: covariate selection and conversion
+- Lines 47-48: creating complete cases dataset
+- Lines 50-52: sample size reporting (diagnostic)
+- Lines 59-60: propensity score summary (diagnostic)
+- Lines 64-68: calculating IPW weights (intermediate calculation)
+- Lines 71-76: weight trimming and summary (intermediate calculation)
+- Lines 80: design object creation (setup for weighted regression)
+- Lines 83-84: printing regression summary (display only)
+- Lines 87-95: extracting results and p-values (display/extraction only)
+- Lines 98-115: saving results (output)
+
+**Total count:**
+
+The script implements one complete statistical specification: an IPW (inverse probability weighting) pipeline consisting of:
+- A propensity score model (glm)
+- A weighted regression on the outcome using those propensity scores (svyglm)
+
+These two models together form a single integrated estimation pipeline that produces one final treatment effect estimate.
+
+1

@@ -1,0 +1,24 @@
+Let me analyze this script step by step:
+
+**Script structure:**
+1. **Lines 1-18**: Data loading and cleaning (not specs)
+2. **Lines 20-47**: Helper function `cluster_vcov()` definition (not a spec)
+3. **Lines 49-66**: Helper function `run_spec()` definition (not a spec itself)
+4. **Lines 68-85**: Specification list definition with 4 named specs:
+   - `twfe`: TWFE with FE for state and year
+   - `twfe_trend`: TWFE with state-year interactions (state-specific trends)
+   - `twfe_linear`: TWFE with linear year effect
+   - `twfe_lag`: TWFE with lagged outcome included
+5. **Line 87**: `lapply()` applies `run_spec()` to each specification, calling `lm()` once per spec
+6. **Lines 89-113**: Selection logic (choosing max t-stat), output writing (not specs)
+
+**Counting specifications:**
+- The `specs` list defines 4 different model specifications (different formulas/data combinations)
+- Line 87 calls `run_spec()` which internally calls `lm()` once for each of the 4 specs
+- Each `lm()` call with a distinct formula/data combination is one estimation pipeline
+- The `lapply()` applies `run_spec()` to each of 4 elements in the specs list
+- Result: **4 distinct specifications** (twfe, twfe_trend, twfe_linear, twfe_lag)
+
+The selection logic (choosing the one with max t-stat) and output writing do not create additional specifications—they just report results from the 4 already-estimated models.
+
+4

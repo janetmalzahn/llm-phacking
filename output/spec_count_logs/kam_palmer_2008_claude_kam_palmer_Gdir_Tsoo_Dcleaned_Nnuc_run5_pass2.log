@@ -1,0 +1,28 @@
+Let me walk through the specifications carefully:
+
+**OLS via `run_ols()` helper** (each call = 1 spec, since the helper wraps a complete lm() pipeline):
+1. `results[[1]]` — OLS: demographics only
+2. `results[[2]]` — OLS: demo + parent SES
+3. `results[[3]]` — OLS: demo + academic
+4. `results[[4]]` — OLS: demo + parent SES + parent pol
+5. `results[[5]]` — OLS: demo + youth political
+6. `results[[6]]` — OLS: all covariates
+7. `results[[7]]` — OLS: demo + youth media
+8. `results[[8]]` — OLS: demo + youth personality
+
+**PSM via `run_psm()` helper** (each call = 1 spec; matchit + lm on matched data is a single pipeline):
+9. `results[[9]]` — PSM: demo, 1:1 w/ replace
+10. `results[[10]]` — PSM: demo+SES, 1:1 w/ replace
+11. `results[[11]]` — PSM: demo, 1:3 w/ replace
+12. `results[[12]]` — PSM: demo+academic, 1:1 w/ replace
+13. `results[[13]]` — PSM: demo, 1:1 w/o replace
+14. `results[[14]]` — PSM: demo+youth pol, 1:1 w/ replace
+
+**IPW via `run_ipw()` helper** (each call = 1 spec; glm propensity + weighted lm is a single pipeline):
+15. `results[[15]]` — IPW: demo only
+16. `results[[16]]` — IPW: demo + parent SES
+17. `results[[17]]` — IPW: demo + academic
+
+Total: 8 OLS + 6 PSM + 3 IPW = 17 specifications.
+
+17

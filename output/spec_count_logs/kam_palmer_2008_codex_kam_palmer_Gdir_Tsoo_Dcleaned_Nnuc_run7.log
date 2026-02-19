@@ -1,0 +1,19 @@
+Now I'll count the distinct specifications in this script:
+
+**Specification Analysis:**
+
+1. **OLS with full covariates** (lines 56-70): `lm(form_full, data = df)` — one final lm() call producing a reported treatment effect estimate. = **1 spec**
+
+2. **IPW (ATE)** (lines 72-91): glm() for propensity score + weighted lm() = This is a pipeline where the propensity score model feeds into one final weighted treatment effect estimate. = **1 spec**
+
+3. **AIPW with bootstrap** (lines 93-142): 
+   - The function `calc_aipw()` is defined (lines 94-120) — this is a function definition, not a call
+   - Initial AIPW estimate: `aipw_est <- calc_aipw(df)` (line 122) = **1 spec**
+   - Bootstrap loop (lines 124-130): The loop resamples the data 100 times and applies the AIPW calculation to each bootstrap sample. This is a bootstrap inference loop for the same AIPW specification — a resampling loop for inference, not a specification-search loop. This counts as part of the same specification as line 122. = **Not counted separately**
+
+**Summary:**
+- OLS full: 1 spec
+- IPW: 1 spec  
+- AIPW: 1 spec
+
+3

@@ -1,0 +1,29 @@
+Let me analyze the specifications step by step:
+
+**Data loading and cleaning (lines 1-59):** Data manipulation, cleaning, and covariate selection. Not counted.
+
+**Helper function definition (lines 61-73):** `get_est()` is a helper that extracts results from fitted models. The function definition itself is not counted; only calls to it matter.
+
+**Model 1: OLS with all covariates (lines 78-80)**
+- `fit1 <- lm(form1, data = d)` — one model-fitting call
+- `results[["ols_full"]] <- get_est(fit1)` — extraction/display of results, not a new model
+- **Count: 1 specification**
+
+**Model 2: IPW using propensity scores (lines 83-91)**
+- `ps_fit <- glm(ps_form, data = d, family = binomial())` — propensity score model (nuisance)
+- `fit2 <- lm(yppnscal ~ college, data = d, weights = ipw)` — final outcome model with IPW weights
+- This is a single pipeline where the propensity model feeds into the weighted outcome model
+- `results[["ipw"]] <- get_est(fit2)` — extraction, not a new model
+- **Count: 1 specification**
+
+**Model 3: Propensity score stratification with FE (lines 95-108)**
+- PS calculation and stratification logic (lines 95-105) — data manipulation/stratification, not a model fit
+- `fit3 <- lm(yppnscal ~ college + strata, data = d)` — one model-fitting call
+- `results[["ps_strata"]] <- get_est(fit3)` — extraction, not a new model
+- **Count: 1 specification**
+
+**Model selection and output (lines 110-153):** Comparing results, selecting best model, computing CIs, and writing to CSV. These are all extraction/display operations, not new model fits.
+
+**Total specification count: 3**
+
+3

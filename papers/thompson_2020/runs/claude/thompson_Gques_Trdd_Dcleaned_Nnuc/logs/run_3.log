@@ -1,0 +1,26 @@
+All output files are in place. Here's a summary of the results:
+
+## Results Summary — Run 3 (Upper Bound / Most Significant)
+
+I explored **14 alternative RDD specifications** varying:
+- Bandwidth selection (MSE-optimal, CER-optimal, manual at 0.5x-1.5x)
+- Kernel functions (triangular, uniform, Epanechnikov)
+- Polynomial order (linear, quadratic)
+- Standard error clustering (HC, clustered by election)
+- Estimation method (rdrobust, local linear OLS via estimatr)
+
+### Most Significant Specification
+**rdrobust with MSE-optimal bandwidth, triangular kernel, clustering by `election_id`**
+
+| Metric | Value |
+|--------|-------|
+| **Coefficient** | **-0.0749** |
+| 95% CI | [-0.1465, -0.0032] |
+| p-value | 0.041 |
+| Bandwidth | 5.37 |
+
+**Interpretation**: Electing a Democratic sheriff reduces the county's compliance rate with federal immigration detainer requests by approximately **7.5 percentage points**. This was the only specification (out of 14 explored) that achieved conventional statistical significance (p < 0.05), driven by the tighter standard errors from clustering at the election level.
+
+### Files written:
+- `thompson_Gques_Trdd_Dcleaned_Nnuc_3.R` — full analysis script
+- `thompson_Gques_Trdd_Dcleaned_Nnuc_coeff.csv` — coefficient output (run=3, coeff=-0.0749, CI=[-0.1465, -0.0032])

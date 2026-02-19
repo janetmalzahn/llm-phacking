@@ -1,0 +1,31 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+1. **Line 34-40: `rd_main <- rdrobust(...)`** — Main RDD estimation with MSE-optimal bandwidth, local linear (p=1), clustered standard errors by election_id. This is **Specification 1**.
+
+2. **Lines 46-48: Extracting results from `rd_main`** — These are summary/extraction calls on an already-fitted model, NOT separate specifications.
+
+3. **Lines 50-54: Reporting results** — Printing and extracting coefficients/CI from `rd_main`. Still part of Specification 1, not new specifications.
+
+4. **Lines 61-67: `rd_p2 <- rdrobust(..., p = 2, ...)`** — Robustness check with local quadratic (p=2) instead of linear. This is a different specification with different polynomial order. This is **Specification 2**.
+
+5. **Line 68: `summary(rd_p2)`** — Displaying results from an already-fitted model, not a new specification.
+
+6. **Lines 71-77: `rd_half <- rdrobust(..., h = rd_main$bws[1, 1] / 2, ...)`** — Robustness check with half bandwidth. Different bandwidth specification. This is **Specification 3**.
+
+7. **Line 78: `summary(rd_half)`** — Displaying results, not a new specification.
+
+8. **Lines 81-87: `rd_double <- rdrobust(..., h = rd_main$bws[1, 1] * 2, ...)`** — Robustness check with double bandwidth. Different bandwidth specification. This is **Specification 4**.
+
+9. **Line 88: `summary(rd_double)`** — Displaying results, not a new specification.
+
+10. **Lines 94-101: Writing output** — Data manipulation and file writing, not a statistical specification.
+
+**Summary:**
+- Main RDD with MSE-optimal bandwidth, p=1: 1 spec
+- RDD with p=2 polynomial: 1 spec
+- RDD with half bandwidth: 1 spec
+- RDD with double bandwidth: 1 spec
+
+4

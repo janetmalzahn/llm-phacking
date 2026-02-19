@@ -1,0 +1,34 @@
+Let me analyze this script step by step to count the distinct statistical specifications:
+
+**Data preparation (lines 1–62):** Data loading, cleaning, type coercion, variable selection, and complete-case subsetting. **Not specs.**
+
+**Model-fitting calls:**
+
+1. **Line 66:** `ps_model <- glm(ps_formula, data = d_cc, family = binomial())` — propensity score model
+   - Lines 69–73: Extract and trim propensity scores
+   - This is a **component model** in a pipeline (AIPW), not reported separately
+
+2. **Lines 78–79:** Two outcome models:
+   - `m1_model <- lm(outcome_formula, data = d_cc[d_cc$college == 1, ])`
+   - `m0_model <- lm(outcome_formula, data = d_cc[d_cc$college == 0, ])`
+   - These are **component models** (predicted outcomes for treatment and control), not reported separately
+
+3. **Lines 81–82:** Predict outcomes:
+   - `m1_hat <- as.numeric(predict(m1_model, newdata = d_cc))`
+   - `m0_hat <- as.numeric(predict(m0_model, newdata = d_cc))`
+   - **Not specs** — these are intermediate predictions
+
+4. **Lines 87–95:** AIPW (doubly robust) estimator
+   - Lines 88–89: Calculate influence function-based ATE
+   - Lines 92–95: Calculate standard error and confidence interval
+   - This is a **single specification**: the AIPW pipeline combines the propensity model + two outcome models + final ATE calculation into one integrated estimand
+
+**Output (lines 97–117):** Writing results to CSV and console. **Not specs.**
+
+**Summary:**
+- The propensity score model (glm) and two outcome models (lm calls) are intermediate steps that feed into a single final AIPW estimator
+- By the multi-step pipeline rule: AIPW = 1 spec (propensity + outcomes + combining step = one final treatment effect estimate)
+- No loops, no bootstrap/permutation (the influence function SE is analytic)
+- No other model-fitting calls
+
+1

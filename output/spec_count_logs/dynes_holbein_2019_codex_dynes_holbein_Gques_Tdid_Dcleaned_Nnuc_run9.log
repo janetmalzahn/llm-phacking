@@ -1,0 +1,24 @@
+Let me analyze this script step by step to count the distinct statistical specifications.
+
+**Model-fitting calls in the script:**
+
+1. **Line 42 (if fixest available):** `feols(unemployment ~ dem_governor | state_encode + year, ...)` — TWFE model (Specification 1)
+2. **Line 51 (if fixest available):** `feols(unemployment ~ dem_governor | state_encode + year + state_encode[year], ...)` — TWFE with state-specific trends (Specification 2)
+3. **Line 68 (fallback, if fixest not available):** `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), ...)` — TWFE model via lm (Specification 1, same as line 42)
+4. **Line 79 (fallback):** `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + factor(state_encode):state_year_trend, ...)` — TWFE with state trends via lm (Specification 2, same as line 51)
+
+**Analysis:**
+
+The script has two branches:
+- **Fixest branch (lines 42 & 51):** Two distinct models (TWFE, TWFE with trends)
+- **Fallback branch (lines 68 & 79):** Two distinct models (TWFE, TWFE with trends)
+
+However, these branches are mutually exclusive (`if (use_fixest)` vs `else`). Only one branch will execute at runtime. The logical specifications are:
+- Specification 1: TWFE (either via feols or lm)
+- Specification 2: TWFE with state-specific linear trends (either via feols or lm)
+
+The subsequent code (lines 90-105) combines these results, selects the upper-bound estimate, and outputs it. These are NOT new specifications—they're post-processing of already-fitted models.
+
+**Count:** The script estimates **2 distinct statistical specifications** (TWFE and TWFE with trends), though only 2 actually execute depending on which branch runs.
+
+2

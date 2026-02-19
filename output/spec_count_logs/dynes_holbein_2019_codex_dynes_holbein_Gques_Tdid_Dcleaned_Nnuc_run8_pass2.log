@@ -1,0 +1,11 @@
+The script defines a `specs` list containing 3 `feols()` calls:
+
+1. `twfe` — Two-way fixed effects: `unemployment ~ dem_governor | state_encode + year` (state + year FE)
+2. `linear_trend` — TWFE with state-specific linear time trends: `state_encode[year_c]`
+3. `quad_trend` — TWFE with state-specific quadratic time trends: `state_encode[year_c] + state_encode[year_c2]`
+
+Each is a direct `feols()` call producing a separate treatment effect estimate. None of these are intermediate/nuisance models — they each directly produce a `dem_governor` coefficient. The subsequent code selects the best one by p-value and formats output, but that's not additional estimation.
+
+No loops that multiply specs, no bootstrap/permutation resampling — just 3 distinct model calls.
+
+3

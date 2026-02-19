@@ -1,0 +1,20 @@
+Let me trace through each specification carefully:
+
+**OLS specs (via `run_ols` helper, each call = 1 spec with one `lm()` inside):**
+1. Line 67: `run_ols(df_cc, demo_vars, ...)` — OLS demographics only
+2. Line 70: `run_ols(df_cc, c(demo_vars, parent_ses), ...)` — OLS demo + parent SES
+3. Line 73: `run_ols(df_cc, c(demo_vars, school_vars), ...)` — OLS demo + school
+4. Line 76: `run_ols(df_cc, c(demo_vars, school_vars, parent_ses), ...)` — OLS demo+school+pSES
+5. Line 79: `run_ols(df_cc, character(0), ...)` — OLS unadjusted
+
+**PSM specs (each = matchit() + lm() pipeline = 1 spec each):**
+6. Lines 83–99: PSM 1:1 w/replacement, demographics only
+7. Lines 105–124: PSM 1:1 w/replacement, demo + parent SES
+
+**IPW specs (each = glm() for propensity + weighted lm() = 1 spec each):**
+8. Lines 128–146: IPW demographics only
+9. Lines 149–166: IPW demo + parent SES
+
+No loops, no bootstrap. Total = 9 distinct specifications.
+
+9

@@ -1,0 +1,20 @@
+Now I'll analyze this R script step by step for distinct statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Lines 84-93: `matchit()` call** — Propensity score matching via logistic regression with nearest-neighbor matching (1:1 with replacement). This estimates the propensity score model, but the propensity score itself is not a reported result; it's a means to the matched estimate.
+
+2. **Lines 100-110: `lm()` call on matched data** — This fits the outcome model on the matched data using propensity score matching weights. The result (coefficient on `college`, SE, CI, p-value) is the final reported treatment effect.
+
+**Specification counting:**
+- The `matchit()` + `lm()` combination is a single **propensity score matching pipeline**, which counts as **1 specification**. The propensity model (logistic regression inside `matchit()`) is a nuisance component; the final estimate comes from the weighted regression on matched data.
+
+**What does NOT count:**
+- Lines 95-96: `summary(m_out)` — diagnostic display, not a reported estimate
+- Lines 104-110: extraction and calculation of statistics from `fit` — these are extracting results from the already-fitted model
+- Lines 121-136: writing output to CSV — data manipulation, not estimation
+- All data loading, cleaning, and covariate definition — data preparation
+
+**Total specification count:** 1
+
+1

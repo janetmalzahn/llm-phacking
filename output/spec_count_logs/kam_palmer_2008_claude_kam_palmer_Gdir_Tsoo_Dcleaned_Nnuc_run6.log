@@ -1,0 +1,26 @@
+Let me step through this script systematically to identify and count distinct statistical specifications.
+
+**Analysis:**
+
+The script estimates the causal effect of college attendance on political participation using multiple selection-on-observables approaches. Each approach is a complete estimation pipeline that produces one reported treatment effect estimate.
+
+**Specifications identified:**
+
+1. **Line 72 (lm)**: OLS with demographics only → produces ATE estimate
+2. **Line 86 (lm)**: OLS with demographics + parental SES → produces ATE estimate
+3. **Line 100 (lm)**: OLS with demographics + SES + school → produces ATE estimate
+4. **Line 114 (lm)**: OLS with full covariates → produces ATE estimate
+5. **Lines 130-133 (glm + lm)**: IPW with demographics only (no trimming) → propensity model + weighted outcome model = 1 spec
+6. **Lines 147-151 (glm + lm)**: IPW with demographics only (loose trimming) → propensity model + weighted outcome model = 1 spec
+7. **Lines 166-169 (glm + lm)**: IPW with demographics + SES (no trimming) → propensity model + weighted outcome model = 1 spec
+8. **Lines 183-186 (matchit + lm)**: PSM 1:1 with replacement, demographics only → matching + weighted outcome = 1 spec
+9. **Lines 200-203 (matchit + lm)**: PSM 1:1 without replacement, demographics only → matching + weighted outcome = 1 spec
+10. **Lines 218-220 (matchit + lm)**: Subclassification with 5 strata, demographics → matching + weighted outcome = 1 spec
+11. **Lines 234-236 (matchit + lm)**: Subclassification with 3 strata, demographics → matching + weighted outcome = 1 spec
+12. **Line 253 (lm)**: OLS with just Gender + Race → produces ATE estimate
+13. **Lines 268-271 (glm + lm)**: IPW with Gender + Race (no trimming) → propensity model + weighted outcome model = 1 spec
+14. **Lines 285-289 (glm + lm)**: Doubly Robust with demographics only → propensity model + outcome model with IPW = 1 spec
+
+All non-specification code (summary(), confint(), data manipulation, printing results) is excluded per the counting rules.
+
+14

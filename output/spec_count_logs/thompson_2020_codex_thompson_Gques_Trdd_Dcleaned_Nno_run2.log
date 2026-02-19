@@ -1,0 +1,25 @@
+Let me analyze this step by step:
+
+**Lines 1-31: Data loading and preparation**
+- Loading data, extracting variables, removing missing values, creating treatment indicator, constructing analysis frame
+- These are all data manipulation steps, NOT specifications
+
+**Lines 32-40: Bandwidth calculation and weight construction**
+- Computing bandwidth using median absolute deviation (data-driven)
+- Creating triangular weights within bandwidth
+- These are auxiliary calculations that feed into the final model, NOT standalone specifications
+
+**Lines 43-48: Model fitting and results extraction**
+- Line 43: `stats::lm(y ~ D + x + D:x, data = df2[sub, ], weights = w[sub])` — This is ONE model-fitting call that produces the primary treatment effect estimate
+- Lines 45-48: Extracting coefficient, standard error, and confidence interval from the fitted model
+- These extraction steps (coef, summary, confint calculations) do NOT count as separate specifications
+
+**Lines 50-61: Output and reporting**
+- Printing results to console and writing to CSV
+- These are output/reporting steps, NOT specifications
+
+**Conclusion:**
+There is exactly **1 specification** in this script:
+- RDD local linear regression with triangular weights: the single `lm()` call on line 43
+
+1

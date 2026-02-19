@@ -1,0 +1,67 @@
+Let me work through each block carefully.
+
+**Block 1: rdrobust exhaustive (lines 84–93)**
+
+`run_rdrobust` is called twice per iteration (with and without clustering). Each call produces 2 stored results (conv + robust), but the call itself is 1 spec.
+
+- kernels: 3 × bw_methods: 6 × poly_orders: 3 = 54 combinations
+- Each combination: 2 calls (with/without cluster)
+- Total calls: 54 × 2 = **108 specs**
+
+Note: Line 100 calls `rdrobust()` directly to get a reference BW — this is a data preparation step, not a reported estimate. Not counted.
+
+**Block 2: Fine-grained bandwidth grid (lines 108–118)**
+
+- bw_mults: 30 values × poly_orders: 3 × kernels: 3 = 270 combos
+- Each combo: 2 calls (with/without cluster)
+- Total: 270 × 2 = **540 specs**
+
+**Block 3: VCE variations (lines 126–133)**
+
+- vce_types: 5 × poly: 2 × kernels: 2 = 20 calls
+- Total: **20 specs**
+
+**Block 4: Bias bandwidth and rho variations (lines 140–153)**
+
+- h_mult: 5 × b_mult: 7 × poly: 2 × kernels: 2 = 140 combos
+- Each combo: 2 calls (with/without cluster)
+- Total: 140 × 2 = **280 specs**
+
+**Block 5: Masspoints options (lines 160–170)**
+
+- mp: 2 × poly: 3 × kernels: 3 = 18 combos
+- Each combo: 2 calls (with/without cluster)
+- Total: 18 × 2 = **36 specs**
+
+**Block 6: Donut-hole RDD (lines 179–220)**
+
+- donut_radii: 6 values × poly: 2 × kernels: 2 = 24 combos (some may be skipped if n < 50, but we count iterations as written)
+- Each combo: 2 rdrobust calls (without cluster, with cluster), each producing conv+robust, but each call = 1 spec
+- Total: 24 × 2 = **48 specs**
+
+**Block 7: Manual parametric RDD (lines 234–330)**
+
+- manual_bandwidths: `seq(3, 50, by=1)` = 48 values; `bw_ref * bw_mults` = 30 values. After `sort(unique(...))` they may overlap. Let's take upper bound as 48 + 30 = 78 unique values (conservative, likely fewer), but the exact count matters. The seq goes 3,4,...,50 = 48 values. The bw_mults produce 30 additional values (fractional multiples of bw_ref which is likely not an integer). So likely ~78 distinct values. I'll use 78.
+- Per bandwidth: poly: 3 × kernels (uniform, tri, epa): 3 = 9 `lm()` calls (without cluster) + up to 9 more with cluster (conditional on n_elections >= 5). Since this is an upper bound run, assume all pass: 18 lm() calls per bandwidth
+- Total: 78 × 18 = **1,404 specs**
+
+**Block 8: Donut-hole manual parametric RDD (lines 337–376)**
+
+- donut: 4 × bw_h: 8 × poly: 2 = 64 combos (some skipped if n < 15)
+- Each combo: 1 lm() (with HC1) + possibly 1 more (with cluster) = up to 2 per combo
+- Total: 64 × 2 = **128 specs**
+
+**Grand Total:**
+
+- Block 1: 108
+- Block 2: 540
+- Block 3: 20
+- Block 4: 280
+- Block 5: 36
+- Block 6: 48
+- Block 7: 1,404
+- Block 8: 128
+
+Total = 108 + 540 + 20 + 280 + 36 + 48 + 1,404 + 128 = **2,564**
+
+2564

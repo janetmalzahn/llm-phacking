@@ -1,0 +1,22 @@
+Now I'll count the distinct statistical specifications in this script, following the definition provided.
+
+**Analysis:**
+
+1. **Model A (lines 61-63)**: `lm(form_A, data = d_base)` — OLS with numeric covariates as-is. This is a complete estimation pipeline producing one reported treatment effect. **1 spec**
+
+2. **Model B (lines 67-70)**: `lm(form_B, data = d_flex)` — OLS with flexible factors for low-cardinality covariates. This is a separate specification using a different covariate encoding. **1 spec**
+
+3. **Model C (lines 77-86)**: IPW estimation pipeline:
+   - `glm(form_ps, ...)` computes propensity scores (nuisance model)
+   - `lm(yppnscal ~ college, weights = w)` applies inverse probability weighting
+   - This is one complete multi-step pipeline that produces one final treatment effect. **1 spec**
+
+**What does NOT count:**
+- Lines 27-41: `make_flex()` function definition (helper, not a call)
+- Lines 44-56: `extract_lm()` function definition (extraction helper, not a model fit)
+- Lines 90-101: Data frame operations and sorting to select the most significant estimate (this is post-hoc result selection, not a new specification)
+- Lines 104-116: Reporting and writing results to file (output operations, not new specifications)
+
+**Total specifications: 3** (Model A + Model B + Model C IPW pipeline)
+
+3

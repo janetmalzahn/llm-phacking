@@ -1,0 +1,19 @@
+Looking at this R script, I'll identify the distinct statistical specifications:
+
+**Step-by-step analysis:**
+
+1. **Spec 1 (line 95):** `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` — Two-way fixed effects model
+
+2. **Spec 2 (line 100):** `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + factor(state_encode):year_c, data = df)` — Two-way FE + state-specific linear trends
+
+3. **Spec 3 (line 109):** `lm(unemp_diff ~ dem_diff + factor(year), data = df_diff)` — First-difference model with year FE
+
+**What does NOT count:**
+- Lines 24-59: `cluster_vcov()` is a helper function definition, not a model fitting call
+- Lines 61-92: `extract_result()` is a helper function definition, not a model fitting call
+- Lines 113-119: Creating a results data frame is data manipulation, not a model fitting call
+- Lines 121-150: Selecting best result, writing output, and printing are post-processing, not model fitting
+
+The script fits exactly 3 distinct models (Spec 1, 2, and 3), then selects the one with the smallest p-value. Each `lm()` call represents a separate estimation pipeline that produces one final treatment effect estimate.
+
+3

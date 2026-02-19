@@ -1,0 +1,22 @@
+Let me work through this carefully.
+
+**Distinct `feols()` calls:**
+
+1. **m1** (line 27): TWFE, state-clustered SEs
+2. **m2** (line 43): TWFE, IID SEs
+3. **m3** (line 59): TWFE, heteroskedastic-robust SEs
+4. **m4** (line 75): TWFE, year-clustered SEs
+5. **m5** (line 98): TWFE, lagged treatment (1-year), IID SEs
+6. **m6** (line 114): State FE only, IID SEs
+7. **m7** (line 132): TWFE, excluding recession years, IID SEs
+8. **m8** (line 149): TWFE, post-1990 only, IID SEs
+9. **m9** (line 172): TWFE, 2-year lag, IID SEs
+10. **m10** (line 198): First differences with year FE, IID SEs
+11. **m11** (line 217): TWFE, trimmed extremes, IID SEs
+12. **m12** (line 234): TWFE, pre-1990, IID SEs
+
+Each `feols()` call is a distinct estimation pipeline with a different specification (different SE type, different sample, different lag, or different FE structure). No loops, no bootstrap. The data manipulation steps (lags, filtering) are preprocessing that feeds into the estimation, not separate specs.
+
+Total: 12 distinct specifications.
+
+12

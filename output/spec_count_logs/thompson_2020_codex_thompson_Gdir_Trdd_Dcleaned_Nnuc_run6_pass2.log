@@ -1,0 +1,20 @@
+Let me analyze the script step by step.
+
+**Structure:**
+- `estimate_rdd()` is a helper function defined at lines 35-79. Inside it, there is one `lm()` call (line 56) that fits a local linear RDD model and produces one treatment effect estimate.
+
+**Loop analysis (lines 86-94):**
+- Outer loop: `bws <- c(0.5, 1, 2, 5, 10, 20, 50)` → 7 bandwidths
+- Inner loop: `c("triangular", "uniform")` → 2 kernels
+- Each iteration calls `estimate_rdd()` once → 1 `lm()` per call → 1 spec per iteration
+- Total iterations: 7 × 2 = 14
+
+**Is this a bootstrap/permutation loop?** No — this is a specification-search loop varying bandwidth and kernel parameters. Each combination produces a distinct, separately-reported treatment effect estimate. These count as 14 separate specifications.
+
+**Other model calls:** None outside the loop.
+
+**Selections/summaries:** Lines 103-107 select the best result, but `coeftest()` (line 59) is only extracting results from an already-fitted model and doesn't count. The final "best" selection doesn't create new estimates — it just picks from the 14.
+
+**Total: 14 specifications** (7 bandwidths × 2 kernels, each = 1 complete RDD estimation pipeline via `lm()` with HC1 SEs).
+
+14

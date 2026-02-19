@@ -1,0 +1,48 @@
+Now I'll analyze the specifications step by step.
+
+**Analysis:**
+
+The script contains four helper functions that are called multiple times:
+- `run_ols()` - lines 86-100
+- `run_psm()` - lines 102-124
+- `run_ipw()` - lines 126-144
+- `run_subclass()` - lines 146-166
+
+Each helper function encapsulates a complete estimation pipeline that produces a single treatment effect estimate.
+
+**OLS specifications (lines 175-209):**
+1. run_ols: demographics only (line 178)
+2. run_ols: demo + parent SES (lines 181-182)
+3. run_ols: demo + academic (lines 185-186)
+4. run_ols: demo + youth political (lines 189-190)
+5. run_ols: demo + youth media (lines 193-194)
+6. run_ols: demo + youth personality (lines 197-198)
+7. run_ols: demo + parent SES + parent pol (lines 201-202)
+8. run_ols: gender + race only (lines 205-206)
+9. run_ols: all covariates (line 209)
+
+**PSM specifications (lines 214-241):**
+10. run_psm: demo, 1:1 w/replace (line 215)
+11. run_psm: demo, 1:1 w/o replace (lines 218-219)
+12. run_psm: demo, 1:3 w/replace (lines 222-223)
+13. run_psm: demo+SES, 1:1 w/replace (lines 226-227)
+14. run_psm: demo+SES, 1:1 w/o replace (lines 230-232)
+15. run_psm: gender+race, 1:1 w/replace (lines 235-236)
+16. run_psm: gender+race, 1:1 w/o replace (lines 239-241)
+
+**IPW specifications (lines 246-267):**
+17. run_ipw: demo only (line 247)
+18. run_ipw: gender+race only (lines 250-251)
+19. run_ipw: demo + parent SES (lines 254-255)
+20. run_ipw: demo + academic (lines 258-259)
+21. run_ipw: demo only (no trim) (line 263)
+22. run_ipw: gender+race (no trim) (lines 266-267)
+
+**Subclassification specifications (lines 272-281):**
+23. run_subclass: demo, 5 strata (line 273)
+24. run_subclass: demo+SES, 5 strata (lines 276-277)
+25. run_subclass: demo, 10 strata (lines 280-281)
+
+Lines 287-309 are post-processing: filtering results, selecting the best, and writing output. These are not new specifications.
+
+25

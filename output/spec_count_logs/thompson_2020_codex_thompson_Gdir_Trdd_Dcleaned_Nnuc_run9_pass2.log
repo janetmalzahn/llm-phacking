@@ -1,0 +1,26 @@
+**Step-by-step analysis:**
+
+**The `rdd_estimate` function:**
+This is a helper function that takes `(data, bw, p)` and fits either a linear (`p=1`) or quadratic (`p=2`) weighted local regression via `lm()`. Each call produces one final treatment effect estimate. So each call to `rdd_estimate` = 1 spec.
+
+**The nested loop (lines 78-86):**
+```r
+for (bw in cand_bws) {      # iterates over candidate bandwidths
+  for (p in c(1, 2)) {       # iterates over polynomial orders 1 and 2
+    res <- rdd_estimate(d, bw, p)
+```
+
+**Counting `cand_bws`:**
+- `q_bws`: 5 quantile-based bandwidths (0.10, 0.15, 0.20, 0.25, 0.30)
+- `fixed_bws`: 8 fixed bandwidths (5, 7.5, 10, 12.5, 15, 20, 25, 30)
+- `cand_bws <- sort(unique(c(q_bws, fixed_bws)))`: the quantile bandwidths may overlap with the fixed ones, but without the actual data we can't know exactly how many are unique. However, the quantile-derived bandwidths are data-driven and almost certainly won't be exactly 5, 7.5, 10, etc. So we get 5 + 8 = 13 unique bandwidths.
+
+**Total loop iterations:** 13 bandwidths × 2 polynomial orders = 26 calls to `rdd_estimate`.
+
+Each call is a specification-search loop (different bandwidths, polynomial orders) — not bootstrapping — so each counts as a separate spec.
+
+Some calls may return `NULL` (if `n < 40`), but the question asks about specifications attempted/run, and these are still distinct estimation pipelines being executed.
+
+**Final count:** 26
+
+26

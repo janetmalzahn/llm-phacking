@@ -1,0 +1,24 @@
+Let me analyze this script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+The script runs a specification-search exercise testing 10 different model specifications on the same outcome variable (unemployment) with the same treatment variable (dem_governor):
+
+1. **Model 1 (lines 29-38)**: `feols()` - TWFE with state-clustered SEs
+2. **Model 2 (lines 47-56)**: `feols()` - TWFE with HC1 robust SEs
+3. **Model 3 (lines 65-74)**: `feols()` - TWFE with IID SEs
+4. **Model 4 (lines 83-92)**: `feols()` - TWFE with two-way clustering
+5. **Model 5 (lines 101-110)**: `feols()` - State FE only with state-clustered SEs
+6. **Model 6 (lines 119-128)**: `feols()` - Year FE only with HC1 SEs
+7. **Model 7 (lines 137-146)**: `feols()` - Pooled OLS with HC1 SEs
+8. **Model 8 (lines 162-171)**: `feols()` - First-differences with year FE
+9. **Model 9 (lines 180-190)**: `feols()` - TWFE with state-clustered SEs (same as Model 1, but extracting 90% CI instead of 95%)
+10. **Model 10 (lines 200-208)**: `plm()` - Random effects model
+
+Each of these represents a distinct specification search attempt with different model structures, different fixed effects, different variance-covariance estimators, or different estimation methods. The confint(), coef(), se() calls (lines 36-37, 54-55, etc.) are extraction/display operations, not separate specifications.
+
+The code then summarizes all 10 estimates and selects the "upper bound" (most significant), but this selection process is not itself a specification—it's a post-estimation comparison.
+
+Data manipulation (lines 155-160 for first-differences) is preparation for a specification, not a specification itself.
+
+10

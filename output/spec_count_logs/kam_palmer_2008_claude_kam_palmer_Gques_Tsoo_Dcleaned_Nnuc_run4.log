@@ -1,0 +1,39 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+The script estimates the treatment effect of college attendance on political participation using 5 different approaches:
+
+**Approach 1 (Lines 43-60):**
+- PSM nearest-neighbor 1:1 with replacement, demographics only
+- `matchit()` → `match.data()` → `lm()` on matched data
+- This is **1 specification** (one complete PSM pipeline)
+
+**Approach 2 (Lines 67-85):**
+- PSM 1:1 with replacement, demographics + parental SES
+- `matchit()` → `match.data()` → `lm()` on matched data
+- This is **1 specification** (different covariates = different specification)
+
+**Approach 3 (Lines 92-106):**
+- IPW with demographics only
+- `glm()` for propensity scores → `lm()` with IPW weights
+- This is **1 specification** (one complete IPW pipeline)
+
+**Approach 4 (Lines 113-131):**
+- PSM 1:1 with replacement, demographics + school variables
+- `matchit()` → `match.data()` → `lm()` on matched data
+- This is **1 specification** (different covariates = different specification)
+
+**Approach 5 (Lines 137-144):**
+- Simple OLS with demographics only
+- `lm()` call with demographics as covariates
+- This is **1 specification** (direct model call)
+
+**Other code:**
+- Lines 56-59, 82-84, 103-105, 128-130, 141-143: `coeftest()` and `confint()` — these extract results from already-fitted models, don't count
+- Lines 150-158: Creating results data frame and printing — data manipulation, doesn't count
+- Lines 174-192: Writing output to CSV — file I/O, doesn't count
+
+**Total: 1 + 1 + 1 + 1 + 1 = 5**
+
+5

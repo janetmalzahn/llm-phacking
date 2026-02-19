@@ -1,0 +1,36 @@
+## Analysis
+
+Let me step through this script to identify distinct statistical specifications:
+
+**Lines 1-45:** Data loading and cleaning
+- `read.csv()`, data filtering, covariate definition, missing data removal
+- These are all data preparation steps, NOT specifications
+
+**Lines 50-57:** Propensity score matching setup
+- `matchit()` call with method "nearest", distance "glm", replace=TRUE, ratio=1
+- This is the propensity score estimation (nuisance model)
+- NOT a reported result on its own
+
+**Lines 63-66:** Complete estimation pipeline
+- `match.data(m_out)` extracts the matched data using weights from the PSM step above
+- `lm(yppnscal ~ college, ..., weights = weights)` is the final outcome model on matched data
+- Together: PSM + outcome model = **1 specification** (the propensity matching is a means to the final matched estimate)
+
+**Lines 73-81:** Results extraction and reporting
+- `coef()`, `summary()`, confidence interval calculations
+- These extract and display results from the already-fitted `fit` object
+- NOT new specifications
+
+**Lines 84-92:** Output writing
+- Writing results to CSV
+- NOT a specification
+
+## Result
+
+There is exactly **one** complete estimation pipeline in this script:
+- Propensity score matching (1:1 nearest neighbor with replacement) followed by
+- Weighted OLS on the matched data
+
+These together constitute one specification with one final reported ATE.
+
+1

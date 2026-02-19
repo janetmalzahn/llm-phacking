@@ -1,0 +1,25 @@
+Now I'll carefully count the distinct statistical specifications in this script.
+
+**Analysis of specifications:**
+
+1. **Lines 83**: `ps_model <- glm(ps_formula, ...)` — Propensity score model via logistic regression. This is a nuisance model that feeds into IPW and AIPW estimators, not reported as a final result.
+
+2. **Lines 133**: `ipw_reg <- lm(yppnscal ~ college, ...)` — Weighted regression for IPW estimation. This is part of the IPW pipeline that produces a final reported ATE estimate with proper SEs.
+
+3. **Lines 144**: `out_model <- lm(out_formula, ...)` — Outcome model used in the AIPW pipeline. This is a component model whose sole purpose is to generate predicted potential outcomes for the final AIPW estimator.
+
+4. **Lines 159-163**: AIPW doubly-robust estimator combining propensity scores and outcome predictions into one final treatment effect estimate.
+
+5. **Lines 189**: `ols_model <- lm(out_formula, ...)` — Standard OLS regression with full controls. This is used directly to produce a reported final comparison estimate.
+
+**Counting logic:**
+
+- **Propensity score model (line 83)**: Component of IPW and AIPW pipelines, not reported independently as a final result. **Count: 0**
+- **IPW regression (line 133)**: This produces a final reported ATE estimate via `coeftest()`. **Count: 1**
+- **Outcome model for AIPW (line 144)**: Nuisance model feeding into AIPW; the AIPW pipeline (lines 159-163) is the final estimator. **Count: 0 for the model itself**
+- **AIPW doubly-robust (lines 159-163)**: Final pipeline combining propensity score and outcome model into one reported ATE. **Count: 1**
+- **OLS with full controls (line 189)**: Final reported comparison estimate via `coeftest()`. **Count: 1**
+
+Total: 1 (IPW) + 1 (AIPW) + 1 (OLS) = **3 specifications**
+
+3

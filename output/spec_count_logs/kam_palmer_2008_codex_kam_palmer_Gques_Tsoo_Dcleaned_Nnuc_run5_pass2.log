@@ -1,0 +1,19 @@
+Here's my step-by-step analysis:
+
+**Model 1: OLS with all covariates (line 79)**
+- `lm(form1, data = d)` — a direct OLS regression. This is 1 specification.
+
+**Model 2: IPW (lines 84–91)**
+- `glm(ps_form, ...)` on line 84 — propensity score model (nuisance/component)
+- `lm(yppnscal ~ college, data = d, weights = ipw)` on line 90 — the final IPW-weighted estimate
+- This is a multi-step pipeline (glm → weights → lm), counting as **1 specification** total.
+
+**Model 3: Propensity score stratification (line 107)**
+- `lm(yppnscal ~ college + strata, data = d)` — OLS with strata fixed effects. The propensity score was estimated in Model 2's pipeline (same `ps` object reused), and strata are just cut bins from it. This lm() is the final estimate here. This is **1 specification**.
+
+**Selection step (lines 111–123)**
+- This is just picking the best result from the three already-fitted models — no new model fitting occurs. Not a new specification.
+
+**Total: 3 distinct specifications.**
+
+3

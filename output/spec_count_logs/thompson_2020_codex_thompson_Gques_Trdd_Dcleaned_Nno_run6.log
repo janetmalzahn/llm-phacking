@@ -1,0 +1,19 @@
+**Analysis:**
+
+This script contains a single RDD (regression discontinuity design) analysis pipeline:
+
+1. **Data loading** (lines 3–9): Loads data and extracts variables `x` and `y`. This is data preparation, not a specification.
+
+2. **Library loading** (lines 11–16): Ensures `rdrobust` is available. Not a specification.
+
+3. **RDD estimation** (line 19): `rdrobust(y = y, x = x, c = 0, p = 1, kernel = "triangular")` — this is a single RDD model call with local linear estimation (p=1), cutoff at 0, triangular kernel. This produces one treatment effect estimate.
+
+4. **Extraction of results** (lines 22–24): `as.numeric()` calls extract the bias-corrected point estimate and robust confidence interval from the already-fitted model. These are result extraction/display operations, not separate specifications.
+
+5. **Output writing** (lines 26–34): Data frame creation and file writing. Not a specification.
+
+6. **Printing results** (line 37): Displaying results. Not a specification.
+
+The entire analysis is **one complete RDD specification**: a single `rdrobust()` call that produces one treatment effect estimate with robust inference. The extraction and output steps are all post-processing of that one model.
+
+1

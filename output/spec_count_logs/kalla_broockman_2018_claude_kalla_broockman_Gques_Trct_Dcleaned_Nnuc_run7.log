@@ -1,0 +1,22 @@
+Let me analyze this R script step by step to count the distinct statistical specifications:
+
+**Model-fitting calls identified:**
+
+1. **Line 34**: `lm(t1_potus_fav ~ treat_ind, data = df)` — Simple OLS (primary analysis)
+2. **Line 57**: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = df)` — ANCOVA with lagged outcome (Approach 2)
+3. **Line 63**: `lm(I(t1_potus_fav - t0_potus_fav) ~ treat_ind, data = df)` — Change score regression (Approach 3)
+4. **Line 77**: `lm(fml4, data = df)` — OLS with all covariates (Approach 4)
+
+**What does NOT count as separate specifications:**
+- Lines 36-42: These extract coefficients, confidence intervals, and summary statistics from the first model (line 34). These are summary/display operations, not new model fits.
+- Lines 58-60, 64-66, 78-80: These print results from already-fitted models m2, m3, and m4. They extract information via `coef()`, `summary()`, etc., but don't fit new models.
+- Lines 86-101: Data manipulation and file output operations.
+
+**Specification count:**
+- Each distinct model-fitting call = 1 specification
+- No loops that would multiply the count
+- No helper function definitions being called (just direct lm() calls)
+
+Total: 4 specifications (the four lm() calls on lines 34, 57, 63, and 77)
+
+4

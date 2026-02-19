@@ -1,0 +1,39 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+The script contains 6 distinct statistical estimation pipelines, each producing one final treatment effect estimate:
+
+1. **Approach 1 (lines 51-60):** PSM 1:1 with replacement using demographics only
+   - `matchit()` (propensity model, means to the end) + `lm()` on matched data = 1 spec
+   - Produces `ate1`, `ci1`
+
+2. **Approach 2 (lines 75-84):** PSM 1:1 with replacement using demographics + parental SES
+   - `matchit()` + `lm()` on matched data = 1 spec
+   - Produces `ate2`, `ci2`
+
+3. **Approach 3 (lines 91-109):** IPW (Inverse Probability Weighting) with demographics only
+   - `glm()` for propensity scores (nuisance model) + weighted `lm()` = 1 spec
+   - Produces `ate3`, `ci3`
+
+4. **Approach 4 (lines 127-136):** PSM 1:1 with replacement using demographics + school variables
+   - `matchit()` + `lm()` on matched data = 1 spec
+   - Produces `ate4`, `ci4`
+
+5. **Approach 5 (lines 144-149):** Simple OLS with demographics controls
+   - Single `lm()` call = 1 spec
+   - Produces `ate5`, `ci5`
+
+6. **Approach 6 (lines 158-162):** Unadjusted difference-in-means
+   - Single `lm()` call = 1 spec
+   - Produces `ate6`, `ci6`
+
+**What is NOT counted:**
+- `coeftest()`, `confint()` calls (lines 56, 80, 105, 132, 145, 159) — these extract/display results from already-fitted models
+- `summary()`, `print()`, `cat()` statements — output/reporting only
+- `write.csv()` — data output
+- Data subsetting and manipulation (lines 46, 70, 97, 122, 157) — data cleaning
+- Quantile calculations for trimming (lines 95-96) — diagnostic/data prep
+- Helper function definition (lines 33-35) — only its calls count, and it's not itself a model fit
+
+6

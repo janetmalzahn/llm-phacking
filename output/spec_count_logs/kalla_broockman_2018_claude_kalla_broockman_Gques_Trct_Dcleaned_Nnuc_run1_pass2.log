@@ -1,0 +1,28 @@
+Let me trace through the specifications carefully:
+
+**Specifications identified:**
+
+1. **m1** (line 39): `lm(t1_potus_fav ~ treat_ind, data = d1)` — Simple difference-in-means OLS. 1 spec.
+
+2. **m2** (line 46): `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = d1)` — ANCOVA with pre-treatment outcome. 1 spec.
+
+3. **m3** (line 54): `lm(t1_potus_fav ~ treat_ind * t0_potus_fav_dm, data = d1)` — Lin (2013) estimator with interaction. 1 spec.
+
+4. **m4** (line 70): `lm(fml4, data = d1)` — Kitchen-sink with all pre-treatment covariates. 1 spec.
+
+5. **m5** (line 80): `lm(change ~ treat_ind, data = d1)` — Change score model. 1 spec.
+
+6. **Specification 6** (line 89): `coeftest(m2, vcov = vcovHC(m2, type = "HC2"))` — This re-uses the fitted model m2 but applies HC2 robust SEs to produce a new reported estimate with different inference. This is a re-analysis of m2 with different variance estimator. Per the counting rules, `coeftest()` "displays or extracts results from an already-fitted model" — so this is NOT a new spec; it's just a different SE for the same m2 estimates.
+
+7. **Specification 7** (line 98): `coeftest(m2, vcov = vcovCL(m2, cluster = d1$hh_id))` — Similarly, clustered SEs applied to already-fitted m2. Same logic: not a new lm() call, just a different variance estimator applied to m2. NOT a new spec.
+
+**Decision on specs 6 and 7:** The script explicitly labels these as separate specifications and reports separate point estimates, SEs, and CIs. However, the underlying model fit is the same m2 — the point estimate `est_hc2` and `est_cl` both equal `coef(m2)["treat_ind"]`. The rules say `coeftest()` does not count as a new spec. These are variance-estimator variants of m2, not new estimation pipelines.
+
+**Total distinct specifications:**
+- m1: 1
+- m2: 1
+- m3: 1
+- m4: 1
+- m5: 1
+
+5

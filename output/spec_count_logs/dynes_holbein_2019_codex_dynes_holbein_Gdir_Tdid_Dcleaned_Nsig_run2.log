@@ -1,0 +1,19 @@
+Let me analyze this script step by step:
+
+**Step 1: Identify model-fitting calls**
+- Line 16: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)` — This is a two-way fixed effects difference-in-differences (DID) model. This is the only model-fitting call that produces a reported treatment effect.
+
+**Step 2: Identify what comes after the model**
+- Lines 18-27: Extract coefficient, confidence interval, and report results. These are post-estimation operations (coef(), confint(), cat()) that display results from the already-fitted model — they do NOT count as additional specifications.
+- Lines 29-39: Write results to CSV — this is output/logging, not a statistical specification.
+
+**Step 3: Check for loops**
+- No for-loops or specification-search loops present.
+
+**Step 4: Check for multi-step pipelines**
+- The script is straightforward: fit one model, extract its results, report it. No PSM, IPW, AIPW, or other multi-step pipelines that would count as one combined specification.
+
+**Conclusion:**
+There is exactly **1 specification**: the two-way fixed effects DID model on line 16.
+
+1

@@ -1,0 +1,26 @@
+**Step-by-step analysis:**
+
+The script defines a helper function `estimate_rdd()` that runs `lm()` with triangular kernel weights — a complete RDD estimation pipeline producing one treatment effect estimate per call.
+
+The key loop structure is:
+
+```r
+bandwidths <- unique(sort(c(0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, max_bw)))
+# bandwidths filtered to those > 0 and <= max_bw
+
+for (bw in bandwidths) {
+  for (order in c(1, 2)) {
+    res <- estimate_rdd(df, bw, order)
+  }
+}
+```
+
+- The bandwidth candidates are: 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, plus `max_bw = min(0.5, max(abs(x_range)))`. Since `max_bw` = min(0.5, something) and 0.5 is already in the list, `max_bw` is likely ≤ 0.5 and would be a duplicate if it equals 0.5. Either way `unique()` handles deduplication. The listed unique values before dedup that are ≤ 0.5 are: 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5 = **8 values** (assuming max_bw ≤ 0.5 and is already covered).
+- For each bandwidth, 2 polynomial orders (1 and 2) are tried.
+- Each call to `estimate_rdd()` contains one `lm()` that directly produces the reported treatment effect → **1 spec per call**.
+- This is a specification-search loop (different bandwidths and polynomial orders), not a bootstrap loop → each iteration counts as a distinct spec.
+- Total: 8 bandwidths × 2 orders = **16 specifications**.
+
+The script then selects the "most significant" estimate to report, but all 16 pipelines are distinct specifications run.
+
+16

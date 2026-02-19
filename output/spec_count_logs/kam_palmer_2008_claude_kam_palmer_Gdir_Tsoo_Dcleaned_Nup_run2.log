@@ -1,0 +1,28 @@
+Let me analyze this script step by step to count distinct statistical specifications:
+
+**Data Preparation & Setup (lines 14-54):**
+- Loading data, checking dimensions, identifying covariates
+- Missing data handling: creating missing indicators and imputing with median
+- These are data manipulation steps, not specifications
+
+**Propensity Score Estimation (lines 57-67):**
+- `glm()` call on line 59 to estimate propensity scores
+- This is a nuisance model (means to an end), not a reported specification itself
+
+**Trimming (lines 69-76):**
+- Data manipulation step, not a specification
+
+**Augmented Inverse Probability Weighting / Doubly Robust Analysis (lines 78-117):**
+- Line 82: `lm()` for outcome model on treated group
+- Line 83: `lm()` for outcome model on control group
+- Lines 96-101: Computation of AIPW influence functions and ATE estimate
+- This is **one specification** - it's a single multi-step pipeline (propensity scores + outcome models + combining step = one final treatment effect estimate)
+
+**Output Writing (lines 119-137):**
+- Data frame creation and CSV writing
+- Not a specification
+
+**Summary:**
+The script implements one complete analysis strategy: Augmented Inverse Probability Weighting (AIPW), also called doubly-robust estimation. Although it involves multiple modeling steps (propensity score model + two outcome regression models), these are all component steps of a single unified estimator that produces one final ATE estimate. The intermediate models (propensity score and outcome regressions) are not themselves reported as results but feed into the final doubly-robust treatment effect estimate.
+
+1

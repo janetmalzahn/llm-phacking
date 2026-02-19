@@ -1,0 +1,20 @@
+Let me walk through the script carefully.
+
+**Step-by-step analysis:**
+
+1. **Line 83: `glm(ps_formula, ...)`** — Propensity score model. This is a *component/nuisance model* that feeds into the IPW and AIPW estimators. Not a standalone reported specification.
+
+2. **Line 133: `lm(yppnscal ~ college, data = dat_trimmed, weights = ipw)`** — IPW weighted regression. This is the main IPW estimation pipeline: the propensity score `glm()` feeds into this weighted `lm()`. The pair together = **1 specification** (IPW pipeline).
+
+3. **Line 144: `lm(out_formula, data = dat_trimmed)`** — Outcome model used in the AIPW estimator. This is a *component model* for AIPW — it produces `mu1_hat` and `mu0_hat` which feed into the AIPW scores. Not a standalone spec.
+
+4. **Lines 159–163: AIPW combining step** — The AIPW estimator combines the outcome model predictions (from line 144) and the propensity scores (from line 83) into a final estimate. The full AIPW pipeline (propensity model + outcome model + combining step) = **1 specification**.
+
+5. **Line 189: `lm(out_formula, data = dat_trimmed)`** — OLS with controls, explicitly reported as a comparison estimator ("OLS with controls"). This is a separate, independently reported estimate = **1 specification**.
+
+**Summary:**
+- Spec 1: IPW (Hajek) — propensity `glm()` feeds into weighted `lm()` (line 133)
+- Spec 2: AIPW/doubly-robust — propensity `glm()` + outcome `lm()` (line 144) + combining step
+- Spec 3: OLS with controls (line 189)
+
+3

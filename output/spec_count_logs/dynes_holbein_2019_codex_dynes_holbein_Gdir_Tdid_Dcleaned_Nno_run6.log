@@ -1,0 +1,32 @@
+## Analysis
+
+Let me identify the statistical specifications in this script:
+
+1. **Lines 9-12: `lm()` model fitting**
+   - This is a single OLS regression with state and year fixed effects
+   - Treatment variable: `dem_governor`
+   - Outcome: `unemployment`
+   - This is ONE specification
+
+2. **Lines 15-39: `cluster_vcov()` function definition**
+   - This is a helper function definition, not a specification call
+   - Does NOT count as a specification itself
+
+3. **Line 41: `cluster_vcov(model, df$state_encode)`**
+   - This applies the cluster variance estimator to the already-fitted model
+   - This is part of the post-estimation step for the model fitted on lines 9-12
+   - NOT a separate specification (it's extracting/adjusting inference for the existing model)
+
+4. **Lines 43-50: Extraction of coefficients and confidence intervals**
+   - `coef(model)`, `sqrt()`, `qt()`, and CI calculation
+   - These extract and compute inference statistics from the already-fitted model
+   - NOT separate specifications (display/extraction operations)
+
+5. **Lines 56-76: Writing results to CSV**
+   - Data output operations
+   - NOT a specification
+
+**Total count:** The script contains a single complete specification:
+- One `lm()` model with state and year fixed effects and cluster-robust standard errors (lines 9-12, with post-estimation adjustments on lines 41-50)
+
+1

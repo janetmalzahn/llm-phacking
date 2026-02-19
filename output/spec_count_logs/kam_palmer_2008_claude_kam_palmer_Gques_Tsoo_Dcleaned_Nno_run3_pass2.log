@@ -1,0 +1,9 @@
+The script implements one IPW pipeline:
+
+1. **Step 4**: `glm()` — propensity score model (nuisance/component, feeds into IPW weights, not a reported estimate itself)
+2. **Step 5**: `weighted.mean()` difference (Hajek estimator) — this computes the ATE via IPW
+3. **Step 6**: `lm()` (WLS) — used for inference (standard errors) on the same IPW estimate
+
+The pipeline is: propensity model → compute weights → weighted outcome difference + WLS for SEs. This is a single IPW estimation pipeline producing one final treatment effect estimate (ATE). The `glm()` is a nuisance model feeding into the IPW weights; the `lm()` in step 6 is used solely for SE extraction, not a separate reported estimate. Together they constitute one complete IPW specification.
+
+1

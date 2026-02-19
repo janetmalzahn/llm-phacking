@@ -1,0 +1,16 @@
+The analysis is complete. Here's a summary:
+
+## Results
+
+**Estimated ATE of attending college on political participation: 0.84**
+- 95% CI: [0.567, 1.113]
+
+### Method: Augmented Inverse Probability Weighting (AIPW / Doubly Robust)
+
+The analysis uses all 101 pre-treatment covariates from 1965 (youth and parent characteristics including demographics, media consumption, political attitudes, knowledge, civic participation, personality traits, and socioeconomic background) to:
+
+1. **Propensity score model** — Logistic regression predicting college attendance from all covariates, with trimming at [0.01, 0.99] to remove 68 extreme observations
+2. **Outcome models** — Separate OLS regressions of `yppnscal` on covariates for treated and control groups
+3. **AIPW estimator** — Combines both models for doubly-robust estimation (consistent if either the propensity score or outcome model is correct)
+
+The IPW-only estimate (0.76) and the AIPW estimate (0.84) are broadly consistent, suggesting attending college increases political participation by roughly 0.8 acts on the 0-8 scale.

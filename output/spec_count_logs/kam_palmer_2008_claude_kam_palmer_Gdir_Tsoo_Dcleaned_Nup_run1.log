@@ -1,0 +1,29 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **Lines 39-44: OLS with full controls**
+   - `lm()` call at line 41 fits the main model
+   - `coeftest()` at line 44 extracts results with robust standard errors (not a separate estimation)
+   - This is 1 specification
+
+2. **Lines 57-73: IPW (Inverse Probability Weighting)**
+   - `glm()` at line 58 fits the propensity score model (intermediate/nuisance model)
+   - Lines 69-73 compute weighted means and IPW estimate
+   - This is 1 complete IPW pipeline = 1 specification
+   - The glm() is not itself a reported result; it's a means to compute the IPW estimate
+
+3. **Lines 80-87: Primary result reporting**
+   - These lines simply copy and display the OLS result already computed
+   - Not a new specification
+
+4. **Lines 90-98: Output writing**
+   - Data frame creation and CSV writing
+   - Not a statistical specification
+
+**Summary:**
+- OLS with full covariate adjustment: 1 spec
+- IPW robustness check: 1 spec
+- Total: 2 distinct specifications
+
+2

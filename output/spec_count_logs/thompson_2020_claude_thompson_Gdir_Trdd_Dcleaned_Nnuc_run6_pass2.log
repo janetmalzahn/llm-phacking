@@ -1,0 +1,44 @@
+Let me work through this carefully section by section.
+
+**Section A: No clustering (lines 43–77)**
+- A1: rdrobust (line 43) = 1
+- A2: rdrobust (line 47) = 1
+- A3: rdrobust (line 52) = 1
+- A4: rdrobust (line 57) = 1
+- A5: rdrobust (line 62) = 1
+- A6: rdrobust (line 66) = 1
+- A7: rdrobust (line 71) = 1 (same fit as A1, but different inference mode — however, it's a separate call producing a separately reported estimate)
+- A8: rdrobust (line 75) = 1 (same fit as A3, different inference mode — separate call)
+
+A subtotal: 8
+
+**Section B: Clustered (lines 84–121)**
+- B1–B8: 8 separate rdrobust() calls = 8
+
+B subtotal: 8
+
+**Section C: Bandwidth variations (lines 128–141)**
+- fit_base (line 128): This is used only to extract the bandwidth (`bw_mse`), not to add a result via `add_result`. It does NOT call `add_result`. Not a reported spec.
+- Loop `mult in c(0.5, 0.75, 1.25, 1.5, 2.0)`: 5 iterations, each calls rdrobust() + add_result() = 5 specs
+- Loop `bw in c(5, 8, 10, 12, 15, 20, 25, 30)`: 8 iterations, each calls rdrobust() + add_result() = 8 specs
+
+C subtotal: 13
+
+**Section D: Collapsed (lines 151–179)**
+- D1: rdrobust (line 151) = 1
+- D2: rdrobust (line 155) = 1
+- D3: rdrobust (line 160) = 1
+- D4: There are TWO rdrobust() calls (lines 164 and 168), but the first is overwritten immediately by the second before add_result is called. Only one result is stored. = 1
+- D5: rdrobust (line 173) = 1
+- D6: rdrobust (line 177) = 1
+
+D subtotal: 6
+
+**Section E: bwselect loop (lines 184–192)**
+- 6 bwselect options: `"msecomb1", "msecomb2", "msetwo", "certwo", "cercomb1", "cercomb2"` — each calls rdrobust() + add_result() (assuming no errors) = 6 specs
+
+E subtotal: 6
+
+**Total: 8 + 8 + 13 + 6 + 6 = 41**
+
+41

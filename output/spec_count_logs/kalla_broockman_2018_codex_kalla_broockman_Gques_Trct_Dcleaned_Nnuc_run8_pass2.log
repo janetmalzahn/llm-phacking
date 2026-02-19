@@ -1,0 +1,11 @@
+**Analysis:**
+
+The script fits three models using `lm()`:
+
+1. **`diff_means`**: `lm(formula_1, data = d)` — treatment-only regression (difference in means). 1 spec.
+2. **`ancova`**: `lm(formula_2, data = d)` — ANCOVA with baseline outcome. 1 spec.
+3. **`covariate_adjusted`**: `lm(formula_3, data = d)` — covariate-adjusted with all `t0_` variables. 1 spec.
+
+These three are placed in a list and all fitted directly. None are component/nuisance models feeding into a pipeline — each directly produces a treatment effect estimate on `treat_ind`. The subsequent `for` loop over `names(models)` just extracts results from already-fitted models (via `summary()`), so it adds 0 new specs. The final selection of the "best" estimate is post-hoc selection from the three fitted models, not a new estimation.
+
+3

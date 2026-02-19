@@ -1,0 +1,19 @@
+Let me trace through the script carefully:
+
+**Helper functions defined (not counted yet):**
+- `run_ols()`: wraps `lm()` — definition only, count calls
+- `run_ipw()`: wraps `glm()` + `lm()` — definition only, count calls
+
+**Top-level calls that produce reported estimates:**
+
+1. **`res_a = run_ols(complete_a, covars)`** (line 59) — OLS with all pre-treatment covariates. One call to `run_ols`, which runs one `lm()` pipeline → **1 spec**
+
+2. **`res_b = run_ols(complete_b, minimal_set)`** (line 69) — OLS with minimal covariate set. This is inside an `if` block but it's a conditional execution, not a loop; it's a distinct specification → **1 spec**
+
+3. **`res_c = run_ipw(complete_c, covars)`** (line 76) — IPW with all pre-treatment covariates. `run_ipw` is a multi-step pipeline: `glm()` for propensity scores + `lm()` for weighted regression = 1 spec total → **1 spec**
+
+**No loops over specifications, no bootstrap loops, no other model-fitting calls.**
+
+Total: 3 specifications.
+
+3

@@ -1,0 +1,20 @@
+Let me analyze this script step by step:
+
+**Data preparation steps (lines 6-47):** Load data, identify variables, subset columns, drop missing values, convert variables. These are data manipulation steps, NOT specifications.
+
+**Model-fitting section (lines 49-54):** 
+- Lines 49-51: Build formula (data prep, not a spec)
+- Line 54: `fit <- lm(form, data = Dat_cc)` — This is ONE model-fitting call that produces the main treatment effect estimate
+
+**Variance estimation and extraction (lines 56-81):**
+- Lines 57-67: Manual HC2 robust variance computation (this is a computational step feeding the treatment effect from the already-fitted model `fit`)
+- Lines 70-75: Extract coefficient and SE from the fitted model and variance matrix (extraction, not a new estimation)
+- Lines 78-81: Compute 95% CI (post-processing of the estimate, not a new specification)
+
+**Output section (lines 83-96):** Printing and writing results to file (output, not a specification)
+
+**Key observation:** There is ONE `lm()` call (line 54) that fits a linear model with college treatment and covariates. The subsequent robust variance calculation and CI computation are post-estimation calculations applied to this single fitted model, not separate specifications. The pipeline is: fit OLS → compute robust SEs → report treatment effect with CI. This is one complete specification.
+
+**Total count: 1 specification**
+
+1

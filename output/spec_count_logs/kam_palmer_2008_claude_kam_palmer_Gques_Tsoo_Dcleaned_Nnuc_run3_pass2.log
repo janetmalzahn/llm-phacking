@@ -1,0 +1,21 @@
+Let me trace through the specifications carefully:
+
+**Helper functions defined (not counted — only calls are counted):**
+- `run_psm()` — wraps matchit() + lm() pipeline = 1 spec per call
+- `run_ipw()` — wraps glm() + lm() pipeline = 1 spec per call
+
+**Calls to helper functions / direct model fits:**
+
+1. `results[[1]] <- run_psm(...)` — PSM 1:1 with replacement, demographics only → **1 spec**
+2. `results[[2]] <- run_psm(...)` — PSM 1:1 with replacement, demographics + GPA → **1 spec**
+3. `results[[3]] <- run_psm(...)` — PSM 1:1 with replacement, demographics + SES → **1 spec**
+4. `results[[4]] <- run_ipw(...)` — IPW, demographics only → **1 spec**
+5. `results[[5]] <- run_ipw(...)` — IPW, demographics + GPA → **1 spec**
+6. `results[[6]] <- run_psm(...)` — PSM 1:2 with replacement, demographics only → **1 spec**
+7. `unadj_fit <- lm(yppnscal ~ college, data = dat)` — unadjusted OLS → **1 spec**
+
+The `coeftest()` calls on `unadj_fit` are just extracting/displaying results from the already-fitted model, not new specs. The summary loop at the end is just printing.
+
+Total: 7
+
+7

@@ -1,0 +1,30 @@
+Let me analyze this script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+The script defines two helper functions and then executes 4 statistical models:
+
+1. **Model 1 (lines 48-55)**: OLS regression with all covariates as numeric
+   - Single `lm()` call → 1 spec
+
+2. **Model 2 (lines 57-64)**: OLS regression with factorized low-unique covariates
+   - Single `lm()` call → 1 spec
+
+3. **Model 3 (lines 66-79)**: Inverse Probability Weighting (IPW)
+   - This is a multi-step pipeline: `glm()` for propensity scores + weighted `lm()` for the outcome
+   - Together they form one final treatment effect estimate → 1 spec
+
+4. **Model 4 (lines 81-95)**: OLS regression with reduced covariate set
+   - Single `lm()` call → 1 spec
+
+**Code after the models (lines 97-143):**
+- Data frame creation to collect results
+- Selection of the maximum estimate
+- CI calculation from the selected model
+- Writing results to CSV
+
+None of these are additional specifications. The `fit_lm_extract()` function is a wrapper that calls `lm()` or `lm()` with weights, and `summary()` to extract coefficients. Each call to `fit_lm_extract()` corresponds to one model-fitting operation.
+
+**Total count: 4 specifications**
+
+4

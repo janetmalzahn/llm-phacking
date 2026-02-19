@@ -1,0 +1,9 @@
+The script fits three `lm()` models:
+
+1. **m1** (line 73): `unemployment ~ dem_governor + factor(state_encode) + factor(year)` — two-way FE baseline. 1 spec.
+2. **m2** (line 75): adds state-specific linear time trends (`year_c:factor(state_encode)`). 1 spec.
+3. **m3** (line 77): adds state-specific quadratic time trends (`I(year_c^2):factor(state_encode)`). 1 spec.
+
+`extract_result` is just a helper that applies cluster-robust variance to an already-fitted model and extracts the `dem_governor` coefficient — it does not re-fit anything, so it doesn't add specs. The `lapply` over `models` processes the three already-fitted models; no new estimations occur. The final "chosen" step selects from among the three but doesn't produce a new estimate.
+
+3

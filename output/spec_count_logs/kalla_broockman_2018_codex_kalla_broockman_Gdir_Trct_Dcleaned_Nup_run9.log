@@ -1,0 +1,28 @@
+Let me analyze this R script step by step:
+
+**Analysis:**
+
+1. **Lines 4-10**: Data loading and filtering — no estimation, pure data prep.
+
+2. **Lines 12-20**: Covariate list creation and formula construction — no estimation, pure data setup.
+
+3. **Lines 23**: **`lm(form, data = model_data)`** — This is the main model fitting call that produces the treatment effect estimate. This is **SPECIFICATION 1**.
+
+4. **Lines 26-61**: Definition of `cluster_vcov()` helper function — this is a function definition, not a model call. It's a helper for computing clustered variance covariance matrix.
+
+5. **Lines 64-72**: Using the `cluster_vcov()` function to compute cluster-robust standard errors for the already-fitted model from line 23. These are extracting/computing standard errors from the existing model, not fitting a new model.
+
+6. **Lines 76-80**: Extracting the treatment coefficient and computing confidence intervals from the fitted model — not a new specification, just post-processing results.
+
+7. **Lines 83-87**: Console output reporting — not estimation.
+
+8. **Lines 90-105**: Writing results to CSV — not estimation, just output handling.
+
+**Summary:**
+- There is only **one model-fitting call** in this script: `lm()` on line 23.
+- All subsequent operations (lines 72, 76-80, 83-87, 90-105) are extracting results, computing SEs, and reporting from that single fitted model.
+- The `cluster_vcov()` function is a helper that computes variance matrices but doesn't fit a new model; it's part of the post-estimation infrastructure for the single `lm()` call.
+
+**Total count: 1 specification**
+
+1

@@ -1,0 +1,21 @@
+Now let me count the distinct statistical specifications:
+
+**Analysis:**
+
+The script runs **6 distinct specifications** across two methods (PSM and IPW) and three covariate sets (demo, demo+school, full):
+
+1. **Line 115**: `run_psm(df_demo, demo_vars, "PSM-demo-replace")` – PSM with demographics only
+2. **Line 116**: `run_psm(df_demo_sch, demo_school_vars, "PSM-demo+sch-replace")` – PSM with demographics + school variables
+3. **Line 117**: `run_psm(df_full, all_covs, "PSM-full-replace")` – PSM with all covariates
+
+4. **Line 120**: `run_ipw(df_demo, demo_vars, "IPW-demo")` – IPW with demographics only
+5. **Line 121**: `run_ipw(df_demo_sch, demo_school_vars, "IPW-demo+sch")` – IPW with demographics + school variables
+6. **Line 122**: `run_ipw(df_full, all_covs, "IPW-full")` – IPW with all covariates
+
+Each call to `run_psm()` or `run_ipw()` represents a complete estimation pipeline:
+- PSM: propensity model (inside helper) + matching + outcome regression = 1 spec per call
+- IPW: propensity model (inside helper) + weighting + outcome regression = 1 spec per call
+
+Lines 124–151 (selecting best, printing, writing CSV) are post-estimation operations, not separate specifications.
+
+6

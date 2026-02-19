@@ -1,0 +1,36 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Script Overview:**
+- Loads Thompson 2020 data (vote share, detainer compliance)
+- Performs Regression Discontinuity Design (RDD) analysis at the 0.5 cutoff (50% vote share)
+- Implements local linear regression with triangular kernel weights
+
+**Step-by-step analysis:**
+
+1. **Lines 4-14**: Data loading and file handling — NO SPECIFICATION (data preparation)
+
+2. **Lines 16-32**: Data cleaning, filtering NAs — NO SPECIFICATION (data preparation)
+
+3. **Lines 34-46**: Bandwidth selection (rule-of-thumb calculation) — NO SPECIFICATION (this is a preprocessing/configuration step, not a model fit)
+
+4. **Lines 48-66**: Core estimation pipeline:
+   - Lines 49-51: Subset data within bandwidth
+   - Lines 57: Compute triangular weights
+   - Lines 60-61: Define treatment indicator D and design matrix X
+   - Lines 64-66: **Weighted least squares estimation** (`solve(XtW %*% X, XtW %*% yw)`)
+   
+   This is **ONE SPECIFICATION**: a single weighted least squares RDD model that produces one treatment effect estimate (the coefficient on D, tau).
+
+5. **Lines 68-87**: Post-estimation calculations:
+   - Lines 69: Residuals (diagnostic)
+   - Lines 74-76: Variance calculation (HC1 robust sandwich estimator)
+   - Lines 77-81: Standard error and confidence interval extraction
+   
+   These are all post-estimation operations on the already-fitted model — NO ADDITIONAL SPECIFICATIONS
+
+6. **Lines 90-102**: Output and reporting (cat, write.table) — NO SPECIFICATION (results reporting)
+
+**Conclusion:**
+This script contains one complete RDD specification: the weighted local linear regression model fit via WLS that produces the treatment effect estimate `tau` with its confidence interval. All other code is either data preparation, configuration, post-estimation calculation, or output reporting.
+
+1

@@ -1,0 +1,22 @@
+Now let me analyze this script step by step to count the statistical specifications:
+
+**Analysis:**
+
+1. **Line 31: `lm(form, data = dat_cc)`** - This is an OLS regression call that fits a linear model with the outcome as a function of treatment and pre-treatment covariates.
+
+2. **Lines 34-80: Cluster-robust variance computation** - This is NOT a separate specification. It's post-estimation variance computation for the same model fit at line 31. The cluster-robust SE is extracted and used to compute the 95% CI, but this is all part of processing the single OLS specification from line 31.
+
+3. **Lines 83-90: Output writing** - This is data manipulation and file I/O, not a statistical specification.
+
+4. **Line 93: Printing** - This is just output display.
+
+The script executes ONE complete estimation pipeline:
+- Fit OLS model (line 31)
+- Compute cluster-robust variance (lines 34-60)
+- Extract treatment effect and SE (lines 62-73)
+- Compute 95% CI using cluster-robust SE (lines 76-80)
+- Report the estimate with its 95% CI (line 83)
+
+This is one integrated specification: an OLS regression with cluster-robust standard errors and confidence intervals.
+
+1

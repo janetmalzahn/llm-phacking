@@ -1,0 +1,20 @@
+Let me trace through the specifications carefully:
+
+**Lines 67-71: `models` list — 3 `lm()` calls**
+1. `twfe_cluster`: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), ...)` — TWFE with state and year FE
+2. `twfe_trends_cluster`: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + factor(state_encode):year, ...)` — TWFE with state-specific time trends
+3. `twfe_common_trend_cluster`: `lm(unemployment ~ dem_governor + factor(state_encode) + year, ...)` — TWFE with common linear trend
+
+These 3 models are all fitted at lines 67-71, each producing a separate estimate.
+
+**Lines 76-82: Loop over `names(models)` (3 iterations)**
+The loop applies `cluster_vcov` to each of the 3 models and calls `result_from_vcov` to extract results. This does NOT fit new models — it only re-derives SEs/CIs from already-fitted models. So no new specifications here.
+
+**Lines 85-97: Non-clustered robust block**
+This block takes the already-fitted `twfe_cluster` model (spec #1 from above) and re-runs inference with `vcovHC(HC1)` or `vcov()`. This is just `coeftest`/`vcov` extraction from an already-fitted model — no new `lm()` call. Not a new specification.
+
+**Selection step (lines 100-111):** Just picking among already-computed results — no new estimation.
+
+**Summary:** There are exactly 3 `lm()` calls that each produce a distinct reported treatment effect. The downstream SE re-computation and model selection are not new estimation pipelines.
+
+3

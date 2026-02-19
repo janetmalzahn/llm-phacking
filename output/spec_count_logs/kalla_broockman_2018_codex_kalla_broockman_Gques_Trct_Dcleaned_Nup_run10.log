@@ -1,0 +1,28 @@
+Now let me analyze this script step by step:
+
+**Analysis:**
+
+1. **Lines 3-19**: Data loading and filtering — NOT a specification (data manipulation)
+
+2. **Lines 21-36**: Covariate identification and cleaning — NOT a specification (data preparation)
+
+3. **Lines 38-40**: Formula building — NOT a specification (data preparation)
+
+4. **Line 43**: `lm(form, data = analysis_df)` — This is ONE specification. It's a single OLS/ANCOVA call that produces the treatment effect estimate.
+
+5. **Lines 46-71**: `cluster_vcov()` function definition — NOT a specification (this is a helper function definition, not a call). It computes the variance-covariance matrix but doesn't itself produce a reported estimate; it feeds into the main specification.
+
+6. **Line 77**: `cluster_vcov(model, analysis_df$hh_id)` — This is a FUNCTION CALL that computes cluster-robust standard errors for the already-fitted model. However, this is not a separate specification; it's part of the same specification pipeline. The `lm()` call at line 43 is the core estimation, and the cluster-robust variance is a refinement applied to extract the final estimate. Together they form ONE specification.
+
+7. **Lines 82-94**: Extraction of treatment effect and confidence interval construction — NOT a specification (post-estimation summary/display)
+
+8. **Lines 96-111**: Writing results to CSV — NOT a specification (output handling)
+
+9. **Line 114-115**: Printing results — NOT a specification (display)
+
+**Summary**: 
+- The script contains one model-fitting call (`lm()` at line 43)
+- The cluster-robust variance computation feeds into that one specification but doesn't create a separate specification
+- All other code is data prep, output handling, or result display
+
+**1**

@@ -1,0 +1,21 @@
+Let me analyze this R script step by step:
+
+**What I observe:**
+
+1. **Lines 3-12**: Library loading and installation – NOT counted
+2. **Lines 15-20**: Data loading and type conversion – NOT counted
+3. **Lines 23**: `lm()` call – This is ONE model-fitting call that produces the primary treatment effect estimate for `dem_governor`
+4. **Lines 26-27**: Computing cluster-robust variance-covariance matrix using `sandwich::vcovCL()` – This is a post-estimation adjustment (not a separate specification), part of the inference pipeline for the single model
+5. **Lines 29-39**: Extracting coefficient, standard error, degrees of freedom, and confidence intervals – These are all post-estimation operations extracting results from the already-fitted model, NOT separate specifications
+6. **Lines 42-43**: Printing results – NOT counted (output/display)
+7. **Lines 46-53**: Writing results to CSV – NOT counted (output writing)
+
+**Key reasoning:**
+- The script contains one core estimation: a two-way fixed effects DiD model via `lm()` at line 23
+- All subsequent operations (cluster-robust SE adjustment, CI calculation, extraction, printing, saving) are post-estimation operations that work with the single fitted model
+- This is NOT a pipeline (like PSM + outcome model); it's a single model with robust standard error adjustment
+- The robust SE adjustment via `vcovCL()` is a method for computing inference on an already-fitted model, not a separate estimation specification
+
+**Total count: 1 specification**
+
+1

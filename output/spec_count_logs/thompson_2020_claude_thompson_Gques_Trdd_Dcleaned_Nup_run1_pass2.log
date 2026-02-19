@@ -1,0 +1,17 @@
+Let me walk through the script:
+
+1. **`rd_main`** (line 39): `rdrobust()` with local linear (p=1), triangular kernel, clustered on `election_id`, MSE-optimal bandwidth. **1 spec.**
+
+2. **`rd_p2`** (line 70): `rdrobust()` with local quadratic (p=2), triangular kernel, clustered. Different polynomial order = different specification. **1 spec.**
+
+3. **`rd_uniform`** (line 83): `rdrobust()` with local linear (p=1), **uniform** kernel, clustered. Different kernel = different specification. **1 spec.**
+
+4. **`rd_half`** (line 97): `rdrobust()` with local linear, triangular kernel, **half bandwidth** (h_main * 0.5). Different bandwidth = different specification. **1 spec.**
+
+5. **`rd_double`** (line 111): `rdrobust()` with local linear, triangular kernel, **double bandwidth** (h_main * 2). Different bandwidth = different specification. **1 spec.**
+
+No loops, no bootstrap, no pipelines. Each `rdrobust()` call is a standalone, complete estimation pipeline producing its own treatment effect estimate.
+
+Total: 5
+
+5

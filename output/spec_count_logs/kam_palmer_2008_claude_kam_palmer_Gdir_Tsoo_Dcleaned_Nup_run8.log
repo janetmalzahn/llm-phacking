@@ -1,0 +1,33 @@
+Now I'll analyze this script step by step to count the distinct statistical specifications:
+
+**Step 1: Identify all model-fitting calls**
+
+Looking through the script:
+
+1. **Line 53-54**: `matchit(ps_formula, data = analytic, method = "full", distance = "glm", estimand = "ATE")`
+   - This is a propensity score model (full matching)
+
+2. **Line 64**: `lm(out_formula, data = matched_data, weights = weights)`
+   - This is the outcome model on matched data
+
+**Step 2: Determine if this is a pipeline or separate specs**
+
+The script implements a **doubly robust (AIPW) estimation pipeline**:
+- Step 1: Full matching via propensity score model (matchit)
+- Step 2: Regression adjustment on matched data (lm)
+- Step 3: Robust variance estimation using coeftest with cluster-robust SEs
+
+According to the specification counting rules, a **multi-step estimation pipeline that combines component models into one final estimate counts as 1 spec total**. The propensity score model is a means to the matched estimate, not a reported result itself.
+
+**Step 3: Verify there are no loops or additional specifications**
+
+- Lines 27-29: A for-loop that factors variables (data prep, not a spec)
+- Lines 37-42: Loading packages (not a spec)
+- Lines 82-96: Writing results to CSV (not a spec)
+- Lines 67, 70-79: Extracting results and displaying (not separate specs, these are post-estimation)
+
+**Step 4: Confirm the final count**
+
+This script implements exactly **1 complete doubly robust (AIPW) specification**: the propensity score matching combined with outcome model regression adjustment to produce a single ATE estimate.
+
+1

@@ -1,0 +1,20 @@
+Now I'll analyze the specifications step by step.
+
+**Approach 1 (lines 51-60): PSM with demographics only**
+- `matchit()` + `lm()` on matched data = 1 pipeline → **1 spec**
+
+**Approach 2 (lines 76-85): PSM with demographics + parental SES**
+- `matchit()` + `lm()` on matched data = 1 pipeline → **1 spec**
+
+**Approach 3 (lines 94-106): IPW with demographics only**
+- `glm()` for propensity scores + `lm()` with IPW weights = 1 pipeline → **1 spec**
+
+**Approach 4 (lines 122-131): PSM with demographics + school variables**
+- `matchit()` + `lm()` on matched data = 1 pipeline → **1 spec**
+
+**Approach 5 (lines 139-144): Simple OLS with demographics**
+- `lm()` directly = **1 spec**
+
+No loops, no bootstrap resampling. Five distinct estimation pipelines, each producing one treatment effect estimate.
+
+5

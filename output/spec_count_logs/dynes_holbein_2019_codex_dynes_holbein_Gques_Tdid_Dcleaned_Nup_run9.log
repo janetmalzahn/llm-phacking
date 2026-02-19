@@ -1,0 +1,18 @@
+Let me analyze this R script step by step:
+
+**Identifying model-fitting calls:**
+
+1. **Line 15:** `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = df)`
+   - This is a linear regression with state and year fixed effects (a difference-in-differences design)
+   - This is the only direct model-fitting call in the script
+
+**What comes after:**
+- Lines 18-42: Define a helper function `cluster_vcov()` for computing cluster-robust variance-covariance matrices. This is a function definition, not a model fit.
+- Line 44: `cluster_vcov(model, df$state_encode)` — this applies the helper function to extract adjusted standard errors from the already-fitted model. This is not a separate model fit; it's computing inference quantities for the model fitted on line 15.
+- Lines 47-55: Extract coefficient, standard error, and construct confidence interval from the fitted model using the cluster-robust VCOV. These are post-estimation extraction steps, not separate model fits.
+- Lines 58-69: Output and reporting — not estimation steps.
+
+**Specification count:**
+The script contains exactly **one complete statistical specification**: a single DiD model with state and year fixed effects and cluster-robust inference by state (lines 15-55 form one integrated pipeline leading to one reported treatment effect estimate).
+
+1

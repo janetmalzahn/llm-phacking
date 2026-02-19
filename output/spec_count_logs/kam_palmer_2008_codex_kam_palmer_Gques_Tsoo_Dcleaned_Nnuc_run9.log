@@ -1,0 +1,30 @@
+Let me analyze this step by step:
+
+**OLS Models (lines 53-70):**
+- The loop iterates over 4 specification names: `OLS_full`, `OLS_core`, `OLS_youth_only`, `OLS_parent_only`
+- Each iteration calls `lm()` once (line 62)
+- Each call produces one final estimate
+- Count: **4 specifications** (1 per loop iteration)
+
+**IPW ATE (lines 72-113):**
+- Lines 80-82: propensity score model (logit) is estimated via `glm()` — this is a nuisance model
+- Lines 87-90: ATE is computed as a weighted difference in means using the propensity scores
+- Lines 92-109: Bootstrap loop (b in 1:200) resamples the data and recomputes propensity scores and ATE for inference
+  - This is a **bootstrap loop for SE/CI estimation**, not a specification-search loop
+  - The bootstrap re-estimates propensity scores inside (lines 99-101), but these are resampled versions of the same estimand
+  - This counts as **1 specification** (the IPW ATE pipeline with bootstrapped inference)
+- Count: **1 specification**
+
+**Results selection (lines 115-123):**
+- This selects the maximum estimate from among the results computed above
+- No new estimation is performed
+
+**Output (lines 125-140):**
+- Writing results to CSV, not a statistical specification
+
+**Total count:**
+- OLS models: 4
+- IPW ATE: 1
+- **Total: 5**
+
+5

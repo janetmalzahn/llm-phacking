@@ -1,0 +1,23 @@
+Let me walk through the specifications:
+
+**OLS specifications (direct `lm()` calls):**
+1. `ols_num` (line 49) — OLS with numeric covariates → 1 spec
+2. `ols_fac` (line 57) — OLS with factorized discrete covariates → 1 spec
+3. `ols_quad` (line 68) — OLS with quadratic terms → 1 spec
+
+**IPW pipeline (lines 90–103):**
+- `glm.fit()` (line 90) fits the propensity score model
+- `ipw_ate()` (line 103) computes the final estimate
+- This is one multi-step pipeline → 1 spec
+
+**AIPW pipeline (lines 112–117):**
+- `lm.fit()` on treated (line 112) and control (line 113) are outcome nuisance models
+- Final AIPW estimate computed at line 117
+- This is one multi-step pipeline → 1 spec
+
+**Bootstrap loop (lines 126–149):**
+- The loop resamples the same IPW and AIPW models 200 times for inference only — this is a bootstrap/permutation loop, not specification search. It does not add new specs.
+
+**Total: 3 OLS + 1 IPW + 1 AIPW = 5**
+
+5

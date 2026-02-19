@@ -1,0 +1,21 @@
+Everything looks correct. Here's a summary of the analysis:
+
+## Results
+
+**Estimated ATE of college on political participation: 0.893** (p < 0.001)
+
+- 95% CI: [0.604, 1.182]
+- Highly statistically significant (p = 1.8 x 10⁻⁹)
+
+## Method
+
+**Inverse Probability Weighting (IPW)** using a selection-on-observables design:
+
+1. **Propensity score**: Logistic regression of `college` on all 101 pre-treatment covariates (youth 1965 + parent 1965 variables), excluding placebo variables
+2. **IPW weights**: ATE weights (1/ps for treated, 1/(1-ps) for control) with 1st/99th percentile trimming to stabilize extreme weights
+3. **Estimation**: Weighted OLS regression of `yppnscal ~ college` with HC2 robust standard errors
+4. **Sample**: Full N = 1,254 (803 treated, 451 control) with median imputation for missing covariates
+
+IPW was chosen over 1:1 matching because the 803 treated vs 451 control imbalance causes severe effective sample size collapse under matching with replacement (~22 effective controls). IPW utilizes the full sample more efficiently.
+
+**Interpretation**: Attending college is estimated to increase political participation by approximately 0.89 acts on the 0–8 scale.

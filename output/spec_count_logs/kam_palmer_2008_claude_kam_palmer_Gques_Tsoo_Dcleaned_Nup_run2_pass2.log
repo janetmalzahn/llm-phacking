@@ -1,0 +1,26 @@
+Let me think through this step by step.
+
+**Identifying all estimation pipelines:**
+
+1. **AIPW (Doubly-Robust) estimator** (lines 80–99):
+   - `out_model_0 <- lm(...)` on control units (line 80) — nuisance/component model
+   - `out_model_1 <- lm(...)` on treated units (line 82) — nuisance/component model
+   - `ps_model <- glm(...)` propensity score (line 58) — nuisance model
+   - These three component models feed into the AIPW combining step (lines 94–99) → **1 spec total**
+
+2. **IPW ATE** (line 115):
+   - Computed directly from `D`, `Y`, and `e` (no new model fitting). This is a manual formula using the already-fitted propensity scores.
+   - It uses `ps_model` (already fitted) — this is a new reported estimate derived from the same pipeline. However, IPW is a separate estimator from AIPW that produces a distinct reported point estimate.
+   - This is a separate estimation approach (not just a summary/display of the AIPW result) → **1 spec**
+
+3. **OLS with full controls** (line 121):
+   - `ols_model <- lm(ols_formula, data = df_trimmed)` — a direct `lm()` call producing a reported treatment effect → **1 spec**
+
+**Summary:**
+- AIPW pipeline (glm propensity + two lm outcome models + combining step) = 1 spec
+- IPW ATE (manual formula using existing propensity scores, no new model fit) — this is a computation, not a new model-fitting call. The propensity scores were already estimated. The IPW formula is just arithmetic on existing quantities. Per the rules, no new fitting call → does NOT count as a separate spec.
+- OLS `lm()` call = 1 spec
+
+**Total: 2 specifications** (AIPW and OLS; IPW is a derived formula with no new model-fitting call).
+
+2

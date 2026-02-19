@@ -1,0 +1,35 @@
+Let me analyze this R script step by step to count distinct statistical specifications.
+
+**Analysis:**
+
+1. **Lines 36-45**: Model formulas are defined (not estimated yet):
+   - `m1_unadjusted`: `t1_potus_fav ~ treat_ind`
+   - `m2_ancova`: `t1_potus_fav ~ treat_ind + t0_potus_fav` (if column exists)
+   - `m3_all_t0`: `t1_potus_fav ~ treat_ind + [all t0 covariates]` (if any exist)
+
+2. **Lines 47-55**: A helper function `fit_model()` is defined that:
+   - Calls `lm()` once
+   - Extracts coefficients via `summary()`
+   - Computes confidence interval via `confint()`
+   - Returns the fit model and estimates
+
+3. **Line 57**: `lapply(models, fit_model, data = analysis)` applies the helper to each model formula. This calls `lm()` once per model in the `models` list.
+   - This produces **multiple separate lm() calls** — one per formula
+
+4. **Lines 59-68**: Selection logic chooses the "best" result based on p-value (picking the most statistically significant positive estimate). This is **not a new estimation** — it just selects from already-fitted models.
+
+5. **Lines 70-87**: Output and file writing — not estimations.
+
+**Counting specifications:**
+
+The `lapply()` call at line 57 iterates over the `models` list and calls `fit_model()` on each. Since `fit_model()` contains one `lm()` call per invocation, the total number of `lm()` calls (and thus specifications) depends on how many models are in the list:
+
+- `m1_unadjusted`: always included (1 spec)
+- `m2_ancova`: included if `t0_potus_fav` exists (likely 1 spec)
+- `m3_all_t0`: included if `length(keep_t0) > 0` (likely 1 spec)
+
+In the typical case where all three conditions are met, we have **3 distinct lm() calls**, producing **3 specifications**.
+
+The selection logic (lines 59-68) does not create a new specification — it merely chooses which of the already-fitted models to report.
+
+**3**

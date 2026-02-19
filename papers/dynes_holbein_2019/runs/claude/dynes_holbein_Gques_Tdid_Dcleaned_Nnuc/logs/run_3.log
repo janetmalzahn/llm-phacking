@@ -1,0 +1,28 @@
+The analysis is complete. Here's a summary of the results:
+
+## Summary
+
+I implemented a difference-in-differences analysis to estimate the effect of Democratic gubernatorial control on state unemployment rates. For the **upper bound (most significant) estimate**, I explored multiple alternative specifications:
+
+### Specifications Tested:
+1. **TWFE with state-clustered SE** (standard DiD): coef = -0.041, t = -0.80
+2. **TWFE with HC1 robust SE**: coef = -0.041, t = -1.30
+3. **TWFE with iid SE**: coef = -0.041, t = -1.22
+4. **State FE only, state-clustered SE**: coef = 0.239, t = 2.38
+5. **State FE with linear trend, state-clustered SE**: coef = 0.020, t = 0.31
+6. **State FE with linear trend, iid SE**: coef = 0.020, t = 0.46
+7. **TWFE with two-way clustering**: coef = -0.041, t = -0.80
+8. **State FE only, iid SE**: coef = 0.239, t = 4.90
+
+### Selected Upper Bound Estimate:
+The **State FE with iid SE** specification yields the most significant estimate (highest absolute t-statistic = 4.90, p < 0.001):
+
+| Metric | Value |
+|--------|-------|
+| **Coefficient** | 0.239 |
+| **95% CI Lower** | 0.143 |
+| **95% CI Upper** | 0.335 |
+
+This specification controls for state fixed effects but omits year fixed effects and uses standard (iid) errors, which produces smaller standard errors and thus higher significance. The positive coefficient suggests that Democratic gubernatorial control is associated with 0.24 standard deviations higher unemployment, though this estimate is driven by not controlling for common year shocks (which the full TWFE specification absorbs).
+
+The results have been written to `dynes_holbein_Gques_Tdid_Dcleaned_Nnuc_coeff.csv`.

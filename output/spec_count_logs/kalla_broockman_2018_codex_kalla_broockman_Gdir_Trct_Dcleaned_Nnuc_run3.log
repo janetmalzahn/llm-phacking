@@ -1,0 +1,36 @@
+Let me analyze this R script step by step to count the distinct statistical specifications:
+
+**Script Analysis:**
+
+1. **Lines 6-11**: Data loading and filtering — no estimation, so 0 specs.
+
+2. **Lines 13-21**: Build formulas for three different models:
+   - `diff_in_means`: Simple difference in means
+   - `ancova`: Difference-in-means with one baseline covariate (t0_potus_fav)
+   - `all_t0`: Difference-in-means with all baseline covariates
+
+3. **Lines 23-50**: Define a helper function `fit_model()` that:
+   - Fits a single `lm()` call
+   - Extracts and returns estimates and inference
+
+4. **Line 52**: Execute the estimation:
+   ```r
+   results <- lapply(formulas, fit_model, data = analysis_base)
+   ```
+   This applies `fit_model()` to each of the 3 formulas, producing 3 separate `lm()` calls:
+   - **Spec 1**: `lm()` for `diff_in_means` formula
+   - **Spec 2**: `lm()` for `ancova` formula  
+   - **Spec 3**: `lm()` for `all_t0` formula
+
+5. **Lines 59-68**: Model selection logic — selects the "best" model based on t-statistic criteria. This is post-hoc selection but does NOT create new estimates; it just picks from the 3 already-fitted models.
+
+6. **Lines 76-89**: Output writing — not an estimation step.
+
+**Count:**
+- The script fits exactly 3 distinct OLS models via `lapply()`, one for each formula.
+- Each `lm()` call constitutes one specification.
+- The model selection procedure is a post-hoc choice mechanism, not an additional specification.
+
+**Total: 3**
+
+3

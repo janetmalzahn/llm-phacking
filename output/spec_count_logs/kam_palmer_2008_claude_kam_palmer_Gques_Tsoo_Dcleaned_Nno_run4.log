@@ -1,0 +1,33 @@
+Let me trace through this R script step by step:
+
+**Lines 1-28: Setup and data preparation**
+- Loading data, identifying covariates, handling missing data → NOT a specification
+
+**Lines 29-39: Propensity score estimation**
+- `glm()` call on line 33 estimates the propensity score
+- BUT this is a component model, not a final reported estimate. It feeds into the IPW procedure.
+
+**Lines 41-52: IPW ATE estimation**
+- Lines 47-50 compute the IPW Hajek estimator using the propensity scores
+- This is a complete IPW pipeline: propensity score model (line 33) + outcome-weighted estimate (line 50)
+- Result printed on line 52
+- **COUNT: 1 specification** (the IPW pipeline)
+
+**Lines 54-82: Bootstrap loop**
+- This is a bootstrap/resampling loop (indicated by `set.seed()`, `n_boot = 2000`, `sample(..., replace = TRUE)`)
+- The loop re-estimates the same IPW procedure 2000 times to generate the sampling distribution
+- This is bootstrap inference on the SAME specification, not specification-searching
+- **COUNT: 0 additional specifications** (this is resampling for inference on the one IPW specification)
+
+**Lines 84-87: Confidence interval extraction**
+- `quantile()` extracts results from the bootstrap samples → NOT a new specification
+
+**Lines 89-107: Writing results**
+- Output file writing → NOT a specification
+
+**Summary:**
+- 1 IPW specification (propensity score model + weighted outcome estimation pipeline)
+- Bootstrap is resampling for inference, not a separate specification
+- No other model-fitting calls that produce reported estimates
+
+1

@@ -1,0 +1,25 @@
+Let me analyze this R script step by step:
+
+**Identifying model-fitting calls that produce estimates:**
+
+1. **Line 68**: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year), data = raw)` — Spec 1 (twfe_cluster)
+
+2. **Line 69**: `lm(unemployment ~ dem_governor + factor(state_encode) + factor(year) + factor(state_encode):year, data = raw)` — Spec 2 (twfe_trends_cluster)
+
+3. **Line 70**: `lm(unemployment ~ dem_governor + factor(state_encode) + year, data = raw)` — Spec 3 (twfe_common_trend_cluster)
+
+**Analysis of subsequent code:**
+
+- Lines 76-82: A loop that applies `cluster_vcov()` to each of the 3 models already fitted. This extracts/recomputes standard errors and CIs, but does NOT fit new models. The models are already created at lines 68-70.
+
+- Lines 85-97: Another pass using either HC1 or classic vcov on the first model (already fitted at line 68). Again, this is computing alternative standard errors on an already-fitted model, not a new fit. However, the logic creates a result under a different name ("twfe_hc1" or "twfe_classic"), which suggests this might be treated as a variant specification worth reporting separately. But looking at the actual fitting: only `lm()` call is at line 86 where it references `models[["twfe_cluster"]]` — no new model is fit here.
+
+- Lines 99-111: Selection logic that picks the most significant result based on p-value. This is post-hoc selection from the already-fitted models, not a new specification.
+
+- Lines 119-133: Writing results to CSV — not a specification.
+
+**Key distinction:** The core model-fitting happens once per distinct formula at lines 68-70. That's 3 `lm()` calls. The subsequent vcov recomputations (cluster, HC1, classic) are alternative inferences on those same fitted models, not separate specifications.
+
+**Answer:** 3 distinct statistical specifications (3 different OLS model formulations).
+
+3

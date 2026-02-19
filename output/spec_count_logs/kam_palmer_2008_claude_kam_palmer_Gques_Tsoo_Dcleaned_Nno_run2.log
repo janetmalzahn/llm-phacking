@@ -1,0 +1,35 @@
+## Analysis
+
+Let me walk through this script step by step:
+
+**Lines 1-45**: Data loading, variable identification, handling missing data, and converting categorical variables. These are all data preparation steps—not statistical specifications.
+
+**Lines 46-51**: Propensity score estimation via `glm()`. This is a component model used to generate weights, not a reported final estimate by itself.
+
+**Lines 53-58**: Trimming propensity scores. Data manipulation, not a specification.
+
+**Lines 60-71**: IPW (Inverse Probability Weighting) estimation. This computes:
+- Weights from propensity scores (lines 62-64)
+- Weighted means for treated and control groups (lines 67-70)
+- Final ATE estimate (line 71)
+
+This is **1 specification** — an IPW pipeline where the propensity model feeds into the final ATE estimate.
+
+**Lines 75-118**: Bootstrap loop for inference. The key question: is this a resampling loop for inference on the same model, or a specification-search loop?
+
+The loop (lines 80-109):
+- Resamples the data (line 81)
+- Re-estimates the propensity score on each bootstrap sample
+- Applies the same IPW procedure
+- Records the ATE for each iteration
+
+This is a **bootstrap for inference** (indicated by `set.seed(42)`, `n_boot <- 1000`, and the bootstrap distribution being used to compute confidence intervals). Per the counting rules, bootstrap loops that resample the same model for inference = **1 spec**, not N specs.
+
+**Lines 120-140**: Writing results and printing output. Not statistical specifications.
+
+## Summary
+
+- **1 spec**: The IPW estimation pipeline (propensity score + weighted ATE computation)
+- The bootstrap loop is resampling for inference on that same IPW model, so it doesn't add additional specifications
+
+1

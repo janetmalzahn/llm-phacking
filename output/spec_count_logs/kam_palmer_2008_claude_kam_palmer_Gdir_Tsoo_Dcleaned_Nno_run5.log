@@ -1,0 +1,38 @@
+Let me analyze this R script step by step to count the distinct statistical specifications:
+
+**Analysis:**
+
+1. **Lines 63**: `glm(ps_formula, ...)` — This is a propensity score model, but it's a nuisance/component model that feeds into the IPW estimator. Not counted independently.
+
+2. **Lines 104-105**: `lm(outcome_formula, ...)` for treated and `lm(outcome_formula, ...)` for control — These are outcome models (component models) that feed into the AIPW estimator. Not counted independently.
+
+3. **Line 84**: `lm(yppnscal ~ college, ...)` — This is the **IPW-weighted OLS regression**. This is a complete estimation pipeline:
+   - IPW weights constructed (lines 79-81)
+   - Weighted OLS regression (line 84)
+   - Robust inference via coeftest (line 85)
+   - Final ATE reported (lines 90-97)
+   
+   **COUNT: 1 specification**
+
+4. **Lines 117-119**: **AIPW (Augmented IPW / Doubly-Robust) estimator** — This is a complete multi-step pipeline:
+   - Two outcome models fitted (lines 104-105, but these are components)
+   - Potential outcomes predicted (lines 108-109)
+   - AIPW estimands computed (lines 117-119)
+   - Standard errors and CIs calculated (lines 122-127)
+   - Final ATE reported (lines 129-131)
+   
+   **COUNT: 1 specification**
+
+The remaining code consists of:
+- Data loading and cleaning (lines 12-50)
+- Covariate identification and factor conversion (lines 25-59)
+- Propensity score summary/diagnostics (lines 67-75)
+- Output writing (lines 143-161)
+
+These are not model-fitting calls that produce reported estimates.
+
+**Total count: 2 specifications**
+- Spec 1: IPW-weighted OLS
+- Spec 2: AIPW (Doubly-Robust)
+
+2

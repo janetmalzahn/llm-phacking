@@ -1,0 +1,17 @@
+**Step-by-step analysis:**
+
+1. **`specs` list** is defined with 2 formulas upfront:
+   - `t1_potus_fav ~ treat_ind`
+   - `t1_potus_fav ~ treat_ind + t0_potus_fav`
+
+2. **Conditional third spec** (lines 52–57): If `t0_vars` are present, a third formula is added to `specs` — `t1_potus_fav ~ treat_ind + [all t0_ covariates]`. This is a specification-search addition, not a bootstrap, so it counts as a distinct spec.
+
+3. **`lapply(specs, get_model_stats, data = dat)`** (line 60): Each element of `specs` calls `get_model_stats`, which internally calls `lm()` once. So this is 2 or 3 `lm()` calls depending on data.
+
+4. The script then selects the best result and reports it — but the *counting* is about specs estimated, not specs reported.
+
+5. All three specs are full estimation pipelines (no multi-step nuisance models), each producing one treatment effect estimate. The selection step is not itself an estimation.
+
+**Total: 3 specs** (2 hardcoded + 1 conditional that will run when t0_ variables exist in the data, which they do in this dataset given the script references `t0_potus_fav`).
+
+3

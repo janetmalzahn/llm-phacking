@@ -1,0 +1,25 @@
+Let me analyze this script step by step to count the distinct statistical specifications.
+
+**Analysis:**
+
+1. **Lines 57-59**: Propensity score model via logistic regression (`glm()`). This is a **nuisance/component model** that feeds into the IPW estimator, not a final reported estimate on its own.
+
+2. **Lines 76-85**: IPW estimation computing weighted means difference. However, this is part of a **pipeline** (propensity score + IPW weights + regression), not the final reported result.
+
+3. **Lines 91-92**: Weighted least squares (`lm()` with IPW weights). This is the **final reported specification** that combines:
+   - Propensity score model (nuisance)
+   - IPW weight calculation (intermediate)
+   - WLS regression with robust standard errors (final estimator)
+   
+   This entire IPW pipeline = **1 specification**
+
+4. **Line 104**: `coeftest()` with `vcovHC()` - this is applying robust standard errors to the already-fitted `wls_model`, not fitting a new model. This does NOT count as a separate specification.
+
+5. **Lines 119-133**: Writing results to CSV - this is data manipulation/output, not a statistical specification.
+
+**No loops** over different specifications, no bootstrap loops, no other model-fitting calls.
+
+**Total count:**
+- 1 IPW specification (propensity score model + IPW weights + weighted regression as one complete pipeline)
+
+1

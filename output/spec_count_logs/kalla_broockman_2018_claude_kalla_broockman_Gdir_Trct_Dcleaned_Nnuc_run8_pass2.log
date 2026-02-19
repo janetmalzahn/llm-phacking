@@ -1,0 +1,21 @@
+Let me analyze the specifications carefully:
+
+**Spec 1:** `m1 <- lm(t1_potus_fav ~ treat_ind, data = resp)` — Simple OLS, no covariates. 1 spec.
+
+**Spec 2:** `m2 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = resp)` — OLS with lagged DV. 1 spec.
+
+**Spec 3:** `m3 <- lm(change ~ treat_ind, data = resp)` — Change score as outcome. 1 spec.
+
+**Spec 4:** `m4 <- lm(t1_potus_fav ~ treat_ind * t0_dm, data = resp)` — Lin (2013) estimator. 1 spec.
+
+**Spec 5:** `m5 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav + t0_clintonvtrump, data = resp)` — ANCOVA with selected predictors. 1 spec.
+
+**Spec 6:** `m6 <- lm(fml6, data = resp)` — Full covariate adjustment (all t0_ variables). 1 spec.
+
+**Spec 7:** `m7 <- lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = resp_trim)` — Trimmed sample with lagged DV. 1 spec.
+
+The `coeftest(m5, ...)` on line 90 is just extracting robust SEs from already-fitted `m5` — it does not produce a new/different estimate; it is a post-estimation display step, not a new spec.
+
+Total: 7 specifications.
+
+7

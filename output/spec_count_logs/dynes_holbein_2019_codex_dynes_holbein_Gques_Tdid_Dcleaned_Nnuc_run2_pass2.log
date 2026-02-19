@@ -1,0 +1,13 @@
+**Step-by-step analysis:**
+
+The script defines a helper function `fit_model()` that wraps `lm()` + clustered SEs into a single pipeline producing one reported estimate per call. Each call to `fit_model()` = 1 specification.
+
+The calls are:
+
+1. **spec_a** (line 32): Two-way FE (state + year FEs) → 1 spec
+2. **spec_b** (line 39): Two-way FE + state-specific linear trends → 1 spec
+3. **spec_c** (line 46): Two-way FE on post-1980 subsample → 1 spec
+
+No loops, no bootstrap/permutation, no additional model-fitting calls elsewhere. The `sapply` at line 59 just extracts stored estimates — it does not fit any new models.
+
+3

@@ -1,0 +1,23 @@
+**Analysis:**
+
+This R script performs a Regression Discontinuity Design (RDD) analysis with two conditional estimation paths:
+
+**Specification counting:**
+
+1. **Line 34-41: `rdrobust()` call** — If rdrobust is available, this performs a local linear RD with MSE-optimal bandwidth using a triangular kernel. This is 1 specification. Even though `rdrobust()` internally reports both conventional and robust estimates, it is a single estimation call producing one final treatment effect estimate.
+
+2. **Line 54: `lm()` fallback** — If rdrobust is not available, a manual local linear RD is fitted using `lm(y[in_band] ~ x[in_band] + I(x[in_band] >= 0) + x[in_band]:I(x[in_band] >= 0))` with a rule-of-thumb bandwidth. This is 1 specification (the alternative estimation path).
+
+**What does NOT count:**
+- Lines 20-27: Data cleaning and validation
+- Line 30: Library check (requireNamespace)
+- Lines 42-44, 55-59: Coefficient extraction and CI calculation (these are post-estimation operations on results already generated)
+- Lines 62-75: Output writing and printing
+
+**Note on the conditional structure:** The script has an if-else for two different estimation approaches (rdrobust vs. manual local linear). Only one path executes per run, so the total number of *possible* specifications across all runs is 2. However, in **this specific run**, exactly one of these two paths will execute. Since the question asks for the number of distinct specifications in the script, I interpret this as asking for all distinct estimation approaches that could produce a result.
+
+**Total count: 2** (rdrobust pathway + manual lm pathway)
+
+However, if the intent is to count realized specifications per single execution (recognizing only one path runs), the answer would be 1. Given the phrasing asks to "count the number of distinct statistical specifications in it" (in the script itself), I count both possible approaches:
+
+2

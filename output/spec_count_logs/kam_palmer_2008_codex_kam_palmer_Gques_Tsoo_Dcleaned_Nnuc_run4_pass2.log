@@ -1,0 +1,17 @@
+Let me trace through the specifications:
+
+**Model A (line 62):** `lm(form_A, data = d_base)` — OLS with all numeric covariates. This is 1 spec.
+
+**Model B (line 69):** `lm(form_B, data = d_flex)` — OLS with flexible factor covariates. This is 1 spec.
+
+**Model C — IPW pipeline (lines 78 + 85):**
+- `glm(form_ps, ...)` on line 78: propensity score model (nuisance/component model)
+- `lm(yppnscal ~ college, data = d_base, weights = w)` on line 85: the final weighted estimator
+
+This is a 2-step IPW pipeline (propensity model feeds into weighted regression), so it counts as **1 spec total**.
+
+No loops around any of these. The `try({...})` block is just error handling, not a specification-search loop. The final selection step (choosing smallest p-value) is result-aggregation, not a new estimation.
+
+Total: 3 specifications.
+
+3

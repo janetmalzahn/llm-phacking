@@ -1,0 +1,41 @@
+Let me analyze this R script step by step to count the distinct statistical specifications.
+
+**Line-by-line breakdown:**
+
+1. **Lines 4-46**: Data loading and cleaning
+   - Load raw data
+   - Filter to respondents with follow-up
+   - Validate required variables
+   - Select and filter covariates
+   - Keep complete cases
+   - This is all data preparation, not a specification
+
+2. **Lines 49**: `lm(fml, data = analysis_df)` 
+   - One OLS model fitting call
+   - This produces the main treatment effect estimate
+   - **COUNT: 1 specification**
+
+3. **Lines 52-78**: Custom function definition `cluster_vcov()`
+   - This is a helper function definition
+   - Does not count (no specification is executed here)
+
+4. **Lines 80-90**: Cluster-robust variance computation
+   - Uses the `cluster_vcov()` function on the model from line 49
+   - This is a variance adjustment applied to the already-fitted model
+   - Not a separate specification; it's post-estimation inference
+
+5. **Lines 92-100**: Extract coefficient and construct confidence interval
+   - `coef()`, confidence interval calculation via `qt()`
+   - These are result extraction and display operations
+   - Not separate specifications
+
+6. **Lines 103-106**: Print output
+   - Displaying results, not fitting a model
+
+7. **Lines 109-116**: Write results to CSV
+   - Output writing, not a specification
+
+**Summary:**
+The script contains exactly **one** complete statistical specification: the OLS regression at line 49 with cluster-robust standard errors applied post-estimation. The cluster variance adjustment, coefficient extraction, and confidence intervals are all computations on the same model fit.
+
+1

@@ -1,0 +1,25 @@
+Let me analyze this R script step by step:
+
+**Script breakdown:**
+
+1. **Lines 1-24:** Data loading and cleaning (no estimation)
+2. **Lines 26-40:** Data type conversion/preprocessing (no estimation)
+3. **Lines 42-43:** Treatment variable conversion (no estimation)
+4. **Lines 45-48:** OLS regression specification
+   - `fit <- lm(fml, data = Dat_cc)` — This is ONE model-fitting call that produces the main treatment effect estimate
+5. **Lines 50-67:** Robust standard error calculation
+   - Lines 52-66 attempt to compute robust variance-covariance matrices using `sandwich::vcovHC()`
+   - These are post-estimation diagnostic/adjustment steps; the same `fit` object from line 48 is reused
+   - This is NOT a separate specification — it's part of the same OLS pipeline from line 48
+6. **Lines 69-75:** Coefficient extraction and CI calculation
+   - `coef()`, `sqrt(diag())`, `qnorm()` — all post-estimation extraction
+   - NOT separate specifications
+7. **Lines 77-88:** Output writing (no estimation)
+8. **Lines 90-93:** Printing results (no estimation)
+
+**Specification count:**
+
+There is exactly **1 specification** in this script:
+- A single OLS model fitting call (`lm()` at line 48) with optional robust SE adjustment. The robust SE computation is a post-estimation enhancement to the same model, not a separate specification.
+
+**1**

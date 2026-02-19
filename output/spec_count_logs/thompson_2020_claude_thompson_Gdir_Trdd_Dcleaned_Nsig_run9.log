@@ -1,0 +1,24 @@
+## Analysis
+
+Let me walk through this R script systematically:
+
+**Lines 1-9:** Library loading and data import — not specifications.
+
+**Lines 15-23:** `rdrobust()` call — this is the core model-fitting function that produces a reported treatment effect. This counts as **1 specification**.
+
+**Lines 25-36:** These are all result extraction and display operations:
+- `summary(rdd_result)` — displays results from the already-fitted model
+- `rdd_result$coef[1]` and `rdd_result$ci[...]` — extracting results
+- `cat()` statements — printing output
+
+None of these create new specifications; they just work with the output from the single `rdrobust()` call.
+
+**Lines 38-48:** Data frame creation and writing results to CSV — output/storage operations, not new specifications.
+
+**Summary:**
+- There is exactly **1 model-fitting call**: `rdrobust()` (lines 16-23)
+- No loops (so no multiplication of specs)
+- No additional estimators or component models
+- All other code is either data loading, result extraction, or output writing
+
+1

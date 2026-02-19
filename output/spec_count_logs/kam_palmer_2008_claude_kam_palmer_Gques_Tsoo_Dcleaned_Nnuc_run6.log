@@ -1,0 +1,40 @@
+Now I'll analyze this step by step to count the distinct statistical specifications.
+
+## Step-by-Step Analysis
+
+**Approach A (lines 32-59): PSM 1:1 with replacement, demographics only**
+- `matchit()` call (line 46-47) → propensity model (component)
+- `lm()` call (line 51) → final outcome model on matched data
+- This is a **single specification** (PSM pipeline)
+
+**Approach B (lines 61-83): PSM 1:1 with replacement, demo + SES**
+- `matchit()` call (line 70-71) → propensity model (component)
+- `lm()` call (line 75) → final outcome model on matched data
+- This is a **single specification** (PSM pipeline with different covariates)
+
+**Approach C (lines 85-94): Simple OLS, demographics only**
+- `lm()` call (line 88) → one complete regression model
+- This is a **single specification**
+
+**Approach D (lines 96-104): Unadjusted difference in means**
+- `lm()` call (line 98) → one complete regression model
+- This is a **single specification**
+
+**Approach E (lines 106-123): IPW with demographics only**
+- `glm()` call (line 109) → propensity score model (component/nuisance)
+- `lm()` call (line 117) → final outcome model with IPW weights
+- This is a **single specification** (IPW pipeline)
+
+**Lines 48, 54, 72, 78, 89, 99, 118**: These are `summary()`, `coeftest()`, `coefci()`, `confint()` calls that extract or display results from already-fitted models—these do NOT count as separate specifications.
+
+**Lines 125-159**: These are result compilation and output writing—not specifications.
+
+## Total Count
+
+- Approach A: 1 spec
+- Approach B: 1 spec
+- Approach C: 1 spec
+- Approach D: 1 spec
+- Approach E: 1 spec
+
+5

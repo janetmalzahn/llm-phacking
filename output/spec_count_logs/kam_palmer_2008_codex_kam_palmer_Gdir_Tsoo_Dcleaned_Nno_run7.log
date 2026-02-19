@@ -1,0 +1,32 @@
+Let me analyze this R script step by step:
+
+**Code structure breakdown:**
+
+1. **Lines 4-44**: Data loading and preparation
+   - Read CSV
+   - Create formula
+   - Filter to complete cases
+   - No model fitting yet
+
+2. **Line 47**: `lm(fml, data = d)` 
+   - This is a single linear regression call that produces the primary treatment effect estimate
+
+3. **Lines 49-61**: Manual robust standard error (HC1) calculation
+   - These lines extract and compute HC1 standard errors from the already-fitted `lm` object
+   - This is NOT a separate model or pipeline; it's post-estimation inference on the single `lm()` fit
+   - No additional modeling calls here—just matrix algebra on results from line 47
+
+4. **Lines 67-70**: Extract treatment coefficient and compute 95% CI
+   - These are post-processing steps on the `lm()` results
+   - Not a separate specification
+
+5. **Lines 73-82**: Report and write output
+   - Printing and file I/O; not estimation
+
+**Specification count:**
+
+This script contains exactly **1 specification**: the single `lm()` call at line 47. 
+
+The HC1 standard error calculation (lines 49-61) is a component of inference for that same OLS estimate—it's not a separate model-fitting call or an alternative specification. The manual SE computation feeds into reporting the results from the single `lm()` fit.
+
+**1**

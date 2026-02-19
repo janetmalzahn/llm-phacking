@@ -1,0 +1,23 @@
+Let me trace through the logic carefully.
+
+**Helper function `fit_rdd(h, order)`:**
+- Takes a bandwidth `h` and polynomial `order`
+- Fits a single `lm()` call inside — this is the estimation pipeline
+- Each call to `fit_rdd` = 1 spec (the `lm()` is the estimator)
+
+**Candidate bandwidths (`cand_bw`):**
+- Initial candidates: `c(0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0)` — 8 values
+- Filtered by `cand_bw <= max_abs & cand_bw > 0`, where `max_abs = max(abs(x))`.
+- We don't know the data, but for an election RDD with vote_share (margin of victory centered at 0), the range is typically within ±1 (percentage points or ±50 if raw). With `cand_bw` values up to 1.0, it's plausible all 8 pass the filter. The script uses them all unless they exceed `max_abs`.
+
+**Loop structure (lines 87–94):**
+- Outer loop: `for (h in cand_bw)` — up to 8 iterations
+- Inner loop: `for (order in c(1, 2))` — 2 iterations
+- Each iteration calls `fit_rdd(h, order)` → 1 `lm()` call = 1 spec
+- Total calls: 8 × 2 = 16
+
+These are **specification-search loops** (different bandwidths, different polynomial orders) — each counts as a separate spec.
+
+The `NULL` returns for small samples don't reduce the *number of specifications attempted* — we count the iterations (attempted specs). However, the instructions say to count the specifications the code runs, not hypothetical ones. Since we don't know which return NULL, and the script is designed to search over all combinations, I'll count all attempted calls: 8 × 2 = 16.
+
+16

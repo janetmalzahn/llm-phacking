@@ -1,0 +1,21 @@
+Step-by-step analysis:
+
+**Specifications identified:**
+
+1. `mod1` = `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode)` — TWFE, state-clustered SEs
+2. `mod2` = `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~year)` — TWFE, year-clustered SEs
+3. `mod3` = `feols(unemployment ~ dem_governor | state_encode + year, vcov = "hetero")` — TWFE, robust SEs
+4. `mod4` = `feols(unemployment ~ dem_governor | state_encode + year, vcov = "iid")` — TWFE, IID SEs
+5. `mod5` = `feols(unemployment ~ dem_governor | state_encode, cluster = ~state_encode)` — State FE only, state-clustered
+6. `mod6` = `feols(unemployment ~ dem_governor | state_encode + year, cluster = ~state_encode + year)` — TWFE, two-way clustered
+7. `mod7` = `feols(unemployment ~ dem_governor | year, cluster = ~year)` — Year FE only, year-clustered
+8. `mod8` = `feols(unemployment ~ dem_governor | state_encode, vcov = "hetero")` — State FE only, robust SEs
+9. `mod9` = `feols(unemployment ~ dem_governor | state_encode, vcov = "iid")` — State FE only, IID SEs
+
+**Notes:**
+- The summary loop (lines 177–182) just displays already-fitted results — not new estimations.
+- No bootstrap loops or permutation loops present.
+- `get_ci()` is a display helper, not a new model fit.
+- CSV writing is output, not a new spec.
+
+9

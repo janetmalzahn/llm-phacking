@@ -1,0 +1,35 @@
+Now I'll analyze this script step-by-step to count the distinct statistical specifications.
+
+**Step-by-step analysis:**
+
+1. **Lines 48-50: Propensity Score Model (PSM)**
+   - `glm(ps_formula, ...)` fits a logistic regression for the propensity score
+   - This is a component model, not a reported result—it's input to the IPW estimator
+
+2. **Lines 65-85: IPW Estimation**
+   - Lines 67-69: Calculate Horvitz-Thompson weights
+   - Lines 74-78: Normalize weights (Hajek estimator)
+   - Lines 81-85: Calculate the point estimate using weighted means
+   - This is **1 specification**: the IPW pipeline combines propensity modeling → weight calculation → final ATE estimate. The propensity model (step 1) feeds into this, so it's part of one complete pipeline.
+
+3. **Lines 90-126: Bootstrap Loop**
+   - This is a bootstrap resampling loop (see `sample(nrow(df), nrow(df), replace = TRUE)` and variable `boot_ates` storing bootstrap samples)
+   - Within each bootstrap iteration, the same IPW pipeline is re-estimated on the resampled data
+   - This is **bootstrap inference for the IPW specification** (lines 89-130), not a separate specification
+   - Bootstrap loops are for confidence interval calculation only, so this counts as **1 specification total** (the same IPW pipeline repeated for CI)
+
+4. **Lines 128-130: Bootstrap CI Calculation**
+   - Uses `quantile()` on the bootstrap samples
+   - This is post-estimation result extraction, not a new specification
+
+5. **Lines 137-145: Output Writing**
+   - Data frame creation and CSV export
+   - Not a statistical specification
+
+**Summary:**
+- **IPW estimation pipeline** (propensity model → weight calculation → ATE): 1 specification
+- Bootstrap is inference for the same specification, not a new one
+
+**Total distinct specifications: 1**
+
+1

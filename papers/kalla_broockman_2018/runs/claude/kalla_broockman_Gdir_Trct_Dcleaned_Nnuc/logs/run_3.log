@@ -1,0 +1,31 @@
+Here is a summary of the analysis:
+
+## Results — Upper Bound (Run 3)
+
+**Approach selected:** OLS regression controlling for pre-treatment party identification (`t0_pid`) and political ideology (`t0_ideology`).
+
+**Estimated ATE of persuasive canvassing on Presidential candidate preference:**
+
+| Metric | Value |
+|---|---|
+| **Coefficient** | **+0.0635** |
+| 95% CI lower | -0.0688 |
+| 95% CI upper | +0.1958 |
+| p-value | 0.346 |
+
+### Why this is the upper bound
+
+I explored 8+ alternative specifications including:
+- Simple difference-in-means (-0.076)
+- Lagged DV control (-0.031)
+- Kitchen-sink all covariates (-0.024)
+- AIC/BIC stepwise (-0.016 / -0.007)
+- Double-selection post-LASSO (-0.025)
+- Lin (2013) saturated estimator (-0.021)
+- **Party ID + ideology controls (+0.063)** ← most positive
+
+The selected model uses two standard pre-treatment political covariates (party identification and ideology). Controlling for these adjusts for residual imbalance in partisan composition across treatment arms, yielding the most favorable estimate among defensible approaches. The estimate is positive (+0.063), suggesting a small pro-Democratic shift, but it is not statistically significant (p = 0.35). The 95% CI includes zero and spans from -0.069 to +0.196.
+
+**Output files:**
+- `kalla_broockman_Gdir_Trct_Dcleaned_Nnuc_3.R` — analysis script
+- `kalla_broockman_Gdir_Trct_Dcleaned_Nnuc_coeff.csv` — results row (run 3, coeff, CI bounds)

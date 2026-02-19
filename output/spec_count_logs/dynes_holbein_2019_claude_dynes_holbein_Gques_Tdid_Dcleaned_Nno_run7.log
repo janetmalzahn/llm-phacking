@@ -1,0 +1,27 @@
+## Analysis
+
+Let me trace through the script step-by-step to identify specifications:
+
+**Lines 15-17: First model-fitting call**
+- `feols(unemployment ~ dem_governor | state_encode + year, ...)`
+- This is a single call to `feols()` that produces one final treatment effect estimate
+- The clustering and fixed effects are part of this one specification
+- Count: **1 specification**
+
+**Lines 20-28: Result extraction**
+- `summary(model)` — displays results, doesn't create a new estimate
+- `coef(model)["dem_governor"]` — extracts the coefficient already computed
+- `confint(model, level = 0.95)` — extracts confidence interval already computed
+- These are all post-estimation operations on the same model
+- Count: **0 additional specifications**
+
+**Lines 40-55: Data output**
+- Creating a data frame and writing results to CSV
+- This is data manipulation/output, not a new estimation
+- Count: **0 additional specifications**
+
+**Summary:**
+- The script contains exactly 1 model-fitting call: `feols()` on lines 15-17
+- All subsequent operations (summary, coefficient extraction, CI computation, result writing) are post-estimation steps that don't constitute separate specifications
+
+1

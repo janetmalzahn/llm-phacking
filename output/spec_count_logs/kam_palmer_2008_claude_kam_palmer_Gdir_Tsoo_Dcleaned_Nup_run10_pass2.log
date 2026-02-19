@@ -1,0 +1,25 @@
+Let me trace through the specifications carefully:
+
+**Step 1: Identify all model-fitting calls**
+
+1. **Line 59**: `glm(ps_formula, data = df, family = binomial(link = "logit"))` — This fits a propensity score model.
+
+2. **Lines 86-87**: Hajek IPW estimator computed directly (no model-fitting call like `lm()` — it's a direct weighted sum calculation). This produces `ate_ipw`.
+
+3. **Line 96**: `lm(dr_formula, data = df, weights = ipw)` — This is a weighted OLS regression.
+
+**Step 2: Apply pipeline rules**
+
+The script is implementing a **doubly robust / augmented IPW** estimator:
+- The `glm()` on line 59 estimates propensity scores → feeds into IPW weights
+- The `lm()` on line 96 uses those IPW weights + covariates → produces the final doubly robust estimate
+
+This is explicitly labeled "Augmented IPW: regress outcome on treatment + covariates, weighted by IPW" and "double robustness." The `glm()` is a nuisance/component model feeding into the final `lm()`. Together they form **1 pipeline = 1 spec**.
+
+The Hajek IPW estimate on lines 86-87 is computed via direct arithmetic (not a model-fitting call), and notably the script extracts its final reported `ate` and `se` from the `dr_robust` object (the weighted OLS), not from `ate_ipw`. The `ate_ipw` is printed but the written output uses the doubly robust estimate. Still, printing `ate_ipw` could count as a separate reported estimate.
+
+However, the Hajek IPW (lines 86-87) is a direct arithmetic computation — not a model-fitting call (`lm()`, `glm()`, etc.). The propensity score model feeds into both the IPW-only estimate and the doubly robust estimate. The Hajek calculation is an intermediate diagnostic/printed value; the final reported output (written to CSV) comes solely from the `lm()` doubly robust model.
+
+Given the counting rules: the `glm()` is a component model feeding into `lm()`, forming 1 doubly robust spec. The Hajek calculation is arithmetic (not a model call) and feeds into the same pipeline. The script produces **1 final reported treatment effect**.
+
+1

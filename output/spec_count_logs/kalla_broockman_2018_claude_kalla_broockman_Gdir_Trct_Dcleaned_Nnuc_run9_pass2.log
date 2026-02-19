@@ -1,0 +1,17 @@
+Let me trace through the specifications carefully:
+
+**Individual-level models (lines 29–71):**
+1. `m1`: `lm(t1_potus_fav ~ treat_ind, data = d1)` — Simple OLS
+2. `m2`: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = d1)` — ANCOVA with t0
+3. `m3`: `lm(t1_potus_fav ~ treat_ind * t0_potus_fav_dm, data = d1)` — Lin estimator
+4. `m4`: `lm(fml4, data = d1)` — ANCOVA with all t0 covariates (kitchen sink)
+5. `m5`: `lm(change ~ treat_ind, data = d1)` — Change score
+
+**Household-level models (lines 76–99):**
+6. `m6`: `lm(t1_potus_fav ~ treat_ind + t0_potus_fav, data = d_hh)` — HH-level ANCOVA
+7. `m7`: `lm(change ~ treat_ind, data = d_hh)` — HH change score
+8. `m8`: `lm(t1_potus_fav ~ treat_ind * t0_potus_fav_dm, data = d_hh)` — HH Lin estimator
+
+No loops, no bootstrap, no multi-step pipelines — each `lm()` call directly produces a reported treatment effect stored in `results`. The `aggregate()` on line 74 is data reshaping, not estimation. The CSV output at the end reports from the already-fitted `best` model, not a new estimation.
+
+8
