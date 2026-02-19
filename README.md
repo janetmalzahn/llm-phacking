@@ -1,5 +1,7 @@
 # Do Claude Code and Codex P-Hack? Sycophancy and Statistical Analysis in Large Language Models
 
+**Samuel G.Z. Asher, Janet Malzahn, Jessica M. Persano, Elliot J. Paschal, Andrew C. W. Myers, Andrew B. Hall**
+
 > **Working paper:** [Asher et al. (2026)](https://andrewbenjaminhall.com/asher_et_al_LLM_sycophancy.pdf)
 
 ## Overview
